@@ -2272,7 +2272,38 @@ body .badge > span > span { font-size: 12.5px; line-height: 1.35; }
 @keyframes lxDrip { 0%,60% { transform: translateY(-4px); opacity: 0; } 70% { opacity: 1; } 100% { transform: translateY(5px); opacity: 0; } }
 [class*="nfx-"] { margin-right: .5em; }
 .sname [class*="nfx-"], .pname [class*="nfx-"] { margin-right: .6em; }
-@media (prefers-reduced-motion: reduce) { [class*="nfx-"], [class*="nfx-"]::after { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { [class*="nfx-"], [class*="nfx-"]::before, [class*="nfx-"]::after { animation: none !important; } }
+/* Pseudos animés de la Boutique (px_*) */
+[class*="nfx-px_"] { background-size: 250% 100%; -webkit-background-clip: text; background-clip: text; -webkit-text-stroke: .5px rgba(0,0,0,.25); animation: pxShift 4s linear infinite; }
+[class*="nfx-px_"]::before, [class*="nfx-px_"]::after { position: absolute; pointer-events: none; -webkit-text-fill-color: initial; -webkit-text-stroke: 0; font-size: .7em; line-height: 1; }
+.nfx-px_sakura { background-image: linear-gradient(90deg, #b0124a, #ff6f9f, #ffd0e0, #ff6f9f, #b0124a); }
+.nfx-px_sakura::before, .nfx-px_sakura::after { content: '🌸'; top: -.5em; animation: pxFall 3.2s ease-in infinite; }
+.nfx-px_sakura::before { left: .2em; font-size: .55em; animation-delay: 1.4s; } .nfx-px_sakura::after { right: -.4em; }
+.nfx-px_momiji { background-image: linear-gradient(90deg, #8a1c0a, #e0501a, #ffb347, #e0501a, #8a1c0a); }
+.nfx-px_momiji::before, .nfx-px_momiji::after { content: '🍁'; top: -.5em; animation: pxFall 3.6s ease-in infinite; }
+.nfx-px_momiji::before { left: .1em; font-size: .55em; animation-delay: 1.7s; } .nfx-px_momiji::after { right: -.4em; }
+.nfx-px_eau { background-image: linear-gradient(90deg, #0b4fa8, #2fb4ff, #bfeaff, #2fb4ff, #0b4fa8); animation-duration: 2.6s; }
+.nfx-px_eau::after { content: '💧'; right: -.9em; top: -.2em; animation: pxDrop 2.2s ease-in infinite; }
+.nfx-px_vent { background-image: linear-gradient(90deg, #5d8aa0, #cfeff3, #ffffff, #cfeff3, #5d8aa0); animation-duration: 2s; -webkit-text-stroke: .6px rgba(60,110,130,.6); }
+.nfx-px_vent::after { content: '🍃'; right: -1em; top: -.2em; animation: pxDrift 2.4s ease-in-out infinite; }
+.nfx-px_feu { background-image: linear-gradient(0deg, #d0100a 0%, #ff7a00 50%, #ffe45c 100%); background-size: 100% 220%; animation: pxBurn .9s ease-in-out infinite alternate; filter: drop-shadow(0 0 4px rgba(255,90,20,.7)); }
+.nfx-px_feu::after { content: '🔥'; right: -1.15em; top: -.4em; animation: lxFlick .6s ease-in-out infinite alternate; }
+.nfx-px_ninja { background-image: linear-gradient(90deg, #050505, #2a2a44, #050505); -webkit-text-stroke: .7px rgba(200,200,225,.8); animation: pxShift 5s linear infinite; }
+.nfx-px_ninja::after { content: '忍'; right: -1em; top: -.35em; color: #e0305a; -webkit-text-fill-color: #e0305a; font-family: 'Yuji Syuku', serif; animation: lxTwinkle 1.8s ease-in-out infinite; }
+.nfx-px_musique { background-image: linear-gradient(90deg, #6a2fd0, #ff5fa8, #3dd6ff, #ff5fa8, #6a2fd0); }
+.nfx-px_musique::before { content: '♪'; left: -.75em; top: -.2em; -webkit-text-fill-color: #ff5fa8; color: #ff5fa8; animation: pxNote 1.6s ease-in-out infinite; }
+.nfx-px_musique::after { content: '♫'; right: -.95em; top: -.4em; -webkit-text-fill-color: #6a2fd0; color: #6a2fd0; animation: pxNote 1.6s .8s ease-in-out infinite; }
+.nfx-px_sensei { background-image: linear-gradient(100deg, #1d1450 0%, #c99a1a 35%, #ffe27a 50%, #c99a1a 65%, #1d1450 100%); }
+.nfx-px_sensei::after { content: '師'; right: -1em; top: -.3em; color: #c8102e; -webkit-text-fill-color: #c8102e; font-family: 'Yuji Syuku', serif; font-weight: 800; animation: lxTwinkle 2.4s ease-in-out infinite; }
+@keyframes pxShift { from { background-position: 0 0; } to { background-position: 250% 0; } }
+@keyframes pxFall { 0% { transform: translate(0,-.3em) rotate(0); opacity: 0; } 15% { opacity: 1; } 100% { transform: translate(.5em,1.5em) rotate(160deg); opacity: 0; } }
+@keyframes pxDrop { 0% { transform: translateY(-.4em); opacity: 0; } 30% { opacity: 1; } 100% { transform: translateY(1.2em); opacity: 0; } }
+@keyframes pxDrift { 0% { transform: translate(-.6em,0) rotate(0); opacity: 0; } 30% { opacity: 1; } 100% { transform: translate(.8em,-.4em) rotate(120deg); opacity: 0; } }
+@keyframes pxBurn { from { background-position: 0 0; } to { background-position: 0 100%; } }
+@keyframes pxNote { 0%,100% { transform: translateY(.1em) rotate(-8deg); opacity: .5; } 50% { transform: translateY(-.35em) rotate(8deg); opacity: 1; } }
+.shopitem.nfxit { display: grid !important; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 10px; } .shopitem.nfxit .sinfo { grid-column: 1 / -1; grid-row: 2; width: auto; } .shopitem.nfxit .btn { grid-column: 2; grid-row: 1; width: auto; max-width: 100%; white-space: nowrap; padding-left: 14px; padding-right: 14px; }
+.nfxpv { grid-column: 1; grid-row: 1; min-width: 0; font-size: 1.3rem; padding: 10px 18px 6px 10px; overflow: visible; }
+
 
 /* base : exemplaires multiples + photo déplaçable */
 .shopbtns{display:flex;flex-direction:column;gap:6px;align-items:stretch;flex:none}
@@ -19113,7 +19144,7 @@ body .cdslotm:focus-visible .cdcard{outline:3px solid #e0b94a;outline-offset:2px
     if (typeof famBarHTML === 'function') h += famBarHTML(d);
     if (st && st.cf && st.cf.length) h += '<h4 class="pmh">Vitrine de cartes</h4>' + cardShowHTML(st.cf, false);
     if (!st) return h + '<p class="note">Les statistiques détaillées de ce joueur ne sont pas encore disponibles : elles apparaissent après sa prochaine partie.</p>';
-    var tiles = [[st.w, 'boss vaincus'], [st.ch + '/' + CHAPTERS.length, 'chapitres terminés'], [st.dj || 0, 'record Tour infinie'], [st.b.length + '/' + BADGES.length, 'badges']];
+    var tiles = [[st.b.length + '/' + BADGES.length, 'badges']];
     h += '<div class="pmstats">' + tiles.map(function (t) { return '<div class="stat"><b>' + esc(t[0]) + '</b><span>' + t[1] + '</span></div>'; }).join('') + '</div>';
     var have = {}; st.b.forEach(function (id) { have[id] = 1; });
     var on = BADGES.filter(function (b) { return have[b.id]; }), off = BADGES.filter(function (b) { return !have[b.id]; });
@@ -20027,12 +20058,12 @@ body .cdslotm:focus-visible .cdcard{outline:3px solid #e0b94a;outline-offset:2px
   var shopTab = '';   // '' = accueil de la Boutique, sinon le rayon ouvert
   // [id, sceau, nom, description]
   var SHOPCATS = [['loot', '宝', 'Coffres du dōjō', 'Un objet de profil au hasard'], ['card', '札', 'Cartes', 'Boosters de 3 cartes : profs, fac, Japon'], ['kat', '刀', 'Katanas', 'Armes et bonus de pièces'], ['deco', '飾', 'Décors', 'Objets de ta base'],
-    ['bn', '旗', 'Bannières', 'Le décor de ton profil'], ['pen', '筆', 'Stylos et encres', 'Pour le tableau de tracé'], ];
+    ['nfx', '名', 'Pseudos', 'Effets animés pour ton nom'], ['pen', '筆', 'Stylos et encres', 'Pour le tableau de tracé'], ];
   function shopCount(k) {
     if (k === 'deco') return DECO.filter(function (x) { return owns(x.id) && !x.trophy; }).length + '/' + DECO.filter(function (x) { return !x.trophy; }).length;
     if (k === 'pet') return PETS.filter(function (x) { return owns(x.id); }).length + '/' + PETS.length;
     if (k === 'kat') return KATANAS.filter(function (x) { return katOwned(x.id); }).length + '/' + KATANAS.length;
-    if (k === 'bn') return BANNERS.filter(function (x) { return bnOwned(x.id); }).length + '/' + BANNERS.length;
+    if (k === 'nfx') return NFX_SHOP.filter(function (x) { return lootOwned(x[0]); }).length + '/' + NFX_SHOP.length;
     if (k === 'ft') return FCT_SHOP.filter(function (x) { return fctOwned(x[0]); }).length + '/' + FCT_SHOP.length;
     if (k === 'loot') return lootCount() + '/' + LOOT.length;
     if (k === 'card') return cardCount() + '/' + CARDS.length;
@@ -20060,7 +20091,7 @@ body .cdslotm:focus-visible .cdcard{outline:3px solid #e0b94a;outline-offset:2px
     var head = shopBar(shopTab);
     if (shopTab === 'kat') return head + katPanel();
     if (shopTab === 'pav') return head + pavPanel();
-    if (shopTab === 'bn') return head + bnShopHTML();
+    if (shopTab === 'nfx') return head + nfxShopHTML();
     if (shopTab === 'house') return head + vxHTML();
     if (shopTab === 'ft') return head + fctShopHTML();
     if (shopTab === 'loot') return head + lootPanel();
@@ -22249,7 +22280,7 @@ body .cdslotm:focus-visible .cdcard{outline:3px solid #e0b94a;outline-offset:2px
     // Décorations débloquées (Voie du Dōjō + coffres)
     var fr = PASS_FRAMES.filter(function (f) { return cl[f[2]]; }).map(function (f) { return [f[0], f[1]]; }).concat(LOOT.filter(function (x) { return x[1] === 'frame' && lootOwned(x[0]); }).map(function (x) { return [x[0], x[2]]; }));
     var ti = PASS_TITLES.filter(function (f) { return cl[f[2]]; }).map(function (f) { return [f[0], f[1]]; }).concat(LOOT.filter(function (x) { return x[1] === 'title' && lootOwned(x[0]); }).map(function (x) { return [x[0], x[2]]; }));
-    var fx = LOOT.filter(function (x) { return x[1] === 'fx' && lootOwned(x[0]); }).map(function (x) { return [x[0], x[2]]; }), c = cosmOf(S);
+    var fx = LOOT.filter(function (x) { return x[1] === 'fx' && lootOwned(x[0]); }).map(function (x) { return [x[0], x[2]]; }).concat(NFX_SHOP.filter(function (x) { return lootOwned(x[0]); }).map(function (x) { return [x[0], 'Pseudo ' + x[1]]; })), c = cosmOf(S);
     var opts = function (list, cur, none) { return '<option value="">' + none + '</option>' + list.map(function (f) { return '<option value="' + f[0] + '"' + (cur === f[0] ? ' selected' : '') + '>' + esc(f[1]) + '</option>'; }).join(''); };
     if (!fr.length && !ti.length && !fx.length) h += '<p class="small muted" style="margin:0">Récupère tes premiers cadres et titres, ou ouvre des coffres à la Boutique, pour les équiper ici.</p>';
     else h += '<div class="cosmrow"><label class="mplabel" for="cosmFrame">Cadre d\'avatar</label><select class="mpselect" id="cosmFrame">' + opts(fr, c.frame, 'Aucun cadre') + '</select>' +
@@ -22324,6 +22355,11 @@ body .cdslotm:focus-visible .cdcard{outline:3px solid #e0b94a;outline-offset:2px
     ['ft_sakura', 'ftheme', 'Thème Sakura', 'c'], ['ft_fuji', 'ftheme', 'Thème Mont Fuji', 'c'], ['ft_sumi', 'ftheme', 'Thème Encre sumi-e', 'r'], ['ft_erable', 'ftheme', 'Thème Érables rouges', 'e'], ['ft_etoiles', 'ftheme', 'Thème Nuit étoilée', 'l']
   ];
   var LOOT_BY = {}; LOOT.forEach(function (x) { LOOT_BY[x[0]] = { id: x[0], t: x[1], name: x[2], r: x[3] }; });
+  /* Pseudos animés vendus à la Boutique : [id, nom, prix, description] ; possédés via S.loot.owned, équipés via S.cosm.fx */
+  var NFX_SHOP = [['px_sakura', 'Sakura', 400, 'Des pétales de cerisier tombent sur ton nom'], ['px_momiji', 'Momiji', 400, 'Des feuilles d\'érable rouge tourbillonnent'], ['px_eau', 'Eau', 350, 'Un nom qui ondule comme l\'eau, goutte comprise'],
+    ['px_vent', 'Vent', 350, 'Un souffle balaie ton nom, une feuille s\'envole'], ['px_feu', 'Feu', 500, 'Flammes vives et braises'], ['px_ninja', 'Ninja', 500, 'Nom d\'ombre, sceau 忍 qui clignote'],
+    ['px_musique', 'Musique', 450, 'Des notes dansent autour de ton nom'], ['px_sensei', 'Sensei', 600, 'Or et encre, sceau 師 du maître']];
+  NFX_SHOP.forEach(function (x) { LOOT_BY[x[0]] = { id: x[0], t: 'fx', name: 'Pseudo ' + x[1], r: 's' }; });
   var LOOT_TYPES = { frame: 'Cadres d\'avatar', title: 'Titres', fx: 'Effets de pseudo', ftheme: 'Thèmes de flashcards' };
   var lootView = 'main';
   var NFX = {}, NFX_ASKED = {};
@@ -29487,6 +29523,27 @@ body .cdslotm:focus-visible .cdcard{outline:3px solid #e0b94a;outline-offset:2px
     if (!own) return '<button class="btn primary" type="button" data-pen="buy:' + id + '"' + (coinsOf() >= price ? '' : ' disabled') + '>Acheter · ' + price + '</button>';
     return on ? '<button class="btn" type="button" disabled>Équipé ✓</button>' : '<button class="btn primary" type="button" data-pen="use:' + id + '">Utiliser</button>';
   }
+  function nfxShopHTML() {
+    var cur = cosmOf(S).fx, nm = esc(user ? user.name : 'Pseudo');
+    return '<div class="panel" data-shop="nfx"><p class="small muted" style="margin:0 0 8px">Un effet animé sur ton pseudo, visible par les autres élèves (classements, amis, en ligne). Tu peux aussi le changer dans ton profil.</p><div class="shoplist">' + NFX_SHOP.map(function (x) {
+      var own = lootOwned(x[0]), on = cur === x[0];
+      var btn = !own ? '<button class="btn primary" type="button" data-nfxs="buy:' + x[0] + '"' + (coinsOf() >= x[2] ? '' : ' disabled') + '>Acheter · ' + x[2] + '</button>' : on ? '<button class="btn" type="button" data-nfxs="off:' + x[0] + '">Équipé ✓</button>' : '<button class="btn primary" type="button" data-nfxs="use:' + x[0] + '">Utiliser</button>';
+      return '<div class="shopitem nfxit' + (own ? ' have' : '') + '"><div class="nfxpv"><span class="nfx-' + x[0] + '" data-t="' + nm + '">' + nm + '</span></div><div class="sinfo"><b>' + esc(x[1]) + '</b><small>' + esc(x[3]) + '</small></div>' + btn + '</div>';
+    }).join('') + '</div></div>';
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('[data-nfxs]') : null; if (!b || !S) return;
+    var p = b.getAttribute('data-nfxs').split(':'), id = p[1], d = NFX_SHOP.filter(function (x) { return x[0] === id; })[0]; if (!d) return;
+    passS(); var L = lootS();
+    if (p[0] === 'buy') {
+      if (L.owned[id] || coinsOf() < d[2]) return;
+      S.coins = coinsOf() - d[2]; L.owned[id] = 1; S.cosm.fx = id;
+      persist(); sfx('coin', true); toast('Pseudo ' + d[1] + ' acheté et équipé !');
+    } else if (p[0] === 'use') { if (!L.owned[id]) return; S.cosm.fx = id; persist(); }
+    else if (p[0] === 'off') { S.cosm.fx = ''; persist(); }
+    renderBars(); passApplyCosm();
+    if (document.querySelector('.shopmodal')) refreshShop();
+  });
   function penShopHTML() {
     var cur = penCur();
     return '<div class="panel" data-shop="pen"><p class="small muted" style="margin:0 0 8px">Choisis ton stylo et ton encre pour le tableau de tracé (Dojo › Tableau). Tu peux aussi les changer depuis le tableau.</p>' +
@@ -33566,7 +33623,7 @@ AIによる自動翻訳の精度は、この数年で飛躍的に高まった。
   });
 
   /* ===== v353 : installer l'application + mises à jour automatiques ===== */
-  var APP_V = 'v1024', pwaEv = null, pwaChecked = 0;
+  var APP_V = 'v1025', pwaEv = null, pwaChecked = 0;
   function pwaStandalone() { try { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (e) { return false; } }
   function pwaIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
   function pwaSync() { var b = document.querySelector('.pwalink'); if (b) b.hidden = pwaStandalone(); }
@@ -35700,7 +35757,7 @@ var PAR="";
       arr.splice(5, 0, { k: 'tz', kj: '書', t: 'Écriture', s: 'Ordre des traits, tracé guidé, de mémoire', a: 'data-go="tz"', c1: '#f6dcc4', c2: '#d98f4e' });
       arr.splice(4, 0, { k: 'geo', kj: '地', t: 'Géographie du Japon', s: 'Préfectures, villes et métro de Tokyo', a: 'data-go="geo"', c1: '#cfe9ef', c2: '#4fa7a8' });
       if (errs) arr.splice(0, 0, { k: 'err', kj: '復', t: 'Mes erreurs', s: errs + ' à corriger : 3 bonnes réponses d\u2019affilée et elles disparaissent', a: 'data-errbook="1"', c1: '#f8c2c8', c2: '#c8405a' });
-      if (T(function () { return unlOn('story'); }, false)) arr.push({ k: 'story', kj: '旅', t: 'Aventure', s: L.tag + (chs.length ? ' · ' + done + '/' + chs.length + ' chapitres' : ''), a: 'data-go="story"', c1: '#fbd3bc', c2: '#e58a5f' });
+      /* tuile Aventure retirée du carrousel (v1025) */
       return arr;
     }
     var NC = 1, jt = 0;
