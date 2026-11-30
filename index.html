@@ -25092,7 +25092,6 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
     if (tr.length) h += '<div class="fsec"><h4>✍️ Écris-le du doigt</h4><span class="swmulti">' + tr.map(function (c) { return '<span class="swk"><button class="btn" type="button" data-sw="open" data-k="' + esc(c) + '">▶ ' + esc(c) + '</button><span class="swhost"></span></span>'; }).join('') + '</span></div>';
     if (ex) h += '<div class="fsec"><h4>💬 Dans une phrase</h4><div class="exjp jp">' + aidMark(ex.full, w.mot) + '</div>' + (ex.fr ? '<div class="exfr">' + esc(ex.fr) + '</div>' : '') + '<button type="button" class="aidbtn sm" data-furaudtxt="' + esc(w.mot) + '">🔊 Phrase</button></div>';
     if (fam.length) h += '<div class="fsec"><h4>🌿 Même famille de kanji</h4><div class="ffam">' + fam.map(function (x) { return '<span class="fchip"><b class="jp">' + esc(x.mot) + '</b><small>' + esc(x.sens) + '</small></span>'; }).join('') + '</div></div>';
-    h += '<div class="fsec"><h4>📖 Mon moyen mémo</h4><p class="small muted" style="margin:0 0 6px">Invente ta propre histoire, une image drôle ou un jeu de sons : ce qui est à toi se retient mieux.</p><textarea class="fmn" data-furmn="' + esc(key) + '" rows="3" maxlength="280" placeholder="ex. Un filet (罒) qui attrape des coquillages-pièces : j\'ACHÈTE !">' + esc(f.mn || '') + '</textarea></div>';
     if (er) h += '<p class="small muted" style="margin:6px 0 0">Raté ' + er.n + ' fois · dernière erreur : ' + errAgo(er.t) + (er.s ? ' (' + esc(er.s) + ')' : '') + '</p>';
     h += '<div class="fact"><button type="button" class="btn primary" data-furcook="' + esc(key) + '">🔥 Cuire ce mot</button><button type="button" class="btn" data-furrm="' + esc(key) + '">Retirer</button></div></div>';
     return h;
@@ -33775,7 +33774,7 @@ AIによる自動翻訳の精度は、この数年で飛躍的に高まった。
   });
 
   /* ===== v353 : installer l'application + mises à jour automatiques ===== */
-  var APP_V = 'v1031', pwaEv = null, pwaChecked = 0;
+  var APP_V = 'v1032', pwaEv = null, pwaChecked = 0;
   function pwaStandalone() { try { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (e) { return false; } }
   function pwaIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
   function pwaSync() { var b = document.querySelector('.pwalink'); if (b) b.hidden = pwaStandalone(); }
