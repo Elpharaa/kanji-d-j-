@@ -2273,6 +2273,16 @@ body .badge > span > span { font-size: 12.5px; line-height: 1.35; }
 [class*="nfx-"] { margin-right: .5em; }
 .sname [class*="nfx-"], .pname [class*="nfx-"] { margin-right: .6em; }
 @media (prefers-reduced-motion: reduce) { [class*="nfx-"], [class*="nfx-"]::before, [class*="nfx-"]::after { animation: none !important; } }
+/* Roue du Dōjō */
+.whpanel { text-align: center; } .whstage { position: relative; width: min(86vw, 320px); aspect-ratio: 1; margin: 6px auto 4px; }
+.whrot { width: 100%; height: 100%; border-radius: 50%; box-shadow: 0 6px 18px rgba(60,20,40,.35); will-change: transform; } .whrot canvas { width: 100%; height: 100%; display: block; border-radius: 50%; }
+.whptr { position: absolute; left: 50%; top: -10px; width: 0; height: 0; transform: translateX(-50%); border-left: 13px solid transparent; border-right: 13px solid transparent; border-top: 26px solid #9b1c3f; z-index: 3; filter: drop-shadow(0 2px 2px rgba(0,0,0,.4)); }
+.whbtn { margin: 4px 0 12px; } .whgo { width: 100%; max-width: 320px; }
+.whres { margin: 8px auto 0; padding: 10px 12px; max-width: 320px; border: 2px solid var(--rc, #d4a017); border-radius: 14px; background: rgba(255,250,235,.92); animation: pxPop .5s cubic-bezier(.2,1.4,.4,1) both; }
+.whres small { color: var(--rc); font-weight: 800; letter-spacing: .08em; text-transform: uppercase; } .whres b { display: block; font-size: 1.05rem; } .whpv { margin: 6px 0; display: flex; justify-content: center; }
+.whleg { font-size: .72rem; padding: 1px 7px; border-radius: 10px; color: #fff; background: var(--rc); margin: 0 1px; }
+@keyframes pxPop { from { transform: scale(.6); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .whrot { transition: none !important; } }
 /* Pseudos animés de la Boutique (px_*) */
 [class*="nfx-px_"] { background-size: 250% 100%; -webkit-background-clip: text; background-clip: text; -webkit-text-stroke: .5px rgba(0,0,0,.25); animation: pxShift 4s linear infinite; }
 [class*="nfx-px_"]::before, [class*="nfx-px_"]::after { position: absolute; pointer-events: none; -webkit-text-fill-color: initial; -webkit-text-stroke: 0; font-size: .7em; line-height: 1; }
@@ -17605,7 +17615,7 @@ body .cdslotm:focus-visible .cdcard{outline:3px solid #e0b94a;outline-offset:2px
     var have = katOwned(k.id), eq = katEq() === k.id, btn;
     if (eq) btn = '<span class="own">Équipé ✓</span>';
     else if (have) btn = '<button class="btn primary" type="button" data-kat="equip:' + k.id + '">Équiper</button>';
-    else btn = '<button class="btn primary" type="button" data-kat="buy:' + k.id + '"' + (coinsOf() >= k.price ? '' : ' disabled') + '>Acheter · ' + fmtN(k.price) + '</button>';
+    else btn = '<span class="own">À gagner à la roue 🎡</span>';
     return '<div class="shopitem katitem' + (eq ? ' have' : '') + '"><span class="katplq">' + katanaHTML(k.id) + '</span><div class="sinfo"><b>' + esc(k.name) + '</b><small>' + esc(k.desc) + '</small><small class="katbonus' + (katPctOf(k.id) ? '' : ' none') + '">' + esc(katBonusTxt(k.id)) + '</small></div>' + btn + '</div>';
   }
   function katPanel() {
@@ -17616,8 +17626,8 @@ body .cdslotm:focus-visible .cdcard{outline:3px solid #e0b94a;outline-offset:2px
     if (k.id !== p[1]) return;
     shopS();
     if (p[0] === 'buy') {
-      if (katOwned(k.id) || coinsOf() < k.price) return;
-      S.coins = coinsOf() - k.price; S.shop.owned[k.id] = 1; S.shop.kat = k.id; checkBadges(); persist(); sfx('coin', true);
+      return; /* plus d'achat direct : les katanas se gagnent à la roue */
+      S.shop.owned[k.id] = 1; S.shop.kat = k.id; checkBadges(); persist(); sfx('coin', true);
       toast(k.name + ' acheté et équipé !');
     } else if (p[0] === 'equip' && katOwned(k.id)) { S.shop.kat = k.id; persist(); toast(k.name + ' équipé'); }
     refreshShop(); renderBars(); renderKatSlots();
@@ -20058,12 +20068,11 @@ body .cdslotm:focus-visible .cdcard{outline:3px solid #e0b94a;outline-offset:2px
   var shopTab = '';   // '' = accueil de la Boutique, sinon le rayon ouvert
   // [id, sceau, nom, description]
   var SHOPCATS = [['loot', '宝', 'Coffres du dōjō', 'Un objet de profil au hasard'], ['card', '札', 'Cartes', 'Boosters de 3 cartes : profs, fac, Japon'], ['kat', '刀', 'Katanas', 'Armes et bonus de pièces'], ['deco', '飾', 'Décors', 'Objets de ta base'],
-    ['nfx', '名', 'Pseudos', 'Effets animés pour ton nom'], ['pen', '筆', 'Stylos et encres', 'Pour le tableau de tracé'], ];
+     ['pen', '筆', 'Stylos et encres', 'Pour le tableau de tracé'], ];
   function shopCount(k) {
     if (k === 'deco') return DECO.filter(function (x) { return owns(x.id) && !x.trophy; }).length + '/' + DECO.filter(function (x) { return !x.trophy; }).length;
     if (k === 'pet') return PETS.filter(function (x) { return owns(x.id); }).length + '/' + PETS.length;
     if (k === 'kat') return KATANAS.filter(function (x) { return katOwned(x.id); }).length + '/' + KATANAS.length;
-    if (k === 'nfx') return NFX_SHOP.filter(function (x) { return lootOwned(x[0]); }).length + '/' + NFX_SHOP.length;
     if (k === 'ft') return FCT_SHOP.filter(function (x) { return fctOwned(x[0]); }).length + '/' + FCT_SHOP.length;
     if (k === 'loot') return lootCount() + '/' + LOOT.length;
     if (k === 'card') return cardCount() + '/' + CARDS.length;
@@ -20073,13 +20082,13 @@ body .cdslotm:focus-visible .cdcard{outline:3px solid #e0b94a;outline-offset:2px
   }
   // Rayons liés à la Base : cachés tant que la Base n'est pas débloquée (niveau 5)
   var SHOP_BASE = { pet: 1, deco: 1, pav: 1, house: 1 };
-  function shopCats() { var ok = unlOn('base'); return SHOPCATS.filter(function (c) { return c[0] !== 'card' && c[0] !== 'deco' && (ok || !SHOP_BASE[c[0]]); }); }
+  function shopCats() { var ok = unlOn('base'); return SHOPCATS.filter(function (c) { return c[0] !== 'card' && c[0] !== 'deco' && c[0] !== 'loot' && (ok || !SHOP_BASE[c[0]]); }); }
   function shopHome() {
     var tile = function (c, cls) {
       return '<button type="button" class="stile ' + (cls || '') + ' k-' + c[0] + '" data-shoptab="' + c[0] + '"><span class="stseal" aria-hidden="true">' + c[1] + '</span><span class="sttx"><b>' + esc(c[2]) + '</b><small>' + esc(c[0] === 'loot' && freeReady() ? '🎁 Coffre gratuit disponible !' : c[0] === 'card' && cardFreeReady() ? '🎁 Booster gratuit disponible !' : c[3]) + '</small></span><span class="stct">' + esc(shopCount(c[0])) + '</span></button>';
     };
-    return '<div class="shopfront"><div class="shopsign"><span class="ssk" aria-hidden="true">店</span><div><b>Bienvenue, voyageur !</b><small>Dépense tes pièces d\'or</small></div>' + coinHTML(coinsOf()) + '</div></div>' +
-      tile(SHOPCATS[0], 'feat') + '<div class="stgrid2">' + shopCats().slice(1).map(function (c) { return tile(c, ''); }).join('') + '</div>';
+    return '<div class="shopfront"><div class="shopsign"><span class="ssk" aria-hidden="true">店</span><div><b>Bienvenue, voyageur !</b><small>Tente ta chance à la roue</small></div>' + coinHTML(coinsOf()) + '</div></div>' +
+      wheelPanel() + '<h4 class="sgh sm" data-k="蔵" style="margin:14px 0 6px"><span>Ma collection</span></h4><div class="stgrid2">' + shopCats().map(function (c) { return tile(c, ''); }).join('') + '</div>';
   }
   function shopBar(k) {
     var c = SHOPCATS.filter(function (x) { return x[0] === k; })[0] || SHOPCATS[3];
@@ -20091,7 +20100,6 @@ body .cdslotm:focus-visible .cdcard{outline:3px solid #e0b94a;outline-offset:2px
     var head = shopBar(shopTab);
     if (shopTab === 'kat') return head + katPanel();
     if (shopTab === 'pav') return head + pavPanel();
-    if (shopTab === 'nfx') return head + nfxShopHTML();
     if (shopTab === 'house') return head + vxHTML();
     if (shopTab === 'ft') return head + fctShopHTML();
     if (shopTab === 'loot') return head + lootPanel();
@@ -29520,30 +29528,111 @@ body .cdslotm:focus-visible .cdcard{outline:3px solid #e0b94a;outline-offset:2px
   (function () { var q = 0; new MutationObserver(function () { if (q) return; q = requestAnimationFrame(function () { q = 0; try { penPaintAll(); } catch (e) {} }); }).observe(document.body, { childList: true, subtree: true }); })();
   function penBtn(id, price) {
     var cur = penCur(), own = penOwn(id), on = cur.pen === id || cur.ink === id;
-    if (!own) return '<button class="btn primary" type="button" data-pen="buy:' + id + '"' + (coinsOf() >= price ? '' : ' disabled') + '>Acheter · ' + price + '</button>';
+    if (!own) return '<span class="own">À gagner à la roue 🎡</span>';
     return on ? '<button class="btn" type="button" disabled>Équipé ✓</button>' : '<button class="btn primary" type="button" data-pen="use:' + id + '">Utiliser</button>';
   }
-  function nfxShopHTML() {
-    var cur = cosmOf(S).fx, nm = esc(user ? user.name : 'Pseudo');
-    return '<div class="panel" data-shop="nfx"><p class="small muted" style="margin:0 0 8px">Un effet animé sur ton pseudo, visible par les autres élèves (classements, amis, en ligne). Tu peux aussi le changer dans ton profil.</p><div class="shoplist">' + NFX_SHOP.map(function (x) {
-      var own = lootOwned(x[0]), on = cur === x[0];
-      var btn = !own ? '<button class="btn primary" type="button" data-nfxs="buy:' + x[0] + '"' + (coinsOf() >= x[2] ? '' : ' disabled') + '>Acheter · ' + x[2] + '</button>' : on ? '<button class="btn" type="button" data-nfxs="off:' + x[0] + '">Équipé ✓</button>' : '<button class="btn primary" type="button" data-nfxs="use:' + x[0] + '">Utiliser</button>';
-      return '<div class="shopitem nfxit' + (own ? ' have' : '') + '"><div class="nfxpv"><span class="nfx-' + x[0] + '" data-t="' + nm + '">' + nm + '</span></div><div class="sinfo"><b>' + esc(x[1]) + '</b><small>' + esc(x[3]) + '</small></div>' + btn + '</div>';
-    }).join('') + '</div></div>';
+  /* =====================================================================
+     ROUE DU DŌJŌ (v1026) : seule façon d'obtenir les objets de la Boutique.
+     15 objets au hasard sur la roue ; on la lance contre des pièces et on gagne l'objet sur lequel elle s'arrête ;
+     la roue est ensuite retirée au sort (nouveaux objets) à chaque utilisation.
+     ===================================================================== */
+  var WHEEL_COST = 150, WHEEL_N = 15, WHEEL_GLYPH = { frame: '框', title: '称', fx: '名', ftheme: '紙', kat: '刀', pen: '筆', ink: '墨' };
+  var W = { items: null, rot: 0, busy: false, res: null };
+  function wheelTier(p, a, b, c) { return p <= a ? 'c' : p <= b ? 'r' : p <= c ? 'e' : 'l'; }
+  function wheelPool() {
+    var out = [];
+    LOOT.forEach(function (x) { if (!lootOwned(x[0])) out.push({ id: x[0], k: x[1], name: x[2], r: x[3] }); });
+    NFX_SHOP.forEach(function (x) { if (!lootOwned(x[0])) out.push({ id: x[0], k: 'fx', name: 'Pseudo ' + x[1], r: wheelTier(x[2], 400, 500, 550) }); });
+    KATANAS.forEach(function (x) { if (x.price > 0 && !katOwned(x.id)) out.push({ id: x.id, k: 'kat', name: x.name, r: wheelTier(x.price, 300, 600, 1000) }); });
+    PENS.forEach(function (x) { if (x[2] > 0 && !penOwn(x[0])) out.push({ id: x[0], k: 'pen', name: x[1], r: wheelTier(x[2], 90, 150, 260) }); });
+    INKS.forEach(function (x) { if (x[2] > 0 && !penOwn(x[0])) out.push({ id: x[0], k: 'ink', name: 'Encre ' + x[1], r: wheelTier(x[2], 60, 100, 220) }); });
+    return out;
+  }
+  function wheelPickW(list) {
+    var tot = 0, k; list.forEach(function (x) { tot += LOOT_RAR[x.r].w; });
+    var r = Math.random() * tot; for (k = 0; k < list.length; k++) { r -= LOOT_RAR[list[k].r].w; if (r <= 0) return k; }
+    return list.length - 1;
+  }
+  function wheelNew() {
+    var pool = wheelPool(), pick = [];
+    while (pick.length < WHEEL_N && pool.length) pick.push(pool.splice(wheelPickW(pool), 1)[0]);
+    pick.sort(function () { return Math.random() - .5; });   // mélange : les raretés ne se suivent pas
+    W.items = pick; W.res = null;
+  }
+  function wheelDraw() {
+    var cv = $('wheelCv'); if (!cv || !W.items) return;
+    var n = W.items.length, S2 = 640, R = S2 / 2, ctx = cv.getContext('2d'), sg = 2 * Math.PI / Math.max(1, n), i;
+    ctx.clearRect(0, 0, S2, S2);
+    for (i = 0; i < n; i++) {
+      var it = W.items[i], a0 = -Math.PI / 2 + i * sg, a1 = a0 + sg, col = LOOT_RAR[it.r].col;
+      ctx.beginPath(); ctx.moveTo(R, R); ctx.arc(R, R, R - 6, a0, a1); ctx.closePath();
+      ctx.fillStyle = col; ctx.fill(); ctx.fillStyle = i % 2 ? 'rgba(255,255,255,.22)' : 'rgba(0,0,0,.12)'; ctx.fill();
+      ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.stroke();
+      ctx.save(); ctx.translate(R, R); ctx.rotate(a0 + sg / 2);
+      ctx.textAlign = 'right'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#fff'; ctx.shadowColor = 'rgba(0,0,0,.55)'; ctx.shadowBlur = 4;
+      var nm = it.name.length > 15 ? it.name.slice(0, 14) + '…' : it.name;
+      ctx.font = '800 23px "Zen Kaku Gothic New", system-ui, sans-serif'; ctx.fillText(nm, R - 76, 0);
+      ctx.font = '700 34px "Yuji Syuku", serif'; ctx.textAlign = 'center'; ctx.fillText(WHEEL_GLYPH[it.k] || '宝', R - 42, 0);
+      ctx.restore();
+    }
+    ctx.beginPath(); ctx.arc(R, R, R - 6, 0, 2 * Math.PI); ctx.lineWidth = 12; ctx.strokeStyle = '#d4a017'; ctx.stroke();
+    ctx.beginPath(); ctx.arc(R, R, 34, 0, 2 * Math.PI); ctx.fillStyle = '#fff6dc'; ctx.fill(); ctx.lineWidth = 6; ctx.strokeStyle = '#d4a017'; ctx.stroke();
+    ctx.fillStyle = '#9b1c3f'; ctx.font = '800 34px "Yuji Syuku", serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.shadowBlur = 0; ctx.fillText('運', R, R + 2);
+  }
+  function wheelPrev(it) {
+    if (it.k === 'kat') return '<span class="katplq">' + katanaHTML(it.id) + '</span>';
+    if (it.k === 'pen' || it.k === 'ink') return '<span class="lootseal" aria-hidden="true">' + WHEEL_GLYPH[it.k] + '</span>';
+    return lootIconHTML(it.id);
+  }
+  function wheelResHTML() {
+    var it = W.res; if (!it) return '';
+    return '<div class="whres" style="--rc:' + LOOT_RAR[it.r].col + '"><small>' + LOOT_RAR[it.r].n + '</small><div class="whpv">' + wheelPrev(it) + '</div><b>' + esc(it.name) + '</b><p class="small muted">Ajouté à ta collection' + (it.k === 'kat' || it.k === 'pen' || it.k === 'ink' || it.k === 'fx' || it.k === 'frame' || it.k === 'title' ? ' et équipé' : '') + '.</p></div>';
+  }
+  function wheelPanel() {
+    if (!W.items) wheelNew();
+    var free = freeReady(), can = free || coinsOf() >= WHEEL_COST, empty = !W.items.length;
+    var btn = empty ? '<p class="small muted" style="text-align:center">Collection complète : tu as tous les objets de la roue !</p>' :
+      '<button type="button" class="btn primary gold whgo" id="wheelGo" data-wheel="spin"' + (can && !W.busy ? '' : ' disabled') + '>' + (free ? '🎁 Tour gratuit du jour' : 'Tourner · ' + WHEEL_COST + ' pièces') + '</button>';
+    return '<div class="whpanel"><h3 class="lootttlh">Roue du Dōjō</h3><p class="small muted" style="text-align:center;margin:0 0 6px">Fais tourner la roue : tu gagnes l\'objet sur lequel elle s\'arrête. À chaque tour, la roue change d\'objets.</p>' +
+      '<div class="whbtn">' + btn + '</div><div class="whstage"><i class="whptr" aria-hidden="true"></i><div class="whrot" id="wheelRot" style="transform:rotate(' + W.rot + 'deg)"><canvas id="wheelCv" width="640" height="640" aria-label="Roue des objets"></canvas></div></div>' +
+      '<div id="wheelRes">' + (W.busy ? '' : wheelResHTML()) + '</div>' +
+      '<p class="small muted" style="text-align:center;margin-top:6px"><b class="whleg" style="--rc:' + LOOT_RAR.c.col + '">Commun</b> <b class="whleg" style="--rc:' + LOOT_RAR.r.col + '">Rare</b> <b class="whleg" style="--rc:' + LOOT_RAR.e.col + '">Épique</b> <b class="whleg" style="--rc:' + LOOT_RAR.l.col + '">Légendaire</b></p></div>';
+  }
+  function wheelGrant(it) {
+    passS(); var L = lootS();
+    if (it.k === 'kat') { shopS(); S.shop.owned[it.id] = 1; S.shop.kat = it.id; checkBadges(); renderKatSlots(); }
+    else if (it.k === 'pen' || it.k === 'ink') { var t = penS(); t.o[it.id] = 1; if (it.k === 'pen') t.pen = it.id; else t.ink = it.id; }
+    else { L.owned[it.id] = 1; if (it.k === 'fx') S.cosm.fx = it.id; else if (it.k === 'frame') S.cosm.frame = it.id; else if (it.k === 'title') S.cosm.title = it.id; }
+    persist(); renderBars(); passApplyCosm();
+  }
+  function wheelSpin() {
+    if (W.busy || !S || !W.items || !W.items.length) return;
+    var free = freeReady();
+    if (!free && coinsOf() < WHEEL_COST) return;
+    var n = W.items.length, wi = wheelPickW(W.items), it = W.items[wi], sg = 360 / n;
+    if (free) lootS().free = parisDayId(Date.now()); else S.coins = coinsOf() - WHEEL_COST;
+    wheelGrant(it); sfx('coin', true);
+    var centre = wi * sg + sg / 2, jit = (Math.random() - .5) * sg * .7, cur = ((W.rot % 360) + 360) % 360;
+    var delta = 360 * 6 + ((360 - centre + jit - cur) % 360 + 360) % 360;
+    W.rot += delta; W.busy = true; W.res = null;
+    var r = $('wheelRot'), g = $('wheelGo'), rs = $('wheelRes');
+    if (g) g.disabled = true; if (rs) rs.innerHTML = '';
+    if (r) { r.style.transition = 'transform 5.2s cubic-bezier(.1,.55,.08,1)'; void r.offsetWidth; r.style.transform = 'rotate(' + W.rot + 'deg)'; }
+    setTimeout(function () {
+      W.busy = false; W.res = it;
+      if (document.querySelector('.shopmodal') && !shopTab) {
+        var rs2 = $('wheelRes'); if (rs2) rs2.innerHTML = wheelResHTML();
+        toast(it.name + ' gagné !');
+        var g2 = $('wheelGo'); if (g2) { g2.disabled = false; }
+        setTimeout(function () { if (!W.busy && document.querySelector('.shopmodal') && !shopTab) { wheelNew(); W.res = it; var r3 = $('wheelRot'); if (r3) { r3.style.transition = 'none'; W.rot = 0; r3.style.transform = 'rotate(0deg)'; } wheelDraw(); var g3 = $('wheelGo'); if (g3) { var fr = freeReady(); g3.disabled = !(fr || coinsOf() >= WHEEL_COST); g3.textContent = fr ? '🎁 Tour gratuit du jour' : 'Tourner · ' + WHEEL_COST + ' pièces'; } } }, 2200);
+      } else { wheelNew(); W.rot = 0; }
+    }, 5400);
   }
   document.addEventListener('click', function (e) {
-    var b = e.target.closest ? e.target.closest('[data-nfxs]') : null; if (!b || !S) return;
-    var p = b.getAttribute('data-nfxs').split(':'), id = p[1], d = NFX_SHOP.filter(function (x) { return x[0] === id; })[0]; if (!d) return;
-    passS(); var L = lootS();
-    if (p[0] === 'buy') {
-      if (L.owned[id] || coinsOf() < d[2]) return;
-      S.coins = coinsOf() - d[2]; L.owned[id] = 1; S.cosm.fx = id;
-      persist(); sfx('coin', true); toast('Pseudo ' + d[1] + ' acheté et équipé !');
-    } else if (p[0] === 'use') { if (!L.owned[id]) return; S.cosm.fx = id; persist(); }
-    else if (p[0] === 'off') { S.cosm.fx = ''; persist(); }
-    renderBars(); passApplyCosm();
-    if (document.querySelector('.shopmodal')) refreshShop();
+    var b = e.target.closest ? e.target.closest('[data-wheel]') : null; if (!b) return;
+    if (b.getAttribute('data-wheel') === 'spin') wheelSpin();
   });
+  new MutationObserver(function () { if ($('wheelCv') && !$('wheelCv').getAttribute('data-d')) { $('wheelCv').setAttribute('data-d', '1'); wheelDraw(); } }).observe(document.body, { childList: true, subtree: true });
   function penShopHTML() {
     var cur = penCur();
     return '<div class="panel" data-shop="pen"><p class="small muted" style="margin:0 0 8px">Choisis ton stylo et ton encre pour le tableau de tracé (Dojo › Tableau). Tu peux aussi les changer depuis le tableau.</p>' +
@@ -29559,7 +29648,7 @@ body .cdslotm:focus-visible .cdcard{outline:3px solid #e0b94a;outline-offset:2px
     var p = b.getAttribute('data-pen').split(':'), id = p[1], d = penDef(id) || inkDef(id), isPen = !!penDef(id); if (!d) return;
     var t = penS();
     if (p[0] === 'buy') {
-      if (penOwn(id) || coinsOf() < d[2]) return;
+      return; /* plus d'achat direct : stylos et encres se gagnent à la roue */
       S.coins = coinsOf() - d[2]; t.o[id] = 1; if (isPen) t.pen = id; else t.ink = id;
       persist(); sfx('coin', true); toast(d[1] + ' acheté et équipé !'); renderBars();
     } else if (p[0] === 'use') { if (!penOwn(id)) return; if (isPen) t.pen = id; else t.ink = id; persist(); }
@@ -33623,7 +33712,7 @@ AIによる自動翻訳の精度は、この数年で飛躍的に高まった。
   });
 
   /* ===== v353 : installer l'application + mises à jour automatiques ===== */
-  var APP_V = 'v1025', pwaEv = null, pwaChecked = 0;
+  var APP_V = 'v1026', pwaEv = null, pwaChecked = 0;
   function pwaStandalone() { try { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (e) { return false; } }
   function pwaIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
   function pwaSync() { var b = document.querySelector('.pwalink'); if (b) b.hidden = pwaStandalone(); }
