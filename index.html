@@ -2275,7 +2275,17 @@ body .badge > span > span { font-size: 12.5px; line-height: 1.35; }
 @media (prefers-reduced-motion: reduce) { [class*="nfx-"], [class*="nfx-"]::before, [class*="nfx-"]::after { animation: none !important; } }
 /* Roue du Dōjō */
 .whpanel { text-align: center; } .whstage { position: relative; width: min(86vw, 320px); aspect-ratio: 1; margin: 6px auto 4px; }
-.whrot { width: 100%; height: 100%; border-radius: 50%; box-shadow: 0 6px 18px rgba(60,20,40,.35); will-change: transform; } .whrot canvas { width: 100%; height: 100%; display: block; border-radius: 50%; }
+.whrot { width: 100%; height: 100%; border-radius: 50%; box-shadow: 0 6px 18px rgba(60,20,40,.35); will-change: transform; } .whrot { position: relative; border: 8px solid #d4a017; box-sizing: border-box; overflow: hidden; }
+.whseg { position: absolute; inset: 0; pointer-events: none; } .whseg::before { content: ''; position: absolute; left: 50%; top: 0; width: 3px; height: 50%; margin-left: -1.5px; background: rgba(255,255,255,.9); }
+.whmid { position: absolute; inset: 0; } .whit { position: absolute; left: 50%; top: 9%; transform: translateX(-50%); width: 34%; display: flex; flex-direction: column; align-items: center; gap: 3px; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.6); font-size: 13px; font-weight: 800; line-height: 1.1; text-align: center; }
+.whit small { font-size: 10px; font-weight: 800; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.whit [class*="nfx-"] { font-size: 14px; margin-right: 0; -webkit-text-stroke-width: .6px; filter: drop-shadow(0 0 2px rgba(255,255,255,.9)); }
+.whit .fctthumb { transform: scale(.5); transform-origin: top center; margin-bottom: -34px; } .whit .frmdemo { width: 30px; height: 30px; } .whit .katplq { width: 2.2rem; height: 3rem; } .whit .katplq svg { height: 2.6rem; }
+.whtitle { display: inline-block; padding: 2px 7px; border-radius: 10px; background: rgba(0,0,0,.35); font-size: 11px; max-width: 100%; }
+.whink { display: block; width: 32px; height: 32px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,.5); } .whpen { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: #fff; color: #333; font-family: 'Yuji Syuku', serif; font-size: 20px; text-shadow: none; }
+.whhub { position: absolute; left: 50%; top: 50%; width: 22%; height: 22%; transform: translate(-50%, -50%); border-radius: 50%; display: grid; place-items: center; background: #fff6dc; border: 5px solid #d4a017; color: #9b1c3f; font: 800 1.6rem 'Yuji Syuku', serif; font-style: normal; text-shadow: none; z-index: 2; }
+.whpv [class*="nfx-"] { font-size: 1.5rem; } .whpv .fctthumb { margin: 0 auto; }
+
 .whptr { position: absolute; left: 50%; top: -10px; width: 0; height: 0; transform: translateX(-50%); border-left: 13px solid transparent; border-right: 13px solid transparent; border-top: 26px solid #9b1c3f; z-index: 3; filter: drop-shadow(0 2px 2px rgba(0,0,0,.4)); }
 .whbtn { margin: 4px 0 12px; } .whgo { width: 100%; max-width: 320px; }
 .whres { margin: 8px auto 0; padding: 10px 12px; max-width: 320px; border: 2px solid var(--rc, #d4a017); border-radius: 14px; background: rgba(255,250,235,.92); animation: pxPop .5s cubic-bezier(.2,1.4,.4,1) both; }
@@ -3790,7 +3800,7 @@ html.lite .vrp,html.lite .dpt{animation:none}
 /* boutique : accueil */
 .shopfront{background:linear-gradient(135deg,#2c2452,#6a4a9a 60%,#d78fb0)!important;border:2px solid #f0b97a!important;position:relative;overflow:hidden}
 .shopfront::after{content:"";position:absolute;right:-10px;top:-10px;width:96px;height:96px;background:var(--branch) no-repeat center/contain;opacity:.9;pointer-events:none;transform:rotate(8deg)}
-.shopsign{padding:14px 14px!important}
+.shopsign{padding:14px 14px!important;position:relative;z-index:2}
 .shopsign .ssk{animation:stfloat 3s ease-in-out infinite alternate}
 .shopfront .shopart,.shopfront .noren{display:none!important}
 .stile{overflow:hidden;transition:transform .2s ease,box-shadow .25s ease,border-color .2s}
@@ -20088,7 +20098,7 @@ body .cdslotm:focus-visible .cdcard{outline:3px solid #e0b94a;outline-offset:2px
       return '<button type="button" class="stile ' + (cls || '') + ' k-' + c[0] + '" data-shoptab="' + c[0] + '"><span class="stseal" aria-hidden="true">' + c[1] + '</span><span class="sttx"><b>' + esc(c[2]) + '</b><small>' + esc(c[0] === 'loot' && freeReady() ? '🎁 Coffre gratuit disponible !' : c[0] === 'card' && cardFreeReady() ? '🎁 Booster gratuit disponible !' : c[3]) + '</small></span><span class="stct">' + esc(shopCount(c[0])) + '</span></button>';
     };
     return '<div class="shopfront"><div class="shopsign"><span class="ssk" aria-hidden="true">店</span><div><b>Bienvenue, voyageur !</b><small>Tente ta chance à la roue</small></div>' + coinHTML(coinsOf()) + '</div></div>' +
-      wheelPanel() + '<h4 class="sgh sm" data-k="蔵" style="margin:14px 0 6px"><span>Ma collection</span></h4><div class="stgrid2">' + shopCats().map(function (c) { return tile(c, ''); }).join('') + '</div>';
+      wheelPanel() + '<p class="small muted" style="text-align:center;margin:12px 0 0">Katanas, stylos, encres, cadres, titres et pseudos s\'équipent depuis ton profil (Personnaliser).</p>';
   }
   function shopBar(k) {
     var c = SHOPCATS.filter(function (x) { return x[0] === k; })[0] || SHOPCATS[3];
@@ -22294,6 +22304,9 @@ body .cdslotm:focus-visible .cdcard{outline:3px solid #e0b94a;outline-offset:2px
     else h += '<div class="cosmrow"><label class="mplabel" for="cosmFrame">Cadre d\'avatar</label><select class="mpselect" id="cosmFrame">' + opts(fr, c.frame, 'Aucun cadre') + '</select>' +
       '<label class="mplabel" for="cosmTitle">Titre</label><select class="mpselect" id="cosmTitle">' + opts(ti, c.title, 'Aucun titre') + '</select>' +
       (fx.length ? '<label class="mplabel" for="cosmFx">Effet de pseudo</label><select class="mpselect" id="cosmFx">' + opts(fx, c.fx, 'Aucun effet') + '</select>' : '') + '</div>';
+    var kt = KATANAS.filter(function (k) { return katOwned(k.id); }), pn = PENS.filter(function (p) { return penOwn(p[0]); }), ik = INKS.filter(function (p) { return penOwn(p[0]); }), pc = penS();
+    var sel = function (id, lab, list, cur) { return '<label class="mplabel" for="' + id + '">' + lab + '</label><select class="mpselect" id="' + id + '">' + list.map(function (x) { return '<option value="' + x[0] + '"' + (cur === x[0] ? ' selected' : '') + '>' + esc(x[1]) + '</option>'; }).join('') + '</select>'; };
+    h += '<div class="cosmrow">' + sel('cosmKat', 'Katana', kt.map(function (k) { return [k.id, k.name]; }), katEq()) + sel('cosmPen', 'Stylo (tableau de tracé)', pn, pc.pen || 'bille') + sel('cosmInk', 'Encre', ik, pc.ink || 'noir') + '</div>';
     return h;
   }
   function custSync() {
@@ -22333,6 +22346,9 @@ body .cdslotm:focus-visible .cdcard{outline:3px solid #e0b94a;outline-offset:2px
     if (f.id === 'cosmFrame') { passS(); S.cosm.frame = f.value; persist(); passApplyCosm(); renderPass(); }
     else if (f.id === 'cosmTitle') { passS(); S.cosm.title = f.value; persist(); renderBars(); renderPass(); }
     else if (f.id === 'cosmFx') { passS(); S.cosm.fx = f.value; persist(); renderPass(); }
+    else if (f.id === 'cosmKat') { shopS(); if (katOwned(f.value)) { S.shop.kat = f.value; persist(); renderKatSlots(); renderPass(); } }
+    else if (f.id === 'cosmPen') { if (penOwn(f.value)) { penS().pen = f.value; persist(); renderPass(); } }
+    else if (f.id === 'cosmInk') { if (penOwn(f.value)) { penS().ink = f.value; persist(); renderPass(); } }
   });
   /* =====================================================================
      COFFRES DU DŌJŌ : loot boxes aléatoires (La Boutique, rayon « Coffres »).
@@ -29533,10 +29549,10 @@ body .cdslotm:focus-visible .cdcard{outline:3px solid #e0b94a;outline-offset:2px
   }
   /* =====================================================================
      ROUE DU DŌJŌ (v1026) : seule façon d'obtenir les objets de la Boutique.
-     15 objets au hasard sur la roue ; on la lance contre des pièces et on gagne l'objet sur lequel elle s'arrête ;
+     8 objets au hasard sur la roue ; on la lance contre des pièces et on gagne l'objet sur lequel elle s'arrête ;
      la roue est ensuite retirée au sort (nouveaux objets) à chaque utilisation.
      ===================================================================== */
-  var WHEEL_COST = 150, WHEEL_N = 15, WHEEL_GLYPH = { frame: '框', title: '称', fx: '名', ftheme: '紙', kat: '刀', pen: '筆', ink: '墨' };
+  var WHEEL_COST = 150, WHEEL_N = 8, WHEEL_GLYPH = { frame: '框', title: '称', fx: '名', ftheme: '紙', kat: '刀', pen: '筆', ink: '墨' };
   var W = { items: null, rot: 0, busy: false, res: null };
   function wheelTier(p, a, b, c) { return p <= a ? 'c' : p <= b ? 'r' : p <= c ? 'e' : 'l'; }
   function wheelPool() {
@@ -29559,30 +29575,33 @@ body .cdslotm:focus-visible .cdcard{outline:3px solid #e0b94a;outline-offset:2px
     pick.sort(function () { return Math.random() - .5; });   // mélange : les raretés ne se suivent pas
     W.items = pick; W.res = null;
   }
-  function wheelDraw() {
-    var cv = $('wheelCv'); if (!cv || !W.items) return;
-    var n = W.items.length, S2 = 640, R = S2 / 2, ctx = cv.getContext('2d'), sg = 2 * Math.PI / Math.max(1, n), i;
-    ctx.clearRect(0, 0, S2, S2);
-    for (i = 0; i < n; i++) {
-      var it = W.items[i], a0 = -Math.PI / 2 + i * sg, a1 = a0 + sg, col = LOOT_RAR[it.r].col;
-      ctx.beginPath(); ctx.moveTo(R, R); ctx.arc(R, R, R - 6, a0, a1); ctx.closePath();
-      ctx.fillStyle = col; ctx.fill(); ctx.fillStyle = i % 2 ? 'rgba(255,255,255,.22)' : 'rgba(0,0,0,.12)'; ctx.fill();
-      ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.stroke();
-      ctx.save(); ctx.translate(R, R); ctx.rotate(a0 + sg / 2);
-      ctx.textAlign = 'right'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#fff'; ctx.shadowColor = 'rgba(0,0,0,.55)'; ctx.shadowBlur = 4;
-      var nm = it.name.length > 15 ? it.name.slice(0, 14) + '…' : it.name;
-      ctx.font = '800 23px "Zen Kaku Gothic New", system-ui, sans-serif'; ctx.fillText(nm, R - 76, 0);
-      ctx.font = '700 34px "Yuji Syuku", serif'; ctx.textAlign = 'center'; ctx.fillText(WHEEL_GLYPH[it.k] || '宝', R - 42, 0);
-      ctx.restore();
-    }
-    ctx.beginPath(); ctx.arc(R, R, R - 6, 0, 2 * Math.PI); ctx.lineWidth = 12; ctx.strokeStyle = '#d4a017'; ctx.stroke();
-    ctx.beginPath(); ctx.arc(R, R, 34, 0, 2 * Math.PI); ctx.fillStyle = '#fff6dc'; ctx.fill(); ctx.lineWidth = 6; ctx.strokeStyle = '#d4a017'; ctx.stroke();
-    ctx.fillStyle = '#9b1c3f'; ctx.font = '800 34px "Yuji Syuku", serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.shadowBlur = 0; ctx.fillText('運', R, R + 2);
+  function wheelInkBg(id) {
+    var d = INKS.filter(function (x) { return x[0] === id; })[0], c = d && d[3];
+    return Array.isArray(c) ? 'linear-gradient(135deg,' + c.join(',') + ')' : (c === 'rainbow' ? 'linear-gradient(135deg,#f56197,#ffd24a,#4dd0ff,#b36bff)' : (c || '#444'));
   }
-  function wheelPrev(it) {
+  /* aperçu réel de l'objet : ton pseudo avec son effet, le thème de flashcard, le cadre, le katana, la couleur d'encre… */
+  function wheelPrev(it, small) {
+    var nm = esc(user ? user.name : 'Pseudo');
+    if (it.k === 'fx') return '<span class="nfx-' + it.id + '" data-t="' + nm + '">' + nm + '</span>';
+    if (it.k === 'ftheme') return fctThumb(it.id);
+    if (it.k === 'frame') return '<span class="frm-' + it.id + '"><i class="frmdemo"></i></span>';
+    if (it.k === 'title') return '<span class="whtitle">称 ' + esc(it.name) + '</span>';
     if (it.k === 'kat') return '<span class="katplq">' + katanaHTML(it.id) + '</span>';
-    if (it.k === 'pen' || it.k === 'ink') return '<span class="lootseal" aria-hidden="true">' + WHEEL_GLYPH[it.k] + '</span>';
-    return lootIconHTML(it.id);
+    if (it.k === 'ink') return '<i class="whink" style="background:' + wheelInkBg(it.id) + '"></i>';
+    if (it.k === 'pen') return '<span class="whpen" data-pen-demo="' + it.id + '">筆</span>';
+    return '';
+  }
+  function wheelSegs() {
+    var n = W.items.length, sg = 360 / Math.max(1, n), cols = [], h = '';
+    W.items.forEach(function (it, i) { var c = LOOT_RAR[it.r].col; cols.push(c + ' ' + (i * sg) + 'deg ' + ((i + 1) * sg) + 'deg'); });
+    W.items.forEach(function (it, i) {
+      h += '<div class="whseg" style="transform:rotate(' + (i * sg) + 'deg)"><div class="whmid" style="transform:rotate(' + (sg / 2) + 'deg)"><div class="whit">' + wheelPrev(it) + (it.k === 'fx' || it.k === 'title' ? '' : '<small>' + esc(it.name.replace(/^(Cadre|Thème|Encre) /, '')) + '</small>') + '</div></div></div>';
+    });
+    return { bg: 'conic-gradient(' + (cols.join(',') || '#999 0deg 360deg') + ')', html: h + '<i class="whhub" aria-hidden="true">運</i>' };
+  }
+  function wheelFill() {
+    var r = $('wheelRot'); if (!r || !W.items) return;
+    var o = wheelSegs(); r.style.background = o.bg; r.innerHTML = o.html;
   }
   function wheelResHTML() {
     var it = W.res; if (!it) return '';
@@ -29594,7 +29613,7 @@ body .cdslotm:focus-visible .cdcard{outline:3px solid #e0b94a;outline-offset:2px
     var btn = empty ? '<p class="small muted" style="text-align:center">Collection complète : tu as tous les objets de la roue !</p>' :
       '<button type="button" class="btn primary gold whgo" id="wheelGo" data-wheel="spin"' + (can && !W.busy ? '' : ' disabled') + '>' + (free ? '🎁 Tour gratuit du jour' : 'Tourner · ' + WHEEL_COST + ' pièces') + '</button>';
     return '<div class="whpanel"><h3 class="lootttlh">Roue du Dōjō</h3><p class="small muted" style="text-align:center;margin:0 0 6px">Fais tourner la roue : tu gagnes l\'objet sur lequel elle s\'arrête. À chaque tour, la roue change d\'objets.</p>' +
-      '<div class="whbtn">' + btn + '</div><div class="whstage"><i class="whptr" aria-hidden="true"></i><div class="whrot" id="wheelRot" style="transform:rotate(' + W.rot + 'deg)"><canvas id="wheelCv" width="640" height="640" aria-label="Roue des objets"></canvas></div></div>' +
+      '<div class="whbtn">' + btn + '</div><div class="whstage"><i class="whptr" aria-hidden="true"></i><div class="whrot" id="wheelRot" style="transform:rotate(' + W.rot + 'deg);background:' + wheelSegs().bg + '">' + wheelSegs().html + '</div></div>' +
       '<div id="wheelRes">' + (W.busy ? '' : wheelResHTML()) + '</div>' +
       '<p class="small muted" style="text-align:center;margin-top:6px"><b class="whleg" style="--rc:' + LOOT_RAR.c.col + '">Commun</b> <b class="whleg" style="--rc:' + LOOT_RAR.r.col + '">Rare</b> <b class="whleg" style="--rc:' + LOOT_RAR.e.col + '">Épique</b> <b class="whleg" style="--rc:' + LOOT_RAR.l.col + '">Légendaire</b></p></div>';
   }
@@ -29624,7 +29643,7 @@ body .cdslotm:focus-visible .cdcard{outline:3px solid #e0b94a;outline-offset:2px
         var rs2 = $('wheelRes'); if (rs2) rs2.innerHTML = wheelResHTML();
         toast(it.name + ' gagné !');
         var g2 = $('wheelGo'); if (g2) { g2.disabled = false; }
-        setTimeout(function () { if (!W.busy && document.querySelector('.shopmodal') && !shopTab) { wheelNew(); W.res = it; var r3 = $('wheelRot'); if (r3) { r3.style.transition = 'none'; W.rot = 0; r3.style.transform = 'rotate(0deg)'; } wheelDraw(); var g3 = $('wheelGo'); if (g3) { var fr = freeReady(); g3.disabled = !(fr || coinsOf() >= WHEEL_COST); g3.textContent = fr ? '🎁 Tour gratuit du jour' : 'Tourner · ' + WHEEL_COST + ' pièces'; } } }, 2200);
+        setTimeout(function () { if (!W.busy && document.querySelector('.shopmodal') && !shopTab) { wheelNew(); W.res = it; var r3 = $('wheelRot'); if (r3) { r3.style.transition = 'none'; W.rot = 0; r3.style.transform = 'rotate(0deg)'; } wheelFill(); var g3 = $('wheelGo'); if (g3) { var fr = freeReady(); g3.disabled = !(fr || coinsOf() >= WHEEL_COST); g3.textContent = fr ? '🎁 Tour gratuit du jour' : 'Tourner · ' + WHEEL_COST + ' pièces'; } } }, 2200);
       } else { wheelNew(); W.rot = 0; }
     }, 5400);
   }
@@ -29632,7 +29651,6 @@ body .cdslotm:focus-visible .cdcard{outline:3px solid #e0b94a;outline-offset:2px
     var b = e.target.closest ? e.target.closest('[data-wheel]') : null; if (!b) return;
     if (b.getAttribute('data-wheel') === 'spin') wheelSpin();
   });
-  new MutationObserver(function () { if ($('wheelCv') && !$('wheelCv').getAttribute('data-d')) { $('wheelCv').setAttribute('data-d', '1'); wheelDraw(); } }).observe(document.body, { childList: true, subtree: true });
   function penShopHTML() {
     var cur = penCur();
     return '<div class="panel" data-shop="pen"><p class="small muted" style="margin:0 0 8px">Choisis ton stylo et ton encre pour le tableau de tracé (Dojo › Tableau). Tu peux aussi les changer depuis le tableau.</p>' +
@@ -33712,7 +33730,7 @@ AIによる自動翻訳の精度は、この数年で飛躍的に高まった。
   });
 
   /* ===== v353 : installer l'application + mises à jour automatiques ===== */
-  var APP_V = 'v1026', pwaEv = null, pwaChecked = 0;
+  var APP_V = 'v1027', pwaEv = null, pwaChecked = 0;
   function pwaStandalone() { try { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (e) { return false; } }
   function pwaIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
   function pwaSync() { var b = document.querySelector('.pwalink'); if (b) b.hidden = pwaStandalone(); }
