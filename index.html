@@ -3406,7 +3406,7 @@ body.coaching{overflow:hidden}
 .seenopt small{display:block;color:#5d4a88;margin-top:2px}
 
 /* v148 : fluidité (mode allégé sur téléphones modestes) */
-html.lite *,html.lite *::before,html.lite *::after{animation-iteration-count:2!important}
+/* v1039 : ne plus forcer 2 répétitions sur TOUTES les animations (les animations uniques se jouaient deux fois) : seules les boucles infinies sont limitées, par script */
 html.lite .voypet,html.lite .voyfogL i,html.lite .voylan,html.lite .voylan b{animation:none!important}html.lite .voypet{display:none}html.lite .voyd{perspective:none}html.lite .voyd-in{transform:none!important;transform-style:flat}html.lite .voyd::after{display:none}
 html.lite *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 .badge{content-visibility:auto;contain-intrinsic-size:auto 72px}
@@ -33862,7 +33862,7 @@ AIによる自動翻訳の精度は、この数年で飛躍的に高まった。
   });
 
   /* ===== v353 : installer l'application + mises à jour automatiques ===== */
-  var APP_V = 'v1038', pwaEv = null, pwaChecked = 0;
+  var APP_V = 'v1039', pwaEv = null, pwaChecked = 0;
   function pwaStandalone() { try { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (e) { return false; } }
   function pwaIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
   function pwaSync() { var b = document.querySelector('.pwalink'); if (b) b.hidden = pwaStandalone(); }
@@ -38137,4 +38137,10 @@ var PAR="";
 })();
 </script>
 
+<script>
+/* v1039 mode allégé : limite les animations en boucle infinie (2 tours), sans toucher aux animations uniques */
+(function(){try{var de=document.documentElement;if(!de.classList.contains('lite')||!document.getAnimations)return;
+function cap(){try{document.getAnimations().forEach(function(a){var e=a.effect;if(!e||!e.getTiming||a.__kdc||!(a.animationName))return;a.__kdc=1;var t=e.getTiming();if(t.iterations===Infinity)e.updateTiming({iterations:2})})}catch(x){}}
+setInterval(cap,1200);setTimeout(cap,300)}catch(e){}})();
+</script>
 </html>
