@@ -4300,7 +4300,10 @@ body.infight #arena .bossart { filter: drop-shadow(0 0 14px rgba(20,0,30,.95)) d
 .geop.hl { fill: #f2a65a !important; stroke: #b4501a; stroke-width: 2.5; }
 .geop.good { fill: #7fd1a1 !important; stroke: #1f7a52; stroke-width: 2.5; }
 .geop.bad { fill: #f0a0a8 !important; stroke: #b33664; stroke-width: 2.5; }
-.geop.sel { stroke: #b33664; stroke-width: 3; }
+.geop.sel { fill: #ffe7a6 !important; stroke: #d4a017; stroke-width: 3; filter: drop-shadow(0 0 7px rgba(255, 205, 90, .95)); opacity: 1 !important; }
+.geosvg.geofocus .geop:not(.sel) { opacity: .32; transition: opacity .3s; } .geosvg.geofocus .geop.peer { opacity: .7; }
+.geoplq rect { fill: #fff6e0; stroke: #d4a017; filter: drop-shadow(0 3px 4px rgba(40, 20, 50, .45)); } .geoplq .k { fill: #9b1c3f; font-family: 'Yuji Syuku', 'Zen Kaku Gothic New', serif; font-weight: 800; } .geoplq .f { fill: #4a3a2c; font-family: var(--font-body); font-weight: 800; letter-spacing: .02em; } .geoplq { pointer-events: none; animation: geoPlIn .4s .25s cubic-bezier(.2,1.3,.4,1) both; transform-box: fill-box; transform-origin: center bottom; }
+@keyframes geoPlIn { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: none; } }
 .geoinset { fill: none; stroke: #7c8a99; stroke-width: 1; stroke-dasharray: 5 4; vector-effect: non-scaling-stroke; opacity: .6; pointer-events: none; }
 .geodot { fill: #b33664; stroke: #fff; stroke-width: 1; vector-effect: non-scaling-stroke; pointer-events: none; }
 .geolbl { fill: #1b2230; paint-order: stroke; stroke: #fff; stroke-width: 3px; font-family: var(--font-body); font-weight: 700; pointer-events: none; }
@@ -19590,6 +19593,13 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
       vb.w = Math.min(W, w); vb.h = vb.w * H / W; vb.x = b.x + b.width / 2 - vb.w / 2; vb.y = b.y + b.height / 2 - vb.h / 2; apply();
     };
     gm.reset = function () { vb.x = 0; vb.y = 0; vb.w = W; apply(); };
+    /* zoom animé vers une boîte (x, y, largeur) en 0,55 s */
+    gm.glide = function (tx, ty, tw, ms) {
+      var th = tw * H / W, x0 = vb.x, y0 = vb.y, w0 = vb.w, t0 = null, d = ms || 550;
+      if (gm.raf) cancelAnimationFrame(gm.raf);
+      function st(t) { if (t0 === null) t0 = t; var k = Math.min(1, (t - t0) / d), e = 1 - Math.pow(1 - k, 3); vb.w = w0 + (tw - w0) * e; vb.x = x0 + (tx - th * 0 - x0) * e; vb.y = y0 + (ty - y0) * e; apply(); if (k < 1) gm.raf = requestAnimationFrame(st); }
+      gm.raf = requestAnimationFrame(st);
+    };
     function dist() { var k = Object.keys(pts); return Math.hypot(pts[k[0]].x - pts[k[1]].x, pts[k[0]].y - pts[k[1]].y); }
     svg.addEventListener('pointerdown', function (e) {
       try { svg.setPointerCapture(e.pointerId); } catch (x) {}
@@ -19625,10 +19635,17 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
     if (o.line) h += '<line class="geoline" x1="' + o.line[0] + '" y1="' + o.line[1] + '" x2="' + o.line[2] + '" y2="' + o.line[3] + '" stroke-width="' + (2 * u).toFixed(2) + '"/>';
     if (o.tap) h += '<circle class="geotap" cx="' + o.tap[0] + '" cy="' + o.tap[1] + '" r="' + (6 * u).toFixed(2) + '" stroke-width="' + (2 * u).toFixed(2) + '"/>';
     if (o.tgt) h += '<circle class="geotgt" cx="' + o.tgt[0] + '" cy="' + o.tgt[1] + '" r="' + (7 * u).toFixed(2) + '" stroke-width="' + (2.2 * u).toFixed(2) + '"/>' + (o.tlabel ? '<text class="geolbl big" x="' + (o.tgt[0] + 9 * u).toFixed(1) + '" y="' + (o.tgt[1] - 8 * u).toFixed(1) + '" font-size="' + (14 * u).toFixed(2) + '">' + esc(o.tlabel) + '</text>' : '');
+    if (o.plabel) {
+      var q = o.plabel, kw = q.jp.length * 30 * u, fw = q.fr.length * 8.4 * u, w = Math.max(kw, fw) + 30 * u, hh = 60 * u, px = q.cx - w / 2, py = q.top - hh - 12 * u;
+      if (py < 2) py = q.bot + 12 * u;
+      h += '<g class="geoplq"><rect x="' + px.toFixed(1) + '" y="' + py.toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + hh.toFixed(1) + '" rx="' + (9 * u).toFixed(1) + '" stroke-width="' + (2 * u).toFixed(2) + '"/>' +
+        '<text class="k" x="' + q.cx.toFixed(1) + '" y="' + (py + 29 * u).toFixed(1) + '" font-size="' + (28 * u).toFixed(2) + '" text-anchor="middle">' + esc(q.jp) + '</text>' +
+        '<text class="f" x="' + q.cx.toFixed(1) + '" y="' + (py + 49 * u).toFixed(1) + '" font-size="' + (14 * u).toFixed(2) + '" text-anchor="middle">' + esc(q.fr) + '</text></g>';
+    }
     g.innerHTML = h;
   }
   function geoMark(id, cls) { var el = document.querySelector('#geoSvg path[data-p="' + id + '"]'); if (el) el.classList.add(cls); }
-  function geoClear() { Array.prototype.forEach.call(document.querySelectorAll('#geoSvg .geop'), function (el) { el.classList.remove('good', 'bad', 'hl', 'sel'); }); }
+  function geoClear() { Array.prototype.forEach.call(document.querySelectorAll('#geoSvg .geop'), function (el) { el.classList.remove('good', 'bad', 'hl', 'sel', 'peer'); }); var sv = $('geoSvg'); if (sv) sv.classList.remove('geofocus'); if (geo.ov && geo.ov.plabel) { geo.ov.plabel = null; } }
 
   /* ---- Écrans ---- */
   function geoBack(to) { return '<button type="button" class="btn ghost geoback" data-geo="' + (to || 'menu') + '">‹ ' + (to && to !== 'menu' ? 'Retour' : 'Géographie') + '</button>'; }
@@ -19667,18 +19684,30 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
       Array.prototype.forEach.call(document.querySelectorAll('#geoSvg .geop'), function (el) { var p = GEO_PBY[el.getAttribute('data-p')]; el.style.fill = colors.checked && p ? GEO_REGCOL[p[4]] : ''; });
       $('geoLeg').innerHTML = colors.checked ? GEO_REGIONS.map(function (r, i) { return '<span><i style="background:' + GEO_REGCOL[i] + '"></i>' + r + '</span>'; }).join('') : '';
     }
-    function dots() { geo.ov = { dots: $('geoCities').checked ? GEO_CITY.map(function (c) { var p = geoXY(c[3], c[4]); return { x: p[0], y: p[1], label: c[0] }; }) : [] }; geoDrawOv(); }
+    function dots() { var pl = geo.ov && geo.ov.plabel; geo.ov = { dots: $('geoCities').checked ? GEO_CITY.map(function (c) { var p = geoXY(c[3], c[4]); return { x: p[0], y: p[1], label: c[0] }; }) : [], plabel: pl || null }; geoDrawOv(); }
     colors.onchange = paint; $('geoCities').onchange = function () { geo.cities = this.checked; dots(); }; $('geoKana').onchange = function () { geo.kana = this.checked; };
     geoMapInit(function (x, y, pid) {
       var near = null, z = gm.W / gm.vb.w;
       if ($('geoCities').checked) GEO_CITY.forEach(function (c) { var p = geoXY(c[3], c[4]), d = Math.hypot(p[0] - x, p[1] - y) * z; if (d < 14 && (!near || d < near.d)) near = { c: c, d: d }; });
       geoClear();
       if (near) { var c = near.c; $('geoInfo').innerHTML = '<div class="geoname"><b class="geojp">' + esc(c[0]) + '</b>' + (geo.kana ? '<span class="geokana">' + esc(c[1]) + '</span>' : '') + '<span class="geofr">' + esc(c[2]) + '</span></div><p class="small">Ville de la préfecture de <b>' + esc(c[5]) + '</b>.</p>'; return; }
-      var p = GEO_PBY[pid]; if (!p) return; geoMark(pid, 'sel');
+      var p = GEO_PBY[pid]; if (!p) { geoUnfocus(); return; } geoFocus(pid, p);
       $('geoInfo').innerHTML = '<div class="geoname">' + geoPName(p) + '</div><p class="small">Région : <b>' + GEO_REGIONS[p[4]] + '</b> · Chef-lieu : <b>' + esc(p[5]) + '</b></p>';
     });
     geo.ov = { dots: [] }; paint(); dots();
+    var r0 = gm.reset; gm.reset = function () { geoClear(); if (geo.ov) geo.ov.plabel = null; $('geoInfo').innerHTML = '<p class="muted small">Touche une préfecture pour voir ses infos. Pince ou utilise + et − pour zoomer.</p>'; r0(); };
   }
+  /* Préfecture touchée : zoom animé, mise en évidence dorée, plaque avec son nom */
+  function geoFocus(pid, p) {
+    var svg = $('geoSvg'), el = svg && svg.querySelector('path[data-p="' + pid + '"]'); if (!el || !gm) return;
+    geoClear();
+    svg.insertBefore(el, svg.querySelector('.geoinset')); el.classList.add('sel'); svg.classList.add('geofocus');
+    Array.prototype.forEach.call(svg.querySelectorAll('.geop'), function (x) { var q = GEO_PBY[x.getAttribute('data-p')]; if (q && q[4] === p[4] && x !== el) x.classList.add('peer'); });
+    var b = el.getBBox(), tw = Math.min(gm.W, Math.max(gm.W * 0.16, b.width * 2.4, b.height * 2.4 * gm.W / gm.H)), th = tw * gm.H / gm.W;
+    geo.ov = geo.ov || { dots: [] }; geo.ov.plabel = { jp: p[1], fr: p[3], cx: b.x + b.width / 2, top: b.y, bot: b.y + b.height };
+    gm.glide(b.x + b.width / 2 - tw / 2, b.y + b.height / 2 - th / 2 + th * 0.06, tw);
+  }
+  function geoUnfocus() { if (!gm) return; geoClear(); $('geoInfo').innerHTML = '<p class="muted small">Touche une préfecture pour voir ses infos. Pince ou utilise + et − pour zoomer.</p>'; gm.glide(0, 0, gm.W); }
 
   /* Préfectures : choix */
   function geoPScopes() { return [['all', 'Tout le Japon (47)'], ['r10', '10 au hasard']].concat(GEO_REGIONS.map(function (r, i) { return ['r' + i, r + ' (' + GEO_PREF.filter(function (p) { return p[4] === i; }).length + ')']; })); }
@@ -33743,7 +33772,7 @@ AIによる自動翻訳の精度は、この数年で飛躍的に高まった。
   });
 
   /* ===== v353 : installer l'application + mises à jour automatiques ===== */
-  var APP_V = 'v1028', pwaEv = null, pwaChecked = 0;
+  var APP_V = 'v1029', pwaEv = null, pwaChecked = 0;
   function pwaStandalone() { try { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (e) { return false; } }
   function pwaIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
   function pwaSync() { var b = document.querySelector('.pwalink'); if (b) b.hidden = pwaStandalone(); }
