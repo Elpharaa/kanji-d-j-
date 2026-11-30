@@ -5694,6 +5694,9 @@ button.dclink{font:inherit;text-align:left;cursor:pointer}
 .dcseal{flex:none;width:54px;height:54px;display:grid;place-items:center;font-size:1.9rem;font-weight:800;color:#fff4d6;border-radius:12px;background:linear-gradient(145deg,#c8325f,#8f1f45);border:2px solid #f6d58e;box-shadow:0 3px 0 #5f1230,inset 0 0 0 2px rgba(255,255,255,.18);transform:rotate(-3deg)}
 .dcht b{display:block;font-family:'Noto Serif JP',Georgia,serif;font-size:1.45rem;letter-spacing:.02em;line-height:1.1}
 .dcht small{color:#6f629a;font-size:.78rem}
+.dcht .dckick{display:block;font-size:.7rem;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:#a63a60;margin-bottom:2px}
+.dcpills{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}.dcpills i{font-style:normal;font-size:.72rem;font-weight:700;color:#6a4a10;padding:2px 9px;border-radius:999px;background:linear-gradient(180deg,#fff3d0,#f7dd9c);border:1px solid rgba(201,162,74,.85);box-shadow:0 1px 0 rgba(255,255,255,.8) inset}
+.dcpills i.dcpc{color:#fff4d6;background:linear-gradient(145deg,#c8325f,#8f1f45);border-color:#f6d58e}.dcpills i.dcpc b{display:inline;font-size:.8rem;font-family:inherit;letter-spacing:0;color:#fff}
 .dcorn{display:flex;align-items:center;gap:8px;margin:10px 4px 12px}.dcorn i{flex:1;height:2px;background:linear-gradient(90deg,transparent,#c9a24a)}.dcorn i:last-child{background:linear-gradient(90deg,#c9a24a,transparent)}.dcorn s{width:9px;height:9px;transform:rotate(45deg);background:#c9a24a;box-shadow:0 0 0 3px #faf1de,0 0 0 4px #c9a24a;text-decoration:none}
 .dcsearch{position:relative;z-index:5;display:flex;align-items:center}
 .dcsearch .dcq{margin:0;min-height:56px;padding:12px 44px 12px 48px;font-size:1.1rem;border-radius:18px;border:2.5px solid #4b3d84;background:#fffdf8;box-shadow:inset 0 2px 0 rgba(75,61,132,.08),0 4px 0 #3a2f6b;transition:box-shadow .2s,border-color .2s}
@@ -24692,7 +24695,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
     }
     return '<button class="mode gamecard djt" type="button" data-djsub="' + sub + '">' + chip + '<span class="tk" aria-hidden="true">' + i.k + '</span><span class="gtx"><b>' + i.t + '</b><small>' + esc(d) + '</small></span></button>';
   }
-  function djBackHTML(sub) { var oral = sub === 'lire' || sub === 'cuis', mjb = sub === 'nb', fu = sub === 'fur', cp = sub === 'comp'; return '<div class="grp djbar"><button type="button" class="btn djback" data-djsub="' + (oral ? 'oral' : mjb ? 'mini' : fu ? 'err' : cp ? 'kanji' : '') + '">‹ ' + (oral ? 'Oral' : mjb ? 'Mini-jeux' : fu ? 'Carnet d\'erreurs' : cp ? 'Kanjis' : 'Dojo') + '</button><h3 class="sgh" data-k="' + DJ_INFO[sub].k + '"><span>' + DJ_INFO[sub].t + '</span></h3></div>'; }
+  function djBackHTML(sub) { var oral = sub === 'lire' || sub === 'cuis', mjb = sub === 'nb', fu = sub === 'fur', cp = sub === 'comp'; return '<div class="grp djbar"><button type="button" class="btn djback" data-djsub="' + (oral ? 'oral' : mjb ? 'mini' : fu ? 'err' : cp ? 'kanji' : '') + '">‹ ' + (oral ? 'Oral' : mjb ? 'Mini-jeux' : fu ? 'Carnet d\'erreurs' : cp ? 'Kanjis' : 'Dojo') + '</button>' + (sub === 'dico' ? '' : '<h3 class="sgh" data-k="' + DJ_INFO[sub].k + '"><span>' + DJ_INFO[sub].t + '</span></h3>') + '</div>'; }
   var LISTEN_GAMES = [['ecoute', '聴', 'Écoute', 'Entends le mot, retrouve-le parmi 4'], ['dictee', '写', 'Dictée', 'Écris ce que tu entends'], ['petales', '花', 'Pétales', 'Touche le bon pétale avant la rivière']];
   function listenTiles() {
     return LISTEN_GAMES.map(function (g) {
@@ -33772,7 +33775,7 @@ AIによる自動翻訳の精度は、この数年で飛躍的に高まった。
   });
 
   /* ===== v353 : installer l'application + mises à jour automatiques ===== */
-  var APP_V = 'v1029', pwaEv = null, pwaChecked = 0;
+  var APP_V = 'v1030', pwaEv = null, pwaChecked = 0;
   function pwaStandalone() { try { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (e) { return false; } }
   function pwaIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
   function pwaSync() { var b = document.querySelector('.pwalink'); if (b) b.hidden = pwaStandalone(); }
@@ -34134,7 +34137,7 @@ AIによる自動翻訳の精度は、この数年で飛躍的に高まった。
     dcBuild();
     var q = dc.q || '', cnt = dcCount();
     var h = '<div class="dcbook' + (q ? ' hasq' : '') + '">';
-    h += '<header class="dchead"><span class="dcseal jp" aria-hidden="true">辞</span><div class="dcht"><b>Dictionnaire</b><small>' + cnt.toLocaleString('fr-FR') + ' mots · verbes conjugués · expressions</small></div></header><div class="dcorn" aria-hidden="true"><i></i><s></s><i></i></div>';
+    h += '<header class="dchead"><span class="dcseal jp" aria-hidden="true">辞</span><div class="dcht"><small class="dckick">辞書 · Jisho</small><b>Dictionnaire</b><span class="dcpills"><i class="dcpc"><b>' + cnt.toLocaleString('fr-FR') + '</b> mots</i><i>verbes conjugués</i><i>expressions</i></span></div></header><div class="dcorn" aria-hidden="true"><i></i><s></s><i></i></div>';
     h += '<div class="dcsearch"><svg class="dcsi" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15.5 15.5L21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><input id="dcQ" class="dcq" type="search" inputmode="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="食べる · たべる · manger…" value="' + esc(q) + '" aria-label="Rechercher un mot"><button type="button" class="dcclr" data-dc="clr" aria-label="Effacer la recherche">×</button><div id="dcSug" class="dcsug" hidden></div></div>';
     var rec = dcRecent().map(dcByJp).filter(Boolean);
     if (rec.length) h += '<div class="dcrec"><span>Récents</span><div class="dcchips">' + rec.map(function (e) { return '<button type="button" class="dcrc jp" data-dc="open:' + e.i + '">' + esc(e.jp) + '</button>'; }).join('') + '</div></div>';
