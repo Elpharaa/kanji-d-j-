@@ -7039,7 +7039,7 @@ body .cdslotm:focus-visible .cdcard{outline:3px solid #e0b94a;outline-offset:2px
 .djhero .gtx{padding-top:40px!important}
 .djhero .gtx b{font-size:1.4rem!important}
 .djhero .gtx small{font-size:.86rem!important}
-.djrow2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 14px}
+.djrow2{display:grid;grid-template-columns:1fr;gap:10px;margin:0 0 14px}
 .djrow2 .djt{min-height:130px}
 </style>
 
@@ -25782,7 +25782,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
   });
   function djGamesHTML(fl, kj, mj) {
     document.body.classList.toggle('qvon', djSub === 'daily' || djSub === 'jlpt');
-    if (!djSub) return tipHTML('dojo', 'Voici ton Dojo ! Touche une carte pour t\'entraîner : <b>Flashcards</b> pour revoir tes mots, <b>JLPT</b> pour le vocabulaire par niveau, le <b>Dictionnaire</b> pour tout savoir sur un mot ou un kanji, et plus bas les mini-jeux et les bases.') +
+    if (!djSub) return tipHTML('dojo', 'Voici ton Dojo ! Touche une carte pour t\'entraîner : <b>Flashcards</b> pour revoir tes mots, <b>JLPT</b> pour le vocabulaire par niveau, <b>Hors JLPT</b> pour le vocabulaire du quotidien, et plus bas les mini-jeux et les bases.') +
       djSections();
     if (djSub === 'err') return '';
     if (djSub === 'prog') return djBackHTML('prog') + '<div id="pgHost">' + progInner() + '</div>';
@@ -30970,7 +30970,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
   function djSections() {
     var st = (S && S.djSec) || {}, TOP = { flash: 1, jlpt: 1, daily: 1, dico: 1, err: 1 };   // « err » : déjà dans le carrousel de l'accueil
     var h = '<div class="djheros">' + ['flash', 'jlpt'].map(function (k) { return djTile(k).replace('mode gamecard djt', 'mode gamecard djt djhero'); }).join('') + '</div>' +
-      '<div class="djrow2">' + ['dico', 'daily'].map(djTile).join('') + '</div>';
+      '<div class="djrow2">' + ['daily'].map(djTile).join('') + '</div>';
     // sections rangées par utilité : vocabulaire, jeux, lecture, bases
     h += [2, 0, 3, 1].map(function (i, rank) {
       var s = DJ_SECS[i]; if (!s) return '';
@@ -33851,7 +33851,7 @@ AIによる自動翻訳の精度は、この数年で飛躍的に高まった。
   });
 
   /* ===== v353 : installer l'application + mises à jour automatiques ===== */
-  var APP_V = 'v1036', pwaEv = null, pwaChecked = 0;
+  var APP_V = 'v1037', pwaEv = null, pwaChecked = 0;
   function pwaStandalone() { try { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (e) { return false; } }
   function pwaIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
   function pwaSync() { var b = document.querySelector('.pwalink'); if (b) b.hidden = pwaStandalone(); }
