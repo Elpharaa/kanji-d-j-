@@ -302,7 +302,8 @@ function mapInit(flt){if(MVRESET){MV.x=0;MV.y=0;MV.w=22;MV.h=21;MVRESET=false}va
   if(pp)mapV('',flt||'',pp.getAttribute('data-pref'))}
  sv.addEventListener('pointerup',up);sv.addEventListener('pointercancel',function(ev){delete ptr[ev.pointerId]});
  sv.addEventListener('wheel',function(ev){ev.preventDefault();var c=pt(ev);mapZoom(ev.deltaY>0?1.2:1/1.2,c.x,c.y)},{passive:false})}
-function atV(mode,q){setDock('#');if(!ADM){m.innerHTML='<button class="hbtn hback" data-back="1">‹ Retour</button><div class="hpanel">Atelier réservé au compte Elphara (connecte-toi sur le Dojo, puis reviens ici).</div>';return}
+var ATW=null;
+function atV(mode,q){setDock('#');ATW={mode:mode,q:q};if(!ADM){m.innerHTML='<button class="hbtn hback" data-back="1">‹ Retour</button><div class="hpanel">Atelier réservé au compte Elphara (connecte-toi sur le Dojo, puis reviens ici).</div>';return}
  mode=mode||'missing';q=(q||'').toLowerCase();
  var all=[];FI.forEach(function(f){if(imgOk(f))all.push({k:'f:'+f.id,n:f.nom,s:TY[f.type]+' · '+f.dates})});
  var done=all.filter(function(r){return HA['hist:'+r.k]}).length,rows=all.filter(function(r){return (mode==='all'||!HA['hist:'+r.k])&&(!q||(r.n+' '+r.s).toLowerCase().indexOf(q)>=0)});
@@ -366,7 +367,7 @@ function himg(key){return HA['hist:'+key]?'<img class="himg" src="'+e(HA['hist:'
 var IMGOK='haniwa dogu todaiji jomon_poterie sannai_maruyama yoshinogari dotaku sceau_na inariyama horyuji fujiwara_kyo heijo heian_kyo byodoin daibutsu_kamakura shogun_ashikaga_kinkaku teppo dejima tomioka rokumeikan yasukuni kaizuka mokkan kofun yamatai ryukyu kojiki nihon_shoki manyoshu genji hojoki tsurezuregusa heike taketori ise_monogatari'.split(' ');
 function imgOk(f){return f.type==='personnage'||f.type==='préfecture'||f.type==='région'||IMGOK.indexOf(f.id)>=0}
 function hadm(key){if(!ADM)return'';var has=!!HA['hist:'+key];if(!has){var ff=key.charAt(0)==='f'?FI.filter(function(x){return 'f:'+x.id===key})[0]:null;if(!ff||!imgOk(ff))return''}return'<div class="hadm">Image (admin) : <button class="hchip" data-himg="'+key+'">📷 '+(has?'Changer':'Importer')+'</button>'+(has?' <button class="hchip" data-hdel="'+key+'">✕ Retirer</button>':'')+'</div>'}
-function haSave(key,d){return SB.auth.getSession().then(function(r){var u=r.data.session.user;return SB.from('site_assets').upsert({id:'hist:'+key,data:d,updated_at:new Date().toISOString(),updated_by:u.id})}).then(function(r){if(r&&r.error)throw r.error;HA['hist:'+key]=d;haStore();var y=scrollY;route();scrollTo(0,y)}).catch(function(er){alert('Échec : '+((er&&er.message)||er))})}
+function haSave(key,d){return SB.auth.getSession().then(function(r){var u=r.data.session.user;return SB.from('site_assets').upsert({id:'hist:'+key,data:d,updated_at:new Date().toISOString(),updated_by:u.id})}).then(function(r){if(r&&r.error)throw r.error;HA['hist:'+key]=d;haStore();var y=scrollY;if(ATW){var w=ATW;atV(w.mode,w.q)}else route();scrollTo(0,y)}).catch(function(er){alert('Échec : '+((er&&er.message)||er))})}
 var HRAT={car:[1,1,'Carré'],p43:[4,3,'4:3'],pay:[16,9,'16:9'],por:[3,4,'Portrait']};
 function haCrop(key,src){
  var img=new Image();img.onerror=function(){alert('Image illisible.')};
@@ -393,7 +394,7 @@ function haCrop(key,src){
   size()};
  img.src=src}
 function haPick(key){var inp=document.createElement('input');inp.type='file';inp.accept='image/*';inp.onchange=function(){var f=inp.files&&inp.files[0];if(!f)return;if(!/^image\//.test(f.type)){alert('Choisis un fichier image.');return}haCrop(key,URL.createObjectURL(f))};inp.click()}
-function haDel(key){SB.from('site_assets').delete().eq('id','hist:'+key).then(function(r){if(r.error)throw r.error;delete HA['hist:'+key];haStore();var y=scrollY;route();scrollTo(0,y)}).catch(function(er){alert('Échec : '+((er&&er.message)||er))})}
+function haDel(key){SB.from('site_assets').delete().eq('id','hist:'+key).then(function(r){if(r.error)throw r.error;delete HA['hist:'+key];haStore();var y=scrollY;if(ATW){var w=ATW;atV(w.mode,w.q)}else route();scrollTo(0,y)}).catch(function(er){alert('Échec : '+((er&&er.message)||er))})}
 var QS=null;
 function shuf(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
 function pick(pool,ans,n){var o=shuf(pool.filter(function(x,i,ar){return x!==ans&&ar.indexOf(x)===i})).slice(0,n);return shuf(o.concat([ans]))}
@@ -448,7 +449,7 @@ m.addEventListener('click',function(ev){var fj=ev.target.closest('[data-fj]');if
  else if(b=t.closest('[data-fc]')){fcRate(+b.dataset.fc)}
  else if(t.closest('[data-flip]')){QS.flip=!QS.flip;showC()}
  else if(b=t.closest('[data-cn]')){var S2=QS;S2.i=Math.max(0,S2.i+ +b.dataset.cn);S2.flip=false;showC()}});
-function route(){var h=decodeURIComponent(location.hash.slice(1)),a=h.split('/');
+function route(){ATW=null;var h=decodeURIComponent(location.hash.slice(1)),a=h.split('/');
  if(!h)return homeV();if(a[0]==='e')return epV(a[1]);if(a[0]==='t')return themeV(a[1]);if(a[0]==='d')return a[1]?dosV(a[1]):dlV();if(a[0]==='l')return frV(a[1]||'');if(a[0]==='a')return atV(a[1]||'');if(a[0]==='g'){if(!a[1]&&!a[2])MVRESET=MVRESET||false;return mapV(a[1]||'',a[2]||'')}if(a[0]==='f')return fV(a[1]);if(a[0]==='p')return listV('personnage');if(a[0]==='c')return listV('concept');if(a[0]==='r')return revV();
  var i=D.findIndex(function(x){return x.id===h});return i>=0?epV(h):homeV()}
 var first=true;
