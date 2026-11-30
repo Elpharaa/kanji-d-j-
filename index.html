@@ -33837,7 +33837,7 @@ AIによる自動翻訳の精度は、この数年で飛躍的に高まった。
   });
 
   /* ===== v353 : installer l'application + mises à jour automatiques ===== */
-  var APP_V = 'v1034', pwaEv = null, pwaChecked = 0;
+  var APP_V = 'v1035', pwaEv = null, pwaChecked = 0;
   function pwaStandalone() { try { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (e) { return false; } }
   function pwaIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
   function pwaSync() { var b = document.querySelector('.pwalink'); if (b) b.hidden = pwaStandalone(); }
@@ -34730,6 +34730,17 @@ AIによる自動翻訳の精度は、この数年で飛躍的に高まった。
     for (var i = 0; i < F.length; i++) if (cjNorm(F[i][1]) === label) return F[i];
     return null;
   }
+  // v1035 : le français de la forme demandée (au lieu de nommer la forme, qui donnait la réponse)
+  function cjFrTarget(lab, sense) {
+    var v = String(sense || '').trim(); if (!v) return '';
+    var el = function (p, w) { return /^[aeiouyàâéèêëîïôûhœ]/i.test(w) ? p.replace(/e $/, '\'').replace(/e$/, '\'') + w : p + ' ' + w; };
+    if (lab === 'En cours (ている)') return 'être en train ' + el('de', v).replace(/^(de|d')/, function (m) { return m; });
+    if (lab === 'Désir (たい)') return 'vouloir ' + v;
+    if (lab === 'Potentiel') return 'pouvoir ' + v;
+    if (lab === 'Négatif') return /^(se |s')/.test(v) ? 'ne pas ' + v : 'ne pas ' + v;
+    if (lab === 'Causatif') return 'faire ' + v;
+    return '';
+  }
   function cjSense(e) { return String(e.fr || '').replace(/^\(.*?\)\s*/, '').split(/[;|]/)[0].trim(); }
   function cjBuild() {
     var P = cjPool(), out = [], tries = 0, last = '';
@@ -34803,7 +34814,7 @@ AIによる自動翻訳の精度は、この数年で飛躍的に高まった。
   function cjQuiz() {
     var q = cj.qs[cj.i], mk = (CJ_FORMS.filter(function (f) { return f[0] === q.lab; })[0] || ['', ''])[1];
     var h = '<div class="cjprog"><span>Question <b>' + (cj.i + 1) + '</b> / ' + cj.qs.length + '</span><span>✓ ' + cj.ok + '</span></div>';
-    h += '<div class="cjcard"><div class="cjv jp">' + esc(q.e.jp) + '</div>' + (q.e.kana && q.e.kana !== q.e.jp ? '<div class="cjk jp">' + esc(q.e.kana) + '</div>' : '') + '<div class="cjs">' + esc(cjSense(q.e)) + '</div><div class="cjq">Mets au <b>' + esc(q.lab) + '</b> <span class="cjmk">' + esc(mk) + '</span></div></div>';
+    h += '<div class="cjcard"><div class="cjv jp">' + esc(q.e.jp) + '</div>' + (q.e.kana && q.e.kana !== q.e.jp ? '<div class="cjk jp">' + esc(q.e.kana) + '</div>' : '') + '<div class="cjs">' + esc(cjFrTarget(q.lab, cjSense(q.e)) || cjSense(q.e)) + '</div>' + (cjFrTarget(q.lab, cjSense(q.e)) ? '<div class="cjq">Écris le verbe <b class="jp">' + esc(q.e.jp) + '</b> sous cette forme</div></div>' : '<div class="cjq">Mets au <b>' + esc(q.lab) + '</b> <span class="cjmk">' + esc(mk) + '</span></div></div>');
     if (cj.ans === null) h += '<form class="answer" id="cjForm" autocomplete="off"><input type="text" id="cjIn" data-ime="1" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="écris la forme au clavier (ex. tabemasu)" aria-label="Ta réponse"><button class="btn primary" type="submit">Valider</button></form><div class="skiprow"><button class="btn skipq" type="button" data-cj="skip">🤷 Je ne sais pas</button></div>';
     else h += cjFeedback(q);
     return h;
