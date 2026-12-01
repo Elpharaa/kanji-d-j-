@@ -33862,7 +33862,7 @@ AIによる自動翻訳の精度は、この数年で飛躍的に高まった。
   });
 
   /* ===== v353 : installer l'application + mises à jour automatiques ===== */
-  var APP_V = 'v1039', pwaEv = null, pwaChecked = 0;
+  var APP_V = 'v1040', pwaEv = null, pwaChecked = 0;
   function pwaStandalone() { try { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (e) { return false; } }
   function pwaIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
   function pwaSync() { var b = document.querySelector('.pwalink'); if (b) b.hidden = pwaStandalone(); }
@@ -38129,6 +38129,482 @@ var PAR="";
     var t = AR[e.jp + '|' + (e.kana || e.jp)]; if (!t) return h;
     return h.replace('<span class="dcbs">', '<span class="dcbs"><span class="dcb d2m ar ar' + t + '">' + ARL[t] + '</span>');
   };
+
+  /* =====================================================================
+     v1040 : TRADUIRE MON ÉCRAN — lit le texte japonais d'un jeu / d'une vidéo
+     (partage d'écran + OCR.space), puis affiche le sens au survol de chaque mot
+     avec le dictionnaire de l'appli. Ordinateur uniquement (partage d'écran).
+     ===================================================================== */
+  var SCR = { stream: null, video: null, zone: null, auto: false, busy: false, lines: [], timer: 0, sig: null, last: null, stableN: 0, pip: null, idx: null, idxOf: null, pin: false };
+  var SCR_CSS = '' +
+    'body.scropen #kdDock{visibility:hidden}' +
+    '#scrOv{position:fixed;inset:0;z-index:59;background:rgba(20,14,30,.55);display:flex;align-items:stretch;justify-content:center;padding:14px}' +
+    '#scrOv[hidden]{display:none}' +
+    '.scrbox{background:#fffaf4;color:#2b1d1a;border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.35);width:min(1200px,100%);display:flex;flex-direction:column;overflow:hidden;font-family:inherit}' +
+    '.scrhd{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid #ecd9cf;background:#fff3ea}' +
+    '.scrhd h2{margin:0;font-size:1.1rem;flex:1}.scrhd small{color:#8a6e66;font-weight:normal}' +
+    '.scrx{border:0;background:transparent;font-size:1.4rem;cursor:pointer;color:#8a4a3a;padding:2px 8px;border-radius:8px}.scrx:hover{background:#f6dcd2}' +
+    '.scrbd{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:14px;padding:14px;overflow:auto;flex:1;min-height:0}' +
+    '@media (max-width:820px){.scrbd{grid-template-columns:1fr}}' +
+    '.scrstage{position:relative;background:#1d1626;border-radius:12px;min-height:220px;display:grid;place-items:center;overflow:hidden;user-select:none}' +
+    '.scrstage video{width:100%;height:auto;display:block}' +
+    '.scrstage canvas.scrcv{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair}' +
+    '.scrstage .scremp{color:#e9dcf2;text-align:center;padding:24px;font-size:.95rem;line-height:1.5}' +
+    '.scrbtns{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}' +
+    '.scrbtns .btn{font-size:.9rem}.scrbtns .btn.on{background:#b42a5d;color:#fff;border-color:#b42a5d}' +
+    '.scrst{font-size:.85rem;color:#7b5d55;min-height:1.3em;margin:4px 0}' +
+    '.scrst.err{color:#b3261e}' +
+    '.scrset{margin-top:10px;font-size:.88rem;background:#fff;border:1px solid #ecd9cf;border-radius:10px;padding:6px 10px}' +
+    '.scrset summary{cursor:pointer;font-weight:600}.scrset label{display:block;margin:8px 0 2px}' +
+    '.scrset input,.scrset select{width:100%;box-sizing:border-box;padding:6px 8px;border:1px solid #d9c3b8;border-radius:8px;font:inherit}' +
+    '.scrset p{margin:6px 0;color:#7b5d55}' +
+    '.scrside{display:flex;flex-direction:column;min-height:0}' +
+    '.scrside h3{margin:0 0 6px;font-size:1rem}' +
+    '.scrlist{display:flex;flex-direction:column;gap:10px;overflow:auto;flex:1;min-height:120px;padding-right:4px}' +
+    '.scrline{background:#fff;border:1px solid #ecd9cf;border-radius:12px;padding:10px 12px;position:relative}' +
+    '.scrline.new{animation:scrIn .35s ease}@keyframes scrIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}' +
+    '.scrtx{font-family:"Noto Sans JP","Hiragino Sans","Yu Gothic",sans-serif;font-size:1.45rem;line-height:1.9;word-break:break-all;color:#231815}' +
+    '.scrtx span{border-radius:4px;cursor:default;transition:background .08s}' +
+    '.scrtx span.hl{background:#ffd6e4;box-shadow:0 2px 0 #b42a5d}' +
+    '.scrtx span.hk{cursor:help}' +
+    '.scrla{display:flex;gap:4px;justify-content:flex-end;margin-top:4px}' +
+    '.scrla button{border:0;background:transparent;cursor:pointer;font-size:.8rem;color:#8a6e66;padding:2px 6px;border-radius:6px}.scrla button:hover{background:#f6e6de;color:#2b1d1a}' +
+    '.scredit{width:100%;box-sizing:border-box;font-size:1.2rem;padding:6px;border:1px solid #d9c3b8;border-radius:8px;font-family:inherit}' +
+    '.scrempty{color:#8a6e66;font-size:.92rem;line-height:1.5;padding:10px;border:1px dashed #e0c9bf;border-radius:12px}' +
+    '.scrtip{position:fixed;z-index:70;max-width:340px;background:#2b1d2e;color:#fff;border-radius:12px;padding:10px 12px;box-shadow:0 8px 24px rgba(0,0,0,.35);font-size:.92rem;line-height:1.4;pointer-events:none}' +
+    '.scrtip.pin{pointer-events:auto;border:2px solid #f3a6c3}' +
+    '.scrtip[hidden]{display:none}' +
+    '.scrtip .te{padding:4px 0}.scrtip .te+.te{border-top:1px solid rgba(255,255,255,.15);margin-top:4px;padding-top:6px}' +
+    '.scrtip .tj{font-family:"Noto Sans JP","Hiragino Sans",sans-serif;font-size:1.25rem;font-weight:700}' +
+    '.scrtip .tk{font-family:"Noto Sans JP","Hiragino Sans",sans-serif;color:#ffc9dc;margin-left:6px}' +
+    '.scrtip .tr{color:#cdb9d6;font-size:.8rem;margin-left:6px}' +
+    '.scrtip .tf{margin-top:2px}' +
+    '.scrtip .tw{color:#f9d27a;font-size:.8rem;margin-top:2px}' +
+    '.scrtip .tb{margin-top:6px;display:flex;gap:6px}' +
+    '.scrtip .tb button{border:0;border-radius:8px;padding:3px 8px;background:#f3a6c3;color:#2b1d2e;font-weight:600;cursor:pointer;font-size:.8rem}' +
+    '.scrtip .th{color:#cdb9d6;font-size:.75rem;margin-top:4px}' +
+    '.scrpipbar{display:flex;gap:6px;padding:8px;background:#fff3ea;border-bottom:1px solid #ecd9cf;flex-wrap:wrap}' +
+    '.scrpipbar .btn{font-size:.85rem}' +
+    '.scrpip{margin:0;background:#fffaf4;font-family:system-ui,sans-serif;display:flex;flex-direction:column;height:100vh}' +
+    '.scrpip .scrside{padding:8px;flex:1;min-height:0}' +
+    '.scrpip .btn{border:1px solid #d9c3b8;background:#fff;border-radius:999px;padding:5px 12px;cursor:pointer;font:inherit}' +
+    '.scrpip .btn.on{background:#b42a5d;color:#fff;border-color:#b42a5d}' +
+    '.dcscr{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 10px;padding:8px 12px;border-radius:12px;background:rgba(255,250,247,.9);border:1px solid #ecd9cf}' +
+    '.dcscr span{font-size:.85rem;color:#7b5d55;flex:1;min-width:180px}';
+
+  function scrLS(k, v) { try { if (v === undefined) return localStorage.getItem('kd.scr.' + k); localStorage.setItem('kd.scr.' + k, v); } catch (e) { return null; } }
+  function scrKey() { return scrLS('key') || (EXT && EXT.OCR_SPACE_KEY) || ''; }
+  function scrCan() { return !!(navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia); }
+
+  /* ---------- Dictionnaire : index des formes écrites + lectures ---------- */
+  function scrIndex() {
+    var L = wlex();
+    if (SCR.idx && SCR.idxOf === L) return SCR.idx;
+    var idx = {};
+    function put(f, e) { if (!f) return; var a = idx[f] || (idx[f] = []); if (a.indexOf(e) < 0) a.push(e); }
+    Object.keys(L.d).forEach(function (jp) {
+      var e = L.d[jp]; if (!e || !e.fr) return;
+      put(e.jp, e);
+      var hj = toHira(e.jp); if (hj !== e.jp) put(hj, e);
+      if (e.kana) put(toHira(e.kana), e);
+      if (e.alt) String(e.alt).split(' ').forEach(function (a) { if (a) { put(a, e); put(toHira(a), e); } });
+    });
+    try { Object.keys(WG_PENT).forEach(function (p) { put(p, WG_PENT[p]); }); } catch (e) {}
+    SCR.idx = idx; SCR.idxOf = L;
+    return idx;
+  }
+  /* Petit « dé-conjugueur » : transforme une forme conjuguée en forme du dictionnaire */
+  var SCR_G = { u: 'うくぐすつぬぶむる', i: 'いきぎしちにびみり', a: 'わかがさたなばまら', e: 'えけげせてねべめれ', o: 'おこごそとのぼもろ' };
+  var SCR_RULES = (function () {
+    var R = [], g, k;
+    function add(from, to, cls, why) { R.push([from, to, cls, why]); }
+    var masu = [['', 'radical'], ['ます', 'poli'], ['ました', 'poli, passé'], ['ません', 'poli, négatif'], ['ませんでした', 'poli, négatif passé'], ['ましょう', 'poli, « faisons »'], ['まして', 'poli, forme en -te'], ['たい', 'envie de'], ['たかった', 'envie de, passé'], ['たくない', 'pas envie de'], ['ながら', 'tout en'], ['なさい', 'ordre'], ['そう', 'avoir l’air de']];
+    var nai = [['ない', 'négatif'], ['なかった', 'négatif passé'], ['なくて', 'négatif, forme en -te'], ['なければ', 'si … pas'], ['ないで', 'sans'], ['れる', 'passif'], ['れた', 'passif, passé'], ['せる', 'causatif'], ['せた', 'causatif, passé'], ['ず', 'négatif écrit'], ['ん', 'négatif familier']];
+    var e = [['ば', 'condition « si »'], ['る', 'potentiel'], ['ます', 'potentiel, poli'], ['ない', 'potentiel, négatif'], ['た', 'potentiel, passé'], ['', 'impératif']];
+    for (k = 0; k < 9; k++) {
+      var u = SCR_G.u[k];
+      masu.forEach(function (m) { add(SCR_G.i[k] + m[0], u, 'v5', m[1]); });
+      nai.forEach(function (m) { add(SCR_G.a[k] + m[0], u, 'v5', m[1]); });
+      e.forEach(function (m) { add(SCR_G.e[k] + m[0], u, 'v5', m[1]); });
+      add(SCR_G.o[k] + 'う', u, 'v5', 'volonté « faisons »');
+    }
+    var te = { 'く': ['いて', 'いた'], 'ぐ': ['いで', 'いだ'], 'す': ['して', 'した'], 'う': ['って', 'った'], 'つ': ['って', 'った'], 'る': ['って', 'った'], 'ぬ': ['んで', 'んだ'], 'ぶ': ['んで', 'んだ'], 'む': ['んで', 'んだ'] };
+    var after = [['', ''], ['る', ' + いる (en cours)'], ['いる', ' + いる (en cours)'], ['いた', ' + いた'], ['います', ' + います (en cours)'], ['いました', ' + いました'], ['ください', ' + ください (s’il te plaît)'], ['しまう', ' + しまう (complètement)'], ['しまった', ' + しまった'], ['も', ' + も (même si)'], ['は', ' + は'], ['ら', ' (si / quand)'], ['り', ' (entre autres)']];
+    Object.keys(te).forEach(function (u) {
+      after.forEach(function (x) { add(te[u][0] + x[0], u, 'v5', 'forme en -te' + x[1]); });
+      add(te[u][1], u, 'v5', 'passé'); add(te[u][1] + 'ら', u, 'v5', 'si / quand'); add(te[u][1] + 'り', u, 'v5', 'entre autres');
+    });
+    add('って', 'く', 'v5k', 'forme en -te (行く)'); add('った', 'く', 'v5k', 'passé (行く)');
+    ['ちゃう', 'ちゃった', 'ちゃって'].forEach(function (x) { add('っ' + x, 'う', 'v5', 'familier (-te shimau)'); add('っ' + x, 'る', 'v5', 'familier (-te shimau)'); add('っ' + x, 'つ', 'v5', 'familier (-te shimau)'); add(x, 'る', 'v1', 'familier (-te shimau)'); });
+    /* ichidan (食べる, 見る…) */
+    [['', 'radical'], ['ます', 'poli'], ['ました', 'poli, passé'], ['ません', 'poli, négatif'], ['ませんでした', 'poli, négatif passé'], ['ましょう', 'poli, « faisons »'], ['ない', 'négatif'], ['なかった', 'négatif passé'], ['なくて', 'négatif, forme en -te'], ['ないで', 'sans'], ['なければ', 'si … pas'], ['て', 'forme en -te'], ['てる', 'en cours'], ['ている', 'en cours'], ['ていた', 'en cours, passé'], ['ています', 'en cours, poli'], ['てください', 's’il te plaît'], ['た', 'passé'], ['たら', 'si / quand'], ['たり', 'entre autres'], ['たい', 'envie de'], ['たかった', 'envie de, passé'], ['たくない', 'pas envie de'], ['られる', 'passif / potentiel'], ['られた', 'passif / potentiel, passé'], ['られない', 'ne peut pas'], ['れる', 'potentiel (familier)'], ['れない', 'ne peut pas (familier)'], ['させる', 'causatif'], ['れば', 'condition « si »'], ['よう', 'volonté « faisons »'], ['ろ', 'impératif'], ['ながら', 'tout en'], ['なさい', 'ordre'], ['ず', 'négatif écrit'], ['そう', 'avoir l’air de']].forEach(function (m) { add(m[0], 'る', 'v1', m[1]); });
+    /* adjectifs en -i */
+    [['く', 'adverbe'], ['くて', 'forme en -te'], ['くない', 'négatif'], ['くなかった', 'négatif passé'], ['かった', 'passé'], ['ければ', 'condition « si »'], ['さ', 'nom (le fait d’être…)'], ['そう', 'avoir l’air'], ['すぎる', 'trop'], ['くなる', 'devenir'], ['くなった', 'est devenu'], ['かったら', 'si / quand'], ['くありません', 'négatif poli'], ['い', '']].forEach(function (m) { add(m[0], 'い', 'adj-i', m[1]); });
+    /* する / くる */
+    [['し', 'radical'], ['します', 'poli'], ['しました', 'poli, passé'], ['しません', 'poli, négatif'], ['しない', 'négatif'], ['しなかった', 'négatif passé'], ['して', 'forme en -te'], ['してる', 'en cours'], ['している', 'en cours'], ['しています', 'en cours, poli'], ['した', 'passé'], ['したら', 'si / quand'], ['しよう', 'volonté « faisons »'], ['しましょう', '« faisons »'], ['したい', 'envie de'], ['される', 'passif'], ['させる', 'causatif'], ['すれば', 'condition « si »'], ['しろ', 'impératif'], ['できる', 'pouvoir faire'], ['できない', 'ne peut pas faire'], ['できます', 'pouvoir faire (poli)']].forEach(function (m) { add(m[0], 'する', 'vs', m[1]); });
+    [['き', 'radical'], ['きます', 'poli'], ['きました', 'poli, passé'], ['きません', 'poli, négatif'], ['こない', 'négatif'], ['こなかった', 'négatif passé'], ['きて', 'forme en -te'], ['きた', 'passé'], ['きたら', 'si / quand'], ['こよう', 'volonté'], ['こい', 'impératif'], ['こられる', 'potentiel / passif'], ['くれば', 'condition « si »'], ['きてる', 'en cours'], ['きている', 'en cours']].forEach(function (m) { add(m[0], 'くる', 'vk', m[1]); });
+    /* よい / いい */
+    add('よかった', 'よい', 'adj-i', 'passé'); add('よくない', 'よい', 'adj-i', 'négatif'); add('よく', 'よい', 'adj-i', 'adverbe'); add('よくて', 'よい', 'adj-i', 'forme en -te');
+    R.sort(function (a, b) { return b[0].length - a[0].length; });
+    return R;
+  })();
+  function scrPosOk(e, cls) {
+    if (!cls) return true;
+    var p = e.pos || '';
+    if (!p) { /* mots des cours / JLPT sans catégorie : on devine avec la terminaison */
+      if (cls === 'adj-i') return /い$/.test(e.jp);
+      if (cls === 'vs') return true;
+      return /[うくぐすつぬぶむる]$/.test(e.jp);
+    }
+    if (cls === 'v5') return /\bv5/.test(p);
+    if (cls === 'v5k') return /\bv5k/.test(p);
+    if (cls === 'v1') return /\bv1/.test(p);
+    if (cls === 'adj-i') return /\badj-i\b/.test(p);
+    if (cls === 'vs') return /\bvs/.test(p);
+    if (cls === 'vk') return /\bvk/.test(p);
+    return true;
+  }
+  /* Cherche le mot le plus long qui commence à la position i */
+  function scrScan(chars, i) {
+    var idx = scrIndex(), max = Math.min(14, chars.length - i), len, s, r;
+    if (!/[㐀-鿿々ぁ-んァ-ヶー]/.test(chars[i])) return null;
+    for (len = max; len >= 1; len--) {
+      s = chars.slice(i, i + len).join('');
+      if (/[\s、。！？!?「」『』（）()・…]/.test(s)) continue;
+      r = scrFind(idx, s, len);
+      if (r) return { len: len, list: r.list, why: r.why, base: r.base };
+    }
+    return null;
+  }
+  function scrFind(idx, s, len) {
+    var h = toHira(s), out = [], seen = [];
+    function take(a, why, base) {
+      (a || []).forEach(function (e) { if (seen.indexOf(e) < 0) { seen.push(e); out.push({ e: e, why: why, base: base, exact: e.jp === s }); } });
+    }
+    if (len === 1 && !/[㐀-鿿々]/.test(s) && !(WG_PENT && WG_PENT[s])) return null;
+    take(idx[s], '', '');
+    if (h !== s) take(idx[h], '', '');
+    if (len >= 2) {
+      var hadExact = out.length > 0;
+      for (var k = 0; k < SCR_RULES.length; k++) {
+        var R = SCR_RULES[k]; if (hadExact && R[0].length < 2) continue;
+        var src = s.length >= R[0].length && s.slice(s.length - R[0].length) === R[0] ? s : (h.slice(h.length - R[0].length) === R[0] ? h : null);
+        if (src === null) continue;
+        var stem = src.slice(0, src.length - R[0].length); if (!stem && R[1].length < 2) continue;
+        var base = stem + R[1]; if (base === s) continue;
+        var cand = (idx[base] || []).filter(function (e) { return scrPosOk(e, R[2]); });
+        if (R[2] === 'vs' && !cand.length && stem) cand = (idx[stem] || []).filter(function (e) { return /\bvs/.test(e.pos || '') || !e.pos; });
+        if (cand.length) take(cand, R[3], R[2] === 'vs' && !(idx[base] || []).length ? stem + 'する' : base);
+        if (out.length >= 4) break;
+      }
+    }
+    if (!out.length) return null;
+    out.sort(function (a, b) { return (b.exact - a.exact) || ((b.e.jm ? b.e.com || 0 : 1) - (a.e.jm ? a.e.com || 0 : 1)); });
+    return { list: out.slice(0, 3), why: out[0].why, base: out[0].base };
+  }
+
+  /* ---------- Rendu d'une ligne lue ---------- */
+  function scrClean(t) {
+    t = String(t || '').replace(/\r/g, '');
+    var jp = (t.match(/[㐀-鿿ぁ-んァ-ヶー]/g) || []).length, sp = (t.match(/[ 　]/g) || []).length;
+    /* certains moteurs mettent une espace entre chaque caractère : on les retire */
+    if (jp && sp > jp * 0.35) t = t.replace(/([㐀-鿿々ぁ-んァ-ヶー、。！？])[ 　]+(?=[㐀-鿿々ぁ-んァ-ヶー、。！？])/g, '$1');
+    t = t.replace(/([㐀-鿿々ぁ-んァ-ヶー、])\n(?=[㐀-鿿々ぁ-んァ-ヶー])/g, '$1');
+    t = t.replace(/\n{2,}/g, '\n').replace(/[ \t]+/g, ' ').trim();
+    return t;
+  }
+  function scrLineHTML(L, n) {
+    var a = Array.from(L.t), h = '';
+    for (var i = 0; i < a.length; i++) {
+      if (a[i] === '\n') { h += '<br>'; continue; }
+      h += '<span data-si="' + i + '"' + (/[㐀-鿿々ぁ-んァ-ヶー]/.test(a[i]) ? ' class="hk"' : '') + '>' + esc(a[i]) + '</span>';
+    }
+    return '<div class="scrline' + (L.fresh ? ' new' : '') + '" data-sl="' + n + '">' + (L.edit ? '<textarea class="scredit" rows="2" data-sedit="' + n + '">' + esc(L.t) + '</textarea>' : '<div class="scrtx" lang="ja" data-sln="' + n + '">' + h + '</div>') +
+      '<div class="scrla">' + (L.edit ? '<button type="button" data-sa="save:' + n + '">✔ Valider</button>' : '<button type="button" data-sa="edit:' + n + '" title="Corriger une erreur de lecture">✎ Corriger</button><button type="button" data-sa="copy:' + n + '">📋 Copier</button>') + '<button type="button" data-sa="del:' + n + '" title="Retirer">✕</button></div></div>';
+  }
+  function scrListHTML() {
+    if (!SCR.lines.length) return '<div class="scrempty">Les phrases lues apparaîtront ici, la plus récente en haut.<br>Passe la souris sur un mot pour voir son sens. Clique dessus pour garder la bulle ouverte.</div>';
+    return SCR.lines.map(scrLineHTML).join('');
+  }
+  function scrRoot() { return SCR.pip ? SCR.pip.document : document; }
+  function scrRenderList() {
+    var el = scrRoot().getElementById('scrList'); if (!el) return;
+    el.innerHTML = scrListHTML();
+    SCR.lines.forEach(function (L) { L.fresh = false; });
+  }
+  function scrAddLine(t) {
+    t = scrClean(t);
+    if (!t || !/[㐀-鿿ぁ-んァ-ヶ]/.test(t)) { scrStatus('Aucun texte japonais trouvé dans la zone.', 1); return; }
+    if (SCR.lines[0] && SCR.lines[0].t === t) { scrStatus('Même texte que la dernière fois.'); return; }
+    SCR.lines.unshift({ t: t, fresh: true });
+    if (SCR.lines.length > 40) SCR.lines.length = 40;
+    scrRenderList(); scrStatus('Texte lu ✔ — passe la souris sur les mots.');
+  }
+  function scrStatus(t, err) {
+    SCR.stText = t; SCR.stErr = !!err;
+    [document, SCR.pip && SCR.pip.document].forEach(function (d) { if (!d) return; var el = d.getElementById('scrSt'); if (el) { el.textContent = t; el.classList.toggle('err', !!err); } });
+  }
+
+  /* ---------- Bulle au survol ---------- */
+  function scrTipHTML(r) {
+    var h = r.list.map(function (x) {
+      var e = x.e, rom = (typeof toRomaji === 'function' && (e.kana || /^[ぁ-んァ-ヶー]+$/.test(e.jp))) ? toRomaji(toHira(e.kana || e.jp)) : '';
+      return '<div class="te"><span class="tj">' + esc(e.jp) + '</span>' + (e.kana && e.kana !== e.jp ? '<span class="tk">' + esc(e.kana) + '</span>' : '') + (rom ? '<span class="tr">' + esc(rom) + '</span>' : '') +
+        '<div class="tf">' + esc(e.fr) + '</div>' + (x.why ? '<div class="tw">↳ ' + esc(x.why) + '</div>' : '') + '</div>';
+    }).join('');
+    return h + (SCR.pin ? '<div class="tb"><button type="button" data-sa="card">Fiche complète ›</button><button type="button" data-sa="unpin">Fermer</button></div>' : '<div class="th">Clic : garder la bulle ouverte</div>');
+  }
+  function scrTip(doc) {
+    var t = doc.getElementById('scrTip');
+    if (!t) { t = doc.createElement('div'); t.id = 'scrTip'; t.className = 'scrtip'; t.hidden = true; doc.body.appendChild(t); }
+    return t;
+  }
+  function scrHideTip(doc) {
+    doc = doc || scrRoot(); var t = doc.getElementById('scrTip'); if (t) { t.hidden = true; t.classList.remove('pin'); }
+    Array.prototype.forEach.call(doc.querySelectorAll('.scrtx span.hl'), function (s) { s.classList.remove('hl'); });
+    SCR.pin = false; SCR.cur = null;
+  }
+  function scrHover(ev, click) {
+    var doc = ev.target.ownerDocument, sp = ev.target.closest ? ev.target.closest('.scrtx span[data-si]') : null;
+    if (!sp) { if (!SCR.pin) scrHideTip(doc); return; }
+    if (SCR.pin && !click) return;
+    var box = sp.parentNode, n = +box.getAttribute('data-sln'), L = SCR.lines[n]; if (!L) return;
+    var chars = Array.from(L.t), i = +sp.getAttribute('data-si'), r = scrScan(chars, i);
+    Array.prototype.forEach.call(doc.querySelectorAll('.scrtx span.hl'), function (s) { s.classList.remove('hl'); });
+    var tip = scrTip(doc);
+    if (!r) { tip.hidden = true; SCR.cur = null; if (click) { SCR.pin = false; } return; }
+    for (var k = i; k < i + r.len; k++) { var s = box.querySelector('span[data-si="' + k + '"]'); if (s) s.classList.add('hl'); }
+    SCR.cur = r; SCR.pin = !!click;
+    tip.innerHTML = scrTipHTML(r); tip.classList.toggle('pin', SCR.pin); tip.hidden = false;
+    var rc = sp.getBoundingClientRect(), W = doc.defaultView.innerWidth, H = doc.defaultView.innerHeight, tw = tip.offsetWidth, th = tip.offsetHeight;
+    var x = Math.max(6, Math.min(W - tw - 6, rc.left)), y = rc.bottom + 8; if (y + th > H - 6) y = Math.max(6, rc.top - th - 8);
+    tip.style.left = x + 'px'; tip.style.top = y + 'px';
+  }
+  function scrBind(doc) {
+    if (doc.__scrBound) return; doc.__scrBound = 1;
+    doc.addEventListener('mousemove', function (ev) { if (ev.target.closest && (ev.target.closest('#scrList') || ev.target.closest('#scrTip'))) { if (!ev.target.closest('#scrTip')) scrHover(ev, false); } else if (!SCR.pin) scrHideTip(doc); });
+    doc.addEventListener('click', function (ev) {
+      var b = ev.target.closest ? ev.target.closest('[data-sa]') : null;
+      if (b) { ev.preventDefault(); ev.stopPropagation(); scrAct(b.getAttribute('data-sa'), doc); return; }
+      if (ev.target.closest && ev.target.closest('.scrtx span[data-si]')) { ev.preventDefault(); ev.stopPropagation(); scrHover(ev, true); return; }
+      if (SCR.pin && !(ev.target.closest && ev.target.closest('#scrTip'))) scrHideTip(doc);
+    }, true);
+    doc.addEventListener('keydown', function (ev) {
+      if (!scrOpen()) return;
+      var tg = ev.target && ev.target.tagName;
+      if (tg === 'INPUT' || tg === 'TEXTAREA' || tg === 'SELECT') return;
+      if (doc === document && $('appModal') && !$('appModal').hidden) return;
+      if (ev.key === 'Escape') { if (SCR.pin) { scrHideTip(doc); return; } if (doc === document) scrClose(); return; }
+      if (ev.code === 'Space' || ev.key === 'l' || ev.key === 'L') { ev.preventDefault(); scrRead(); }
+    }, true);
+  }
+  function scrOpen() { var o = $('scrOv'); return !!(o && !o.hidden) || !!SCR.pip; }
+
+  /* ---------- Actions ---------- */
+  function scrAct(a, doc) {
+    var p = a.split(':'), n = +p[1];
+    if (p[0] === 'pick') return scrPick();
+    if (p[0] === 'read') return scrRead();
+    if (p[0] === 'auto') return scrSetAuto(!SCR.auto);
+    if (p[0] === 'zone') return scrZoneMode();
+    if (p[0] === 'zclear') { SCR.zone = null; scrLS('zone', ''); scrDrawZone(); scrStatus('Zone effacée : tout l’écran partagé sera lu.'); return; }
+    if (p[0] === 'pip') return scrPip();
+    if (p[0] === 'close') return scrClose();
+    if (p[0] === 'clear') { SCR.lines = []; scrRenderList(); return; }
+    if (p[0] === 'savekey') {
+      var k = $('scrKeyIn'), en = $('scrEng');
+      if (k) scrLS('key', k.value.trim()); if (en) scrLS('eng', en.value);
+      scrStatus(scrKey() ? 'Réglages enregistrés ✔' : 'Clé effacée.'); return;
+    }
+    if (p[0] === 'unpin') return scrHideTip(doc);
+    if (p[0] === 'card') { var r = SCR.cur; scrHideTip(doc); if (r && r.list[0]) { try { if (SCR.pip) window.focus(); } catch (e) {} openModal('Fiche du mot', wcardHTML(r.list[0].e), 'wfcmodal'); } return; }
+    var L = SCR.lines[n]; if (!L) return;
+    if (p[0] === 'del') { SCR.lines.splice(n, 1); scrHideTip(doc); scrRenderList(); }
+    else if (p[0] === 'edit') { L.edit = true; scrRenderList(); var ta = scrRoot().querySelector('[data-sedit="' + n + '"]'); if (ta) ta.focus(); }
+    else if (p[0] === 'save') { var t2 = scrRoot().querySelector('[data-sedit="' + n + '"]'); if (t2) L.t = scrClean(t2.value) || L.t; L.edit = false; scrRenderList(); }
+    else if (p[0] === 'copy') { try { navigator.clipboard.writeText(L.t); scrStatus('Copié ✔'); } catch (e) {} }
+  }
+
+  /* ---------- Fenêtre principale ---------- */
+  function scrHTML() {
+    var key = scrKey(), eng = scrLS('eng') || '3';
+    return '<div class="scrbox" role="dialog" aria-label="Traduire mon écran"><div class="scrhd"><h2>🎮 Traduire mon écran <small>· jeux, vidéos, mangas</small></h2><button type="button" class="scrx" data-sa="close" aria-label="Fermer">✕</button></div>' +
+      '<div class="scrbd"><div>' +
+      '<div class="scrstage" id="scrStage">' + (SCR.stream ? '' : '<div class="scremp">1. Clique sur <b>« Choisir la fenêtre du jeu »</b> et sélectionne ton émulateur.<br>2. Encadre la boîte de dialogue avec <b>« Zone de texte »</b>.<br>3. Clique sur <b>« Lire »</b> (ou touche Espace), ou active la <b>lecture auto</b>.</div>') + '</div>' +
+      '<div class="scrbtns"><button type="button" class="btn primary" data-sa="pick">' + (SCR.stream ? '🔄 Changer de fenêtre' : '🖥️ Choisir la fenêtre du jeu') + '</button>' +
+      '<button type="button" class="btn" data-sa="zone">▭ Zone de texte</button>' + (SCR.zone ? '<button type="button" class="btn" data-sa="zclear">Effacer la zone</button>' : '') +
+      '<button type="button" class="btn primary" data-sa="read">👁️ Lire (Espace)</button>' +
+      '<button type="button" class="btn' + (SCR.auto ? ' on' : '') + '" data-sa="auto" title="Lit tout seul dès que le texte change">⚡ Lecture auto' + (SCR.auto ? ' : oui' : '') + '</button>' +
+      ('documentPictureInPicture' in window ? '<button type="button" class="btn" data-sa="pip" title="Petite fenêtre toujours au-dessus du jeu">📌 Fenêtre flottante</button>' : '') + '</div>' +
+      '<div class="scrst' + (SCR.stErr ? ' err' : '') + '" id="scrSt">' + (SCR.stText ? esc(SCR.stText) : key ? '' : 'Il te faut une clé OCR.space gratuite : ouvre « Réglages de lecture » ci-dessous.') + '</div>' +
+      '<details class="scrset"' + (key ? '' : ' open') + '><summary>⚙️ Réglages de lecture</summary>' +
+      '<p>La lecture du texte se fait avec <b>OCR.space</b> (gratuit, 25 000 lectures par mois). Demande ta clé sur <a href="https://ocr.space/ocrapi/freekey" target="_blank" rel="noopener">ocr.space/ocrapi/freekey</a> : elle arrive par e-mail.</p>' +
+      '<label for="scrKeyIn">Clé OCR.space</label><input id="scrKeyIn" type="text" autocomplete="off" spellcheck="false" placeholder="K8…" value="' + esc(scrLS('key') || '') + '">' +
+      '<label for="scrEng">Moteur de lecture</label><select id="scrEng"><option value="3"' + (eng === '3' ? ' selected' : '') + '>Moteur 3 (recommandé pour le japonais)</option><option value="1"' + (eng === '1' ? ' selected' : '') + '>Moteur 1 (plus rapide)</option></select>' +
+      '<p><button type="button" class="btn primary" data-sa="savekey">Enregistrer</button></p>' +
+      '<p>Astuce : agrandis l’écran du jeu dans l’émulateur (et la résolution interne) ; plus le texte est net, mieux il est lu.</p></details>' +
+      '</div><div class="scrside"><h3>Texte lu <button type="button" class="btn" data-sa="clear" style="font-size:.75rem;padding:2px 10px;margin-left:6px">Tout effacer</button></h3><div class="scrlist" id="scrList">' + scrListHTML() + '</div></div></div></div>';
+  }
+  function scrShow() {
+    if (!document.getElementById('scrCss')) { var st = document.createElement('style'); st.id = 'scrCss'; st.textContent = SCR_CSS; document.head.appendChild(st); }
+    var o = $('scrOv');
+    if (!o) { o = document.createElement('div'); o.id = 'scrOv'; document.body.appendChild(o); }
+    try { var z = JSON.parse(scrLS('zone') || 'null'); if (z && z.w > 0.01) SCR.zone = z; } catch (e) {}
+    o.innerHTML = scrHTML(); o.hidden = false; document.body.classList.add('noscroll', 'scropen');
+    scrBind(document);
+    if (!scrCan()) scrStatus('Le partage d’écran n’est possible que sur ordinateur (Chrome, Edge ou Firefox).', 1);
+    if (SCR.stream) scrAttachVideo();
+    if (!LZ.st) lzLoad();
+  }
+  function scrRefresh() { var o = $('scrOv'); if (o && !o.hidden) { o.innerHTML = scrHTML(); scrBind(document); if (SCR.stream) scrAttachVideo(); } }
+  function scrClose() {
+    if (SCR.pip) { try { SCR.pip.close(); } catch (e) {} }
+    var o = $('scrOv'); if (o) o.hidden = true; document.body.classList.remove('noscroll', 'scropen');
+    scrSetAuto(false, true); scrStop(); scrHideTip(document);
+  }
+  function scrStop() { if (SCR.stream) { SCR.stream.getTracks().forEach(function (t) { t.stop(); }); } SCR.stream = null; SCR.video = null; SCR.sig = null; SCR.last = null; }
+
+  /* ---------- Capture de l'écran ---------- */
+  function scrPick() {
+    if (!scrCan()) { scrStatus('Le partage d’écran n’est possible que sur ordinateur (Chrome, Edge ou Firefox).', 1); return; }
+    navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 5 }, audio: false }).then(function (s) {
+      scrStop(); SCR.stream = s;
+      s.getVideoTracks()[0].addEventListener('ended', function () { SCR.stream = null; SCR.video = null; scrSetAuto(false, true); scrRefresh(); scrStatus('Partage arrêté.'); });
+      scrRefresh(); scrStatus(SCR.zone ? 'Fenêtre partagée ✔ Clique sur « Lire » ou active la lecture auto.' : 'Fenêtre partagée ✔ Maintenant, encadre la boîte de dialogue avec « Zone de texte ».');
+    }).catch(function () { scrStatus('Partage annulé.'); });
+  }
+  function scrAttachVideo() {
+    var st = $('scrStage'); if (!st || !SCR.stream) return;
+    var v = SCR.video; if (!v) { v = document.createElement('video'); v.muted = true; v.playsInline = true; v.autoplay = true; v.srcObject = SCR.stream; SCR.video = v; }
+    st.innerHTML = ''; st.appendChild(v); try { v.play(); } catch (e) {}
+    var cv = document.createElement('canvas'); cv.className = 'scrcv'; st.appendChild(cv);
+    var drag = null;
+    function pos(e) { var r = cv.getBoundingClientRect(); return { x: Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), y: Math.min(1, Math.max(0, (e.clientY - r.top) / r.height)) }; }
+    cv.onpointerdown = function (e) { if (!SCR.zoning) return; e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (x) {} drag = pos(e); };
+    cv.onpointermove = function (e) { if (!drag) return; var p = pos(e); SCR.zone = { x: Math.min(drag.x, p.x), y: Math.min(drag.y, p.y), w: Math.abs(p.x - drag.x), h: Math.abs(p.y - drag.y) }; scrDrawZone(); };
+    cv.onpointerup = function () { if (!drag) return; drag = null; SCR.zoning = false; cv.style.cursor = 'default';
+      if (SCR.zone && SCR.zone.w > 0.02 && SCR.zone.h > 0.02) { scrLS('zone', JSON.stringify(SCR.zone)); SCR.sig = null; scrStatus('Zone enregistrée ✔ Clique sur « Lire » ou active la lecture auto.'); scrRefreshBtns(); }
+      else { SCR.zone = null; scrStatus('Zone trop petite, recommence.'); } scrDrawZone(); };
+    cv.style.cursor = SCR.zoning ? 'crosshair' : 'default';
+    v.onloadedmetadata = scrDrawZone; setTimeout(scrDrawZone, 300);
+  }
+  function scrRefreshBtns() { scrRefresh(); }
+  function scrDrawZone() {
+    var cv = document.querySelector('#scrStage canvas.scrcv'); if (!cv) return;
+    var r = cv.getBoundingClientRect(); cv.width = Math.max(1, r.width); cv.height = Math.max(1, r.height);
+    var c = cv.getContext('2d'); c.clearRect(0, 0, cv.width, cv.height);
+    if (!SCR.zone) return;
+    var z = SCR.zone, x = z.x * cv.width, y = z.y * cv.height, w = z.w * cv.width, h = z.h * cv.height;
+    c.fillStyle = 'rgba(0,0,0,.45)'; c.fillRect(0, 0, cv.width, cv.height); c.clearRect(x, y, w, h);
+    c.strokeStyle = '#ff7fae'; c.lineWidth = 3; c.setLineDash([8, 5]); c.strokeRect(x, y, w, h);
+  }
+  function scrZoneMode() {
+    if (!SCR.stream) { scrStatus('Choisis d’abord la fenêtre du jeu.', 1); return; }
+    SCR.zoning = true; var cv = document.querySelector('#scrStage canvas.scrcv'); if (cv) cv.style.cursor = 'crosshair';
+    scrStatus('Dessine un rectangle autour de la boîte de dialogue (clic + glisser sur l’image).');
+  }
+  function scrGrab(scaleTo) {
+    var v = SCR.video; if (!v || !v.videoWidth) return null;
+    var z = SCR.zone || { x: 0, y: 0, w: 1, h: 1 }, sx = Math.round(z.x * v.videoWidth), sy = Math.round(z.y * v.videoHeight), sw = Math.max(1, Math.round(z.w * v.videoWidth)), sh = Math.max(1, Math.round(z.h * v.videoHeight));
+    var k = scaleTo ? Math.min(scaleTo / sw, scaleTo / sh) : (sw < 900 ? Math.min(3, 1400 / sw) : Math.min(1, 1800 / sw));
+    var c = document.createElement('canvas'); c.width = Math.max(1, Math.round(sw * k)); c.height = Math.max(1, Math.round(sh * k));
+    var g = c.getContext('2d', { willReadFrequently: !!scaleTo }); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+    g.drawImage(v, sx, sy, sw, sh, 0, 0, c.width, c.height);
+    return c;
+  }
+  function scrRead() {
+    if (SCR.busy) return;
+    if (!SCR.stream || !SCR.video) { scrStatus('Choisis d’abord la fenêtre du jeu.', 1); return; }
+    var key = scrKey(); if (!key) { scrStatus('Ajoute ta clé OCR.space dans « Réglages de lecture ».', 1); return; }
+    var c = scrGrab(); if (!c) { scrStatus('L’image n’est pas encore prête, réessaie.', 1); return; }
+    var q = 0.92, url = c.toDataURL('image/jpeg', q);
+    while (url.length > 1300000 && q > 0.4) { q -= 0.12; url = c.toDataURL('image/jpeg', q); }
+    SCR.busy = true; SCR.lastAt = Date.now(); scrStatus('Lecture en cours…');
+    scrOcr(url, key, scrLS('eng') || '3').then(function (t) { SCR.busy = false; SCR.sig = scrSig(); scrAddLine(t); })
+      .catch(function (m) { SCR.busy = false; scrStatus(m || 'La lecture a échoué. Réessaie.', 1); });
+  }
+  function scrOcr(url, key, eng) {
+    function call(e) {
+      var fd = new FormData();
+      fd.append('apikey', key); fd.append('language', 'jpn'); fd.append('OCREngine', e); fd.append('scale', 'true'); fd.append('isOverlayRequired', 'false'); fd.append('base64Image', url);
+      return fetch('https://api.ocr.space/parse/image', { method: 'POST', body: fd }).then(function (r) {
+        if (r.status === 403 || r.status === 401) throw 'Clé OCR.space refusée : vérifie-la dans les réglages.';
+        if (r.status === 429) throw 'Trop de lectures d’un coup : attends quelques secondes.';
+        return r.json();
+      }).then(function (j) {
+        if (!j || typeof j === 'string') throw (j || 'Réponse vide du service de lecture.');
+        if (j.IsErroredOnProcessing) throw (Array.isArray(j.ErrorMessage) ? j.ErrorMessage.join(' ') : (j.ErrorMessage || 'Erreur du service de lecture.'));
+        return (j.ParsedResults || []).map(function (p) { return p.ParsedText || ''; }).join('\n');
+      });
+    }
+    return call(eng).catch(function (err) {
+      if (typeof err === 'string' && /Clé|Trop/.test(err)) throw err;
+      return call(eng === '1' ? '3' : '1');   // l'autre moteur en secours
+    }).catch(function (err) { throw (typeof err === 'string' ? err : 'Impossible de joindre OCR.space (connexion ?).'); });
+  }
+
+  /* ---------- Lecture automatique : relit dès que la boîte de dialogue change ---------- */
+  function scrSig() {
+    var c = scrGrab(96); if (!c) return null;
+    var d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data, o = [];
+    for (var i = 0; i < d.length; i += 4) o.push((d[i] * 3 + d[i + 1] * 6 + d[i + 2]) / 10);
+    return o;
+  }
+  /* % de pixels qui ont nettement changé entre deux images */
+  function scrDiff(a, b) { if (!a || !b || a.length !== b.length) return 100; var n = 0; for (var i = 0; i < a.length; i++) if (Math.abs(a[i] - b[i]) > 28) n++; return n * 100 / a.length; }
+  function scrTick() {
+    if (!SCR.auto || !SCR.video || SCR.busy) return;
+    var s = scrSig(); if (!s) return;
+    var moving = scrDiff(s, SCR.last) > 0.6; SCR.last = s;
+    if (moving) { SCR.stableN = 0; return; }            // le texte est encore en train de s'afficher
+    if (++SCR.stableN < 2) return;
+    if (Date.now() - (SCR.lastAt || 0) > 2500 && scrDiff(s, SCR.sig) > 0.5) { SCR.sig = s; scrRead(); }
+  }
+  function scrSetAuto(on, quiet) {
+    SCR.auto = !!on; clearInterval(SCR.timer); SCR.timer = 0;
+    if (SCR.auto) {
+      if (!SCR.stream) { SCR.auto = false; scrStatus('Choisis d’abord la fenêtre du jeu.', 1); return; }
+      if (!scrKey()) { SCR.auto = false; scrStatus('Ajoute ta clé OCR.space dans « Réglages de lecture ».', 1); return; }
+      SCR.stableN = 0; SCR.timer = setInterval(scrTick, 700);
+      if (!quiet) scrStatus('Lecture auto activée : le texte sera lu dès qu’il change.');
+    } else if (!quiet) scrStatus('Lecture auto désactivée.');
+    [document, SCR.pip && SCR.pip.document].forEach(function (d) {
+      if (d) Array.prototype.forEach.call(d.querySelectorAll('[data-sa="auto"]'), function (b) { b.classList.toggle('on', SCR.auto); b.textContent = '⚡ Lecture auto' + (SCR.auto ? ' : oui' : ''); });
+    });
+  }
+
+  /* ---------- Fenêtre flottante (toujours au-dessus du jeu, Chrome/Edge) ---------- */
+  function scrPip() {
+    if (SCR.pip) { try { SCR.pip.focus(); } catch (e) {} return; }
+    if (!('documentPictureInPicture' in window)) return;
+    window.documentPictureInPicture.requestWindow({ width: 460, height: 520 }).then(function (w) {
+      SCR.pip = w;
+      var st = w.document.createElement('style'); st.textContent = SCR_CSS; w.document.head.appendChild(st);
+      w.document.title = 'Kanji Dōjō — Traduire mon écran';
+      w.document.body.className = 'scrpip';
+      w.document.body.innerHTML = '<div class="scrpipbar"><button type="button" class="btn" data-sa="read">👁️ Lire</button><button type="button" class="btn' + (SCR.auto ? ' on' : '') + '" data-sa="auto">⚡ Lecture auto' + (SCR.auto ? ' : oui' : '') + '</button></div><div class="scrst" id="scrSt" style="padding:0 8px"></div><div class="scrside"><div class="scrlist" id="scrList"></div></div>';
+      var mainList = document.getElementById('scrList'); if (mainList) mainList.innerHTML = '<div class="scrempty">Le texte s’affiche dans la fenêtre flottante 📌</div>'; if (mainList) mainList.id = 'scrListMain';
+      scrBind(w.document); scrRenderList();
+      w.addEventListener('pagehide', function () {
+        SCR.pip = null; var m = document.getElementById('scrListMain'); if (m) m.id = 'scrList'; scrRenderList();
+      });
+    }).catch(function () { scrStatus('La fenêtre flottante n’a pas pu s’ouvrir.', 1); });
+  }
+
+  /* ---------- Entrée : bouton en haut du Dictionnaire ---------- */
+  var dcInnerScr0 = dcInner;
+  dcInner = function () {
+    var h = dcInnerScr0();
+    if (typeof dc !== 'undefined' && dc.mode === 'n') return h;
+    return '<div class="dcscr"><button type="button" class="btn primary" data-scr="open">🎮 Traduire mon écran</button><span>Joue à un jeu ou regarde une vidéo en japonais : passe la souris sur un mot pour voir son sens.</span></div>' + h;
+  };
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('[data-scr="open"]') : null; if (!b) return;
+    e.preventDefault(); scrShow();
+  });
+  if (!document.getElementById('scrCss')) { var scrSt0 = document.createElement('style'); scrSt0.id = 'scrCss'; scrSt0.textContent = SCR_CSS; document.head.appendChild(scrSt0); }
+  window.kdScreenReader = scrShow;
+
 
   backend.init().then(function (u) {
     if (u) return enterApp(u, false);
