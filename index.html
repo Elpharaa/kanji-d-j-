@@ -7039,7 +7039,7 @@ body .cdslotm:focus-visible .cdcard{outline:3px solid #e0b94a;outline-offset:2px
 .djhero .gtx{padding-top:40px!important}
 .djhero .gtx b{font-size:1.4rem!important}
 .djhero .gtx small{font-size:.86rem!important}
-.djrow2{display:grid;grid-template-columns:1fr;gap:10px;margin:0 0 14px}
+.djrow2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 14px}
 .djrow2 .djt{min-height:130px}
 html.vt .vin, html.vt .vin > * { animation: none !important; }
 /* v1042 : fond simple, uni crème / rose pâle (plus de peinture, de silhouette ni de pétales derrière les tuiles) */
@@ -24740,6 +24740,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
     prog: { k: '進', t: 'Ma progression', art: '', d: 'Mots et kanjis acquis, niveau par niveau', tip: '' },
     bonus: { k: '楽', t: 'Vocabulaire bonus', art: '', d: 'Onomatopées, mots familiers, oral, entre amis', tip: 'Ici, le japonais vivant : onomatopées, mots familiers, contractions de l\'oral et expressions entre amis proches. Touche un mot pour voir sa fiche, puis fais le quiz.' },
     comp: { k: '構', t: 'Composants', art: '', d: 'Apprends les kanjis par leurs morceaux : familles et mini-jeux', tip: 'Un kanji est un assemblage de morceaux plus simples. Découvre les familles de composants (氵 eau, 木 bois…), puis entraîne-toi avec trois mini-jeux.' },
+    clz: { k: '句', t: 'Phrases à trou', art: '', d: 'Complète des phrases japonaises : lecture et grammaire en contexte', tip: '' },
     err: { k: '復', t: 'Carnet d\'erreurs', art: '', d: '', tip: 'Ici, tout ce que tu rates. Revois-le avant qu\'il ne s\'efface de ta mémoire.' }
   };
   function tipSeen(key) { return !!(S && S.tips && S.tips[key]); }
@@ -24768,7 +24769,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
       d = e ? e + ' erreur' + (e > 1 ? 's' : '') + ' à corriger' : 'Aucune erreur : bravo !';
       if (e) chip = '<span class="djchip" role="img" aria-label="' + e + ' à corriger">' + e + '</span>';
     }
-    return '<button class="mode gamecard djt" type="button" data-djsub="' + sub + '">' + chip + '<span class="tk" aria-hidden="true">' + i.k + '</span><span class="gtx"><b>' + i.t + '</b><small>' + esc(d) + '</small></span></button>';
+    return '<button class="mode gamecard djt" type="button" ' + (sub === 'clz' ? 'data-go="clz"' : 'data-djsub="' + sub + '"') + '>' + chip + '<span class="tk" aria-hidden="true">' + i.k + '</span><span class="gtx"><b>' + i.t + '</b><small>' + esc(d) + '</small></span></button>';
   }
   function djBackHTML(sub) { var oral = sub === 'lire' || sub === 'cuis', mjb = sub === 'nb', fu = sub === 'fur', cp = sub === 'comp'; return '<div class="grp djbar"><button type="button" class="btn djback" data-djsub="' + (oral ? 'oral' : mjb ? 'mini' : fu ? 'err' : cp ? 'kanji' : '') + '">‹ ' + (oral ? 'Oral' : mjb ? 'Mini-jeux' : fu ? 'Carnet d\'erreurs' : cp ? 'Kanjis' : 'Dojo') + '</button>' + (sub === 'dico' ? '' : '<h3 class="sgh" data-k="' + DJ_INFO[sub].k + '"><span>' + DJ_INFO[sub].t + '</span></h3>') + '</div>'; }
   var LISTEN_GAMES = [['ecoute', '聴', 'Écoute', 'Entends le mot, retrouve-le parmi 4'], ['dictee', '写', 'Dictée', 'Écris ce que tu entends']];
@@ -30977,9 +30978,9 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
     ['lire', '読', 'Lire et chercher', 'Textes, dictionnaire', ['lec', 'dico']]
   ];
   function djSections() {
-    var st = (S && S.djSec) || {}, TOP = { flash: 1, jlpt: 1, daily: 1, dico: 1, err: 1 };   // « err » : déjà dans le carrousel de l'accueil
+    var st = (S && S.djSec) || {}, TOP = { flash: 1, jlpt: 1, daily: 1, dico: 1, clz: 1 };
     var h = '<div class="djheros">' + ['flash', 'jlpt'].map(function (k) { return djTile(k).replace('mode gamecard djt', 'mode gamecard djt djhero'); }).join('') + '</div>' +
-      '<div class="djrow2">' + ['daily'].map(djTile).join('') + '</div>';
+      '<div class="djrow2">' + ['clz', 'daily'].map(djTile).join('') + '</div>';
     // sections rangées par utilité : vocabulaire, jeux, lecture, bases
     h += [2, 0, 3, 1].map(function (i, rank) {
       var s = DJ_SECS[i]; if (!s) return '';
@@ -33860,7 +33861,7 @@ AIによる自動翻訳の精度は、この数年で飛躍的に高まった。
   });
 
   /* ===== v353 : installer l'application + mises à jour automatiques ===== */
-  var APP_V = 'v1042', pwaEv = null, pwaChecked = 0;
+  var APP_V = 'v1043', pwaEv = null, pwaChecked = 0;
   function pwaStandalone() { try { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (e) { return false; } }
   function pwaIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
   function pwaSync() { var b = document.querySelector('.pwalink'); if (b) b.hidden = pwaStandalone(); }
@@ -36062,13 +36063,12 @@ var PAR="";
       var pct = words ? Math.max(mastered ? 2 : 0, Math.min(100, Math.round(mastered / words * 100))) : 0;
       var arr = [
         { k: 'home', kj: '学', t: 'Dojo · Réviser', s: words ? mastered + '/' + words + ' mots maîtrisés · ' + L.tag : 'Flashcards, jeux et examen blanc', a: 'data-go="home"', c1: '#fcd6e2', c2: '#e98aa8', bar: pct, badge: errs },
-        { k: 'clz', kj: '句', t: 'Phrases du dojo', s: 'Construis et lis des phrases', a: 'data-go="clz"', c1: '#dcebc6', c2: '#93bd7a' },
         { k: 'dico', kj: '辞', t: 'Dictionnaire', s: T(function () { return dcCount().toLocaleString('fr-FR'); }, '25 000') + ' mots · verbes conjugués', a: 'data-hubdico="1"', c1: '#fae8b2', c2: '#e0b24c' }
       ];
       arr.splice(3, 0, { k: 'hist', kj: '史', t: 'Histoire du Japon', s: '14 époques, du Jōmon à Reiwa', a: 'data-khist="1"', c1: '#e3d9f6', c2: '#8b6fc4' });
       arr.splice(5, 0, { k: 'tz', kj: '書', t: 'Écriture', s: 'Ordre des traits, tracé guidé, de mémoire', a: 'data-go="tz"', c1: '#f6dcc4', c2: '#d98f4e' });
       arr.splice(4, 0, { k: 'geo', kj: '地', t: 'Géographie du Japon', s: 'Préfectures, villes et métro de Tokyo', a: 'data-go="geo"', c1: '#cfe9ef', c2: '#4fa7a8' });
-      if (errs) arr.splice(0, 0, { k: 'err', kj: '復', t: 'Mes erreurs', s: errs + ' à corriger : 3 bonnes réponses d\u2019affilée et elles disparaissent', a: 'data-errbook="1"', c1: '#f8c2c8', c2: '#c8405a' });
+      if (false && errs) arr.splice(0, 0, { k: 'err', kj: '復', t: 'Mes erreurs', s: errs + ' à corriger : 3 bonnes réponses d\u2019affilée et elles disparaissent', a: 'data-errbook="1"', c1: '#f8c2c8', c2: '#c8405a' });
       /* tuile Aventure retirée du carrousel (v1025) */
       return arr;
     }
