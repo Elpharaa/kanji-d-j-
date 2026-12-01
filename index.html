@@ -7083,7 +7083,6 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
 
   <nav class="nav" id="nav" aria-label="Sections" hidden>
     <button class="tab" type="button" data-tab="hub" aria-label="Accueil"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4.4h20l-1.2 2.8H3.2z" fill="currentColor" fill-opacity=".38"/><path d="M4.6 10.6h14.8"/><path d="M6.6 7.2V21M17.4 7.2V21"/><path d="M12 10.6v3.2"/><path d="M9 21h6" /></svg><span class="nl">Accueil</span></button>
-    <button class="tab" type="button" data-tab="story" aria-label="Aventure"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 20.5 8.8 8.2l3.7 5.6 2.6-3.6 6.9 10.3z" fill="currentColor" fill-opacity=".32"/><path d="M8.8 8.2V3l4.6 1.6-4.6 1.7"/></svg><span class="nl">Aventure</span></button>
     <button class="tab" type="button" data-tab="home" aria-label="Dojo"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 3.5 17 16M19.5 3.5 7 16"/><path d="M14.6 17.8l3.3-3.3M9.4 17.8 6.1 14.5"/><path d="M17 16l3.4 3.4M7 16l-3.4 3.4"/><circle cx="12" cy="9.8" r="1.7" fill="currentColor" fill-opacity=".4"/></svg><span class="nl">Dojo</span></button>
     <button class="tab" type="button" data-tab="clz" aria-label="Phrases"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4.8h16a1.6 1.6 0 0 1 1.6 1.6v9a1.6 1.6 0 0 1-1.6 1.6h-7.4L8 20.8V17H4a1.6 1.6 0 0 1-1.6-1.6V6.4A1.6 1.6 0 0 1 4 4.8z" fill="currentColor" fill-opacity=".3"/><path d="M6 9.4h4.2M13.8 9.4H18"/><rect x="9.6" y="11.9" width="4.8" height="2.4" rx="1.2" stroke-dasharray="1.6 1.6"/></svg><span class="nl">Phrases</span></button>
     <button class="tab" type="button" data-tab="prog" aria-label="Ma progression"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.6" y="14" width="4.4" height="6.6" rx="1" fill="currentColor" fill-opacity=".3"/><rect x="9.8" y="9" width="4.4" height="11.6" rx="1" fill="currentColor" fill-opacity=".3"/><rect x="16" y="4" width="4.4" height="16.6" rx="1" fill="currentColor" fill-opacity=".3"/><path d="M3 3.2l2.4 2.4M3 6.2 5.4 3.8"/></svg><span class="nl">Progrès</span></button>
@@ -15371,7 +15370,6 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
     { id: 'hundred', g: '百', name: 'Cent réussites', desc: '100 bonnes réponses', test: function () { return S.correct >= 100; } },
     { id: 'sprint', g: '速', name: 'Éclair', desc: 'Marquer 15 points au Sprint éclair', test: function () { return gameStat('sprint').best >= 15; } },
     { id: 'perfect', g: '満', name: 'Sans faute', desc: '10/10 à Lecture exacte ou Du français au japonais', test: function () { return !!(gameStat('lecture').perfect || gameStat('trad').perfect); } },
-    { id: 'pairs', g: '組', name: 'Mémoire vive', desc: 'Finir les Paires en moins de 45 s', test: function () { var b = gameStat('pairs').best; return b > 0 && b <= 45; } },
     { id: 'firstboss', g: '討', name: 'Chasseur de boss', desc: 'Vaincre le boss d\'un chapitre de l\'Histoire', test: function () { return S.bossWins >= 1; } },
     { id: 'legend', g: '伝', name: 'Légende', desc: "Terminer tous les chapitres de l'Histoire L2 (Semaines 1 à 5 et 7 à 11)", test: function () { return storyBadgeDone(); } },
     { id: 'architect', g: '建', name: 'Architecte', desc: 'Acheter son premier objet pour la base', test: function () { return DECO.some(function (d) { return owns(d.id); }); } },
@@ -15419,16 +15417,14 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
   function gPlaysAll() { var n = 0; Object.keys(S.games || {}).forEach(function (k) { n += S.games[k].plays || 0; }); ['ecoute', 'dictee', 'petales'].forEach(function (k) { n += qx(k).p; }); return n; }
   function gTower() { return (S.dj && S.dj.best) || 0; }
   function jxBest(lv) { return (S.qvEx && S.qvEx[lv] && S.qvEx[lv].best) || 0; }
-  var GAME_ALL = ['sprint', 'fish', 'lecture', 'trad', 'pairs', 'exam'];
+  var GAME_ALL = ['sprint', 'lecture', 'trad', 'exam'];
   var GAME_BADGES = [
     { id: 'sprint25', g: '雷', name: 'Foudre', desc: 'Marquer 25 points au Sprint éclair', game: 'Sprint éclair', test: function () { return gameStat('sprint').best >= 25; }, prog: function () { return [gameStat('sprint').best, 25]; } },
-    { id: 'fishp', g: '釣', name: 'Pêcheur du mont Fuji', desc: '10 prises sur 10 à la Pêche au kana', game: 'Pêche au kana', test: function () { return !!gameStat('fish').perfect; } },
-    { id: 'pairs30', g: '忍', name: 'Mains de ninja', desc: 'Finir les Paires chrono en moins de 30 s', game: 'Paires chrono', test: function () { var b = gameStat('pairs').best; return b > 0 && b <= 30; } },
     { id: 'write5', g: '筆', name: 'Calligraphe', desc: 'Jouer 5 fois à l\'Écriture libre', game: 'Écriture libre', test: function () { return gameStat('write').plays >= 5; }, prog: function () { return [gameStat('write').plays, 5]; } },
     { id: 'exam18', g: '試', name: 'Major de promo', desc: '18/20 ou plus à l\'Examen blanc', game: 'Examen blanc', test: function () { return gameStat('exam').best >= 18; }, prog: function () { return [gameStat('exam').best, 18]; } },
     { id: 'exam20', g: '優', name: 'Examen parfait', desc: '20/20 à l\'Examen blanc', game: 'Examen blanc', test: function () { return gameStat('exam').best >= 20; }, prog: function () { return [gameStat('exam').best, 20]; } },
     { id: 'star3', g: '星', name: 'Trois étoiles', desc: 'Décrocher 3 étoiles dans un mini-jeu', game: 'Mini-jeux', test: function () { return GAME_ALL.some(function (k) { return gStars(k) >= 3; }); } },
-    { id: 'starall', g: '冠', name: 'Maître des mini-jeux', desc: '3 étoiles dans les 6 mini-jeux chronométrés', game: 'Mini-jeux', test: function () { return GAME_ALL.every(function (k) { return gStars(k) >= 3; }); }, prog: function () { return [GAME_ALL.filter(function (k) { return gStars(k) >= 3; }).length, 6]; } },
+    { id: 'starall', g: '冠', name: 'Maître des mini-jeux', desc: '3 étoiles dans les 4 mini-jeux chronométrés', game: 'Mini-jeux', test: function () { return GAME_ALL.every(function (k) { return gStars(k) >= 3; }); }, prog: function () { return [GAME_ALL.filter(function (k) { return gStars(k) >= 3; }).length, 6]; } },
     { id: 'plays25', g: '遊', name: 'Joueur assidu', desc: 'Jouer 25 parties de mini-jeux', game: 'Mini-jeux', test: function () { return gPlaysAll() >= 25; }, prog: function () { return [gPlaysAll(), 25]; } },
     { id: 'plays100', g: '娯', name: 'Infatigable', desc: 'Jouer 100 parties de mini-jeux', game: 'Mini-jeux', test: function () { return gPlaysAll() >= 100; }, prog: function () { return [gPlaysAll(), 100]; } },
     { id: 'tower10', g: '塔', name: 'Étage 10', desc: 'Atteindre l\'étage 10 de la Tour infinie', game: 'Tour infinie', test: function () { return gTower() >= 10; }, prog: function () { return [gTower(), 10]; } },
@@ -15839,7 +15835,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
     flashjp: { name: 'Kanji → Lecture et sens', g: '日', desc: 'Le mot en kanji au recto : touche la carte pour voir sa lecture et son sens. Sans chrono.' },
     flashrd: { name: 'Lecture → Kanji', g: '読', desc: 'La lecture au recto : touche la carte pour voir le kanji et son sens. Sans chrono.' }
   };
-  var GAME_ORDER = ['sprint', 'fish', 'lecture', 'trad', 'write', 'pairs', 'exam'], FLASH_ORDER = ['flashfr', 'flashjp', 'flashrd'];
+  var GAME_ORDER = ['sprint', 'lecture', 'trad', 'write', 'exam'], FLASH_ORDER = ['flashfr', 'flashjp', 'flashrd'];
   var STAGE_XP_BONUS = [0, 5, 10, 15];   // XP de fin de partie selon les étoiles
 
   function typeLabel(t) { return t === 'on' ? "on'yomi" : t === 'kun' ? "kun'yomi" : t === 'mixte' ? 'lecture mixte' : ''; }
@@ -17123,7 +17119,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
       var bt = bestText(id);
       return '<button class="mode gamecard djt" type="button" data-game="' + id + '" aria-label="' + esc(c.name) + '"><span class="tk" aria-hidden="true">' + c.g + '</span><span class="gtx"><b>' + esc(c.name) + '</b>' + (bt ? '<small>' + esc(bt) + '</small>' : '') + '</span></button>';
     }
-    $('games').innerHTML = djGamesHTML(FLASH_ORDER.map(card).join(''), card('kread') + card('ksens') + card('kstudy') + djTile('comp'), '<h4 class="mjh"><span aria-hidden="true">✍️</span> Écrit</h4>' + GAME_ORDER.filter(function (g) { return g !== 'write'; }).map(card).join('') + djTile('nb'));
+    $('games').innerHTML = djGamesHTML(FLASH_ORDER.map(card).join(''), card('kread') + card('ksens') + card('kstudy'), '<h4 class="mjh"><span aria-hidden="true">✍️</span> Écrit</h4>' + GAME_ORDER.filter(function (g) { return g !== 'write'; }).map(card).join('') + djTile('nb'));
     $('badges').innerHTML = BADGES.map(badgeCardHTML).join('');
     var empty = false;
     $('homeNote').hidden = !empty;
@@ -18885,7 +18881,6 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
     return '<details class="kc" data-w="' + esc(w.mot) + '"><summary><span class="kbig w">' + esc(w.mot) + '</span><span class="ksum"><b>' + esc(w.sens) + '</b><span class="jp">' + esc(w.disp) + ' · ' + esc(typeLabel(w.type)) + (kv.showWk ? ' · ' + CURSUS[wkLevel(w.wk)].tag + ' S' + wkNum(w.wk) : '') + '</span></span></summary><div class="kbody">' +
       '<div class="krow"><span class="kl">Lecture</span><span><span class="jp">' + esc(w.disp) + '</span>' + (aidPref('au') ? ' <button type="button" class="aidbtn sm" data-aud="' + esc(w.mot) + '">🔊</button>' : '') + '</span></div>' +
       '<div class="krow"><span class="kl">Semaine</span><span>' + CURSUS[wkLevel(w.wk)].tag + ' · Semaine ' + wkNum(w.wk) + '</span></div>' +
-      '<div class="krow"><span class="kl">Fourneau</span><span><button type="button" class="aidbtn sm" data-furadd="' + esc(w.key) + '">🔥 Mettre au fourneau</button></span></div>' +
       '<div class="krow"><span class="kl">Sens</span><span><b>' + esc(w.sens) + '</b>' + (w.alt ? '<br><small>Aussi : ' + esc(w.alt) + '</small>' : '') + '</span></div>' +
       '<div class="krow"><span class="kl">Type</span><span>' + esc(typeFull(w.type)) + '</span></div>' +
       '<div class="krow"><span class="kl">Kanjis</span><span class="wlist">' + decomp + '</span></div>' +
@@ -23973,7 +23968,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
     return '<div class="srsbox' + (n ? ' on' : '') + '"><span class="srsico" aria-hidden="true">復</span><button type="button" class="srstx srsopen" data-errbook="1"><b>📓 Carnet d\'erreurs' + (e ? ' · ' + e : '') + '</b>' +
       '<small>' + (n ? n + ' mot' + (n > 1 ? 's' : '') + ' à revoir maintenant. Touche pour voir tout ce que tu rates.' : (e ? 'Rien à revoir maintenant. Touche pour voir tes erreurs.' : 'Aucune erreur pour l\'instant : bravo !')) + '</small></button>' +
       (n ? '<button type="button" class="btn primary" data-srsgo="1">Réviser ' + Math.min(10, n) + '</button>' : '') + '</div>' +
-      '<div class="toolrow"><button type="button" class="btn furgo" data-djsub="fur">🔥 Fourneau' + (furCount() ? ' · ' + furCount() : '') + '</button><button type="button" class="btn" data-tool="traps">Pièges et lectures</button><button type="button" class="btn" data-tool="stats">Mes statistiques</button></div>';
+      '<div class="toolrow"><button type="button" class="btn" data-tool="traps">Pièges et lectures</button><button type="button" class="btn" data-tool="stats">Mes statistiques</button></div>';
   }
   function renderSrsBox() {
     var g = $('games'); if (!g) return;
@@ -24134,7 +24129,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
     var r = ['c', 'u', 'r', 'e', 'l', 'm'];
     return '<div class="gdwid"><div class="gdpack">' + cardPackSVG() + '</div><div class="gdrar">' + r.map(function (k) { return '<span style="--c:' + CARD_RAR[k].col + '">' + CARD_RAR[k].n + '</span>'; }).join('') + '</div></div>';
   }
-  function gdGames() { return '<div class="gdgames">' + ['sprint', 'fish', 'pairs', 'write'].map(function (g) { return '<span>' + (GAME_ART[g] || '') + '</span>'; }).join('') + '</div>'; }
+  function gdGames() { return '<div class="gdgames">' + ['sprint', 'lecture', 'write'].map(function (g) { return '<span>' + (GAME_ART[g] || '') + '</span>'; }).join('') + '</div>'; }
   function gdAvatar() { return '<div class="gdwid"><span class="gdchip">📷 Photo</span><span class="gdchip">🖼️ Bannière</span><span class="gdchip">🏷️ Titre</span><span class="gdchip">🃏 3 cartes</span></div>'; }
   function guideHTML() {
     var G = [
@@ -24729,8 +24724,8 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
     tb: { k: '書', t: 'Tableau', art: '', d: 'Un grand tableau pour t\'entraîner à tracer les kanjis', tip: 'Choisis tes kanjis, puis ouvre le tableau : tu vois le sens, tu traces le kanji de mémoire, et tu peux t\'aider des lectures on / kun, du kanji en modèle ou de l\'ordre des traits. Glisse sur le sens pour changer de kanji.' },
     flash: { k: '札', t: 'Flashcards', art: 'flashfr', d: 'Revois tes mots, les plus urgents d\'abord', tip: 'Les flashcards te montrent d\'abord les mots à revoir. Note-toi honnêtement : c\'est comme ça que tu progresses vite !' },
     kanji: { k: '漢', t: 'Kanjis', art: 'kread', d: 'Lectures, sens et fiches à étudier', tip: 'Entraîne-toi sur les lectures et le sens des kanjis, ou ouvre « Étudier » pour apprendre une fiche.' },
-    mini: { k: '遊', t: 'Mini-jeux', art: 'sprint', d: 'Sprint, pêche, lecture, paires, examen blanc…', tip: 'Des jeux courts pour réviser en s\'amusant, au clavier ou en QCM. Les jeux avec ton oreille et ta voix sont dans la section « Oral ». Essaie l\'examen blanc avant un contrôle !' },
-    oral: { k: '声', t: 'Oral', art: '', d: 'Écoute, dictée, pétales, karaoké, cuisine : oreille et voix', tip: 'Ici, tout se travaille à l\'oral : écoute un mot et retrouve-le, écris ce que tu entends, lis un texte à voix haute en karaoké, ou suis une recette en l\'écoutant.' },
+    mini: { k: '遊', t: 'Mini-jeux', art: 'sprint', d: 'Sprint, lecture exacte, traduction, écriture, examen blanc', tip: 'Des jeux courts pour réviser en s\'amusant, au clavier ou en QCM. Les jeux avec ton oreille et ta voix sont dans la section « Oral ». Essaie l\'examen blanc avant un contrôle !' },
+    oral: { k: '声', t: 'Oral', art: '', d: 'Écoute et dictée : travaille ton oreille', tip: 'Ici, tout se travaille à l\'oreille : écoute un mot et retrouve-le, ou écris ce que tu entends.' },
     daily: { k: '日', t: 'Hors JLPT', art: '', d: 'Maison, famille, amis, ville… du vocabulaire hors cours', tip: 'Ici, du vocabulaire de tous les jours, sans rapport avec ton cours : la maison, la famille, les amis, la ville… Choisis un thème, apprends la liste, puis teste-toi.' },
     jlpt: { k: '試', t: 'JLPT', art: '', d: 'Vocabulaire N5, N4 et N3, quiz par niveau', tip: 'Les listes JLPT : choisis N5, N4 ou N3, un thème ou le quiz complet du niveau, apprends la liste, puis teste-toi. Un mot est acquis après 3 bonnes réponses d\'affilée.' },
     nb: { k: '数', t: 'Nombres & dates', art: '', d: 'Compteurs, mois, jours, heures, prix', tip: 'Les nombres japonais changent selon ce qu\'on compte, et les dates ont des lectures spéciales. Lis le mot, ou écoute-le et retrouve-le : 10 questions par partie.' },
@@ -24773,7 +24768,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
     return '<button class="mode gamecard djt" type="button" data-djsub="' + sub + '">' + chip + '<span class="tk" aria-hidden="true">' + i.k + '</span><span class="gtx"><b>' + i.t + '</b><small>' + esc(d) + '</small></span></button>';
   }
   function djBackHTML(sub) { var oral = sub === 'lire' || sub === 'cuis', mjb = sub === 'nb', fu = sub === 'fur', cp = sub === 'comp'; return '<div class="grp djbar"><button type="button" class="btn djback" data-djsub="' + (oral ? 'oral' : mjb ? 'mini' : fu ? 'err' : cp ? 'kanji' : '') + '">‹ ' + (oral ? 'Oral' : mjb ? 'Mini-jeux' : fu ? 'Carnet d\'erreurs' : cp ? 'Kanjis' : 'Dojo') + '</button>' + (sub === 'dico' ? '' : '<h3 class="sgh" data-k="' + DJ_INFO[sub].k + '"><span>' + DJ_INFO[sub].t + '</span></h3>') + '</div>'; }
-  var LISTEN_GAMES = [['ecoute', '聴', 'Écoute', 'Entends le mot, retrouve-le parmi 4'], ['dictee', '写', 'Dictée', 'Écris ce que tu entends'], ['petales', '花', 'Pétales', 'Touche le bon pétale avant la rivière']];
+  var LISTEN_GAMES = [['ecoute', '聴', 'Écoute', 'Entends le mot, retrouve-le parmi 4'], ['dictee', '写', 'Dictée', 'Écris ce que tu entends']];
   function listenTiles() {
     return LISTEN_GAMES.map(function (g) {
       var x = qx(g[0]);
@@ -25807,7 +25802,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
     if (djSub === 'rad' || djSub === 'cuis' || djSub === 'lire' || djSub === 'nb') return djBackHTML(djSub) + tipHTML('dj_' + djSub, DJ_INFO[djSub].tip) + '<div id="lrnHost">' + lrnInner() + '</div>';
     if (djSub === 'daily' || djSub === 'jlpt') return qvHTML();
     if (djSub === 'comp') return djBackHTML('comp') + tipHTML('dj_comp', DJ_INFO.comp.tip) + '<div id="cmpHost">' + (window.__kdCmp ? window.__kdCmp.html() : '') + '</div>';
-    return djBackHTML(djSub) + tipHTML('dj_' + djSub, DJ_INFO[djSub].tip) + (djSub === 'flash' ? fl : djSub === 'kanji' ? kj : djSub === 'oral' ? listenTiles() + djTile('lire') + djTile('cuis') : mj);
+    return djBackHTML(djSub) + tipHTML('dj_' + djSub, DJ_INFO[djSub].tip) + (djSub === 'flash' ? fl : djSub === 'kanji' ? kj : djSub === 'oral' ? listenTiles() : mj);
   }
   document.addEventListener('click', function (e) {
     var b = e.target.closest ? e.target.closest('[data-djsub]') : null; if (!b || !user) return;
@@ -33862,7 +33857,7 @@ AIによる自動翻訳の精度は、この数年で飛躍的に高まった。
   });
 
   /* ===== v353 : installer l'application + mises à jour automatiques ===== */
-  var APP_V = 'v1040', pwaEv = null, pwaChecked = 0;
+  var APP_V = 'v1041', pwaEv = null, pwaChecked = 0;
   function pwaStandalone() { try { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (e) { return false; } }
   function pwaIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
   function pwaSync() { var b = document.querySelector('.pwalink'); if (b) b.hidden = pwaStandalone(); }
