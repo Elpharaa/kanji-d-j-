@@ -31102,10 +31102,10 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
   });
   /* ===== v326. Dojo : tuiles rangées par sous-parties repliables ===== */
   var DJ_SECS = [
-    ['rev', '練', 'Oral', 'Écoute et dictée', ['oral', 'err']],
+    ['rev', '練', 'Oral', 'Écoute et dictée', []],
     ['base', '学', 'Apprendre les bases', 'Kana, kanji, clés et tracé', ['kana', 'kanji', 'rad', 'tb']],
     ['voc', '語', 'Vocabulaire', 'JLPT, hors JLPT, bonus et keigo', ['daily', 'jlpt', 'bonus', 'kg']],
-    ['lire', '読', 'Lire et chercher', 'Textes, dictionnaire', ['lec', 'dico']]
+    ['lire', '読', 'Lire et chercher', 'Textes, dictionnaire', []]
   ];
   function djSections() {
     var st = (S && S.djSec) || {}, TOP = { rv: 1, jlpt: 1, daily: 1, dico: 1, clz: 1, err: 1 };
@@ -33992,7 +33992,7 @@ AIによる自動翻訳の精度は、この数年で飛躍的に高まった。
   });
 
   /* ===== v353 : installer l'application + mises à jour automatiques ===== */
-  var APP_V = 'v1044', pwaEv = null, pwaChecked = 0;
+  var APP_V = 'v1045', pwaEv = null, pwaChecked = 0;
   function pwaStandalone() { try { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (e) { return false; } }
   function pwaIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
   function pwaSync() { var b = document.querySelector('.pwalink'); if (b) b.hidden = pwaStandalone(); }
@@ -36221,33 +36221,18 @@ var PAR="";
       var g = document.getElementById('hubGrid'); if (!g) return;
       var host = document.getElementById('hubCar');
       if (!host) { host = document.createElement('div'); host.id = 'hubCar'; g.parentNode.insertBefore(host, g); }
-      var cards = carCards(); NC = cards.length;
-      if (carLog == null) { carLog = 0; cards.forEach(function (c, i) { if (c.k === 'home') carLog = i; }); }
-      if (carLog >= NC) carLog = 0;
-      var all = cards.concat(cards, cards);
-      host.innerHTML = '<div class="kdcarw"><button type="button" class="kdcarb prev" aria-label="Précédent">‹</button><div class="kdcar" id="kdCar" role="list">' + all.map(function (c, i) {
-        var img = T(function () { return ASSETS['hub_' + c.k]; }, '') || HUBIMG[c.k] || '', art = img ? '<img class="kdimg" src="' + esc(img) + '" alt="" decoding="async">' : '<b class="kdkj" aria-hidden="true">' + c.kj + '</b><i class="kdpat" aria-hidden="true"></i>';
-        return '<button type="button" role="listitem" class="kdc" data-k="' + c.k + '" data-i="' + i + '" ' + c.a + ' style="--c1:' + c.c1 + ';--c2:' + c.c2 + '"' + (i < NC || i >= 2 * NC ? ' tabindex="-1"' : '') + '><span class="kdart">' + art + (c.badge ? '<em class="kdbadge" title="Erreurs à corriger">' + c.badge + '</em>' : '') + '</span><span class="kdlab"><b>' + esc(c.t) + '</b><small>' + esc(c.s) + '</small>' + (c.bar != null ? '<i class="kdbar"><u style="width:' + c.bar + '%"></u></i>' : '') + '</span></button>';
-      }).join('') + '</div><button type="button" class="kdcarb next" aria-label="Suivant">›</button></div><div class="kdots" id="kdDots">' + cards.map(function (c, i) { return '<i data-i="' + i + '"></i>'; }).join('') + '</div>';
-      var car = document.getElementById('kdCar'), raf = 0;
-      car.addEventListener('scroll', function () { if (raf) return; raf = requestAnimationFrame(function () { raf = 0; upd(); }); }, { passive: true });
-      car.addEventListener('click', function (e) { var c = e.target.closest ? e.target.closest('.kdc') : null; if (!c) return; var i = +c.getAttribute('data-i'); if (i !== carSel) { e.preventDefault(); e.stopPropagation(); ctr(i, true); } }, true);
-      car.addEventListener('keydown', function (e) { if (e.key === 'ArrowRight') { ctr(carSel + 1, true); e.preventDefault(); } else if (e.key === 'ArrowLeft') { ctr(carSel - 1, true); e.preventDefault(); } });
-      host.querySelector('.prev').onclick = function () { ctr(carSel - 1, true); };
-      host.querySelector('.next').onclick = function () { ctr(carSel + 1, true); };
-      Array.prototype.forEach.call(host.querySelectorAll('#kdDots i'), function (d) { d.onclick = function () { ctr(NC + (+d.getAttribute('data-i')), true); }; });
-      if (ro) { try { ro.disconnect(); } catch (e) {} }
-      carSel = NC + carLog;
-      if (window.ResizeObserver) { ro = new ResizeObserver(function () { ctr(NC + carLog, false); upd(); }); ro.observe(car); }
-      ctr(NC + carLog, false); upd();
+      var cards = carCards();
+      host.innerHTML = '<div class="djrow2 hubtiles">' + cards.map(function (c, i) {
+        return '<button type="button" class="mode gamecard djt' + (i === 0 ? ' djhero' : '') + '" data-k="' + c.k + '" ' + c.a + (i === 0 ? ' style="grid-column:1/-1"' : '') + '><span class="tk" aria-hidden="true">' + c.kj + '</span><span class="gtx"><b>' + esc(c.t) + '</b><small>' + esc(c.s) + '</small></span></button>';
+      }).join('') + '</div>';
     }
     var _rh = renderHub;
     renderHub = function () { var r = _rh.apply(this, arguments); try { buildCar(); } catch (e) { if (window.console) console.error(e); } return r; };
 
     /* ---- dock d'icônes rondes ---- */
     var ITEMS = [
-      ['hub', '道', 'Accueil', 'data-go="hub"'], ['profil', '我', 'Profil', 'data-go="profil"'], ['fr', '友', 'Amis', 'data-go="friends"'],
-      ['multi', '盟', 'En ligne', 'data-go="multi"'], ['cards', '札', 'Cartes', 'data-cdalbum="1"'], ['bazar', '店', 'Boutique', 'data-bazar="1"'],
+      ['hub', '道', 'Accueil', 'data-go="hub"'], ['profil', '我', 'Profil', 'data-go="profil"'],
+      ['cards', '札', 'Cartes', 'data-cdalbum="1"'], ['bazar', '店', 'Boutique', 'data-bazar="1"'],
       ['set', '設', 'Réglages', 'data-go="settings"']
     ];
     function buildDock() {
