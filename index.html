@@ -31392,6 +31392,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
   var MW = null;      // mot japonais -> clé de fiche (mots du cours)
   function mastKey(jp) { if (!MW) { MW = {}; try { WORDS.forEach(function (w) { if (!MW[w.mot]) MW[w.mot] = w.key; }); } catch (e) {} } return MW[jp] || ''; }
   var DIRN = { r: 'JP → FR', p: 'FR → JP' };
+  function mastManualK(ch, d) { var m = S && S.masteredK && S.masteredK[ch]; return !!(m && m[d]); }   // kanji marqué à la main (lire = r, tracer = p)
   function mastManual(jp, d) { var m = S && S.mastered && jp && S.mastered[jp]; if (!m) return false; return d === 'p' ? m.p !== 0 : m.r !== 0; }
   function mastLvl(key, d) { return fsLevel(S && S.srs && S.srs[d === 'p' ? key + '|p' : key]); }
   function mastIs(jp, key, d) { d = d || 'r'; return mastManual(jp, d) || mastLvl(key || mastKey(jp), d) >= FS_MASTER; }
@@ -31470,7 +31471,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
     var box = $('mgBody'); if (!box || !MG) return;
     var D = MG.data, items = MG.tab === 'k' ? D.K : D.W, d = MG.d, now = Date.now(), rows = [];
     items.forEach(function (o) {
-      var e = S.srs && S.srs[d === 'p' ? o.key + '|p' : o.key], L = fsLevel(e), man = MG.tab === 'w' && mastManual(o.jp, d), done = man || L >= FS_MASTER;
+      var e = S.srs && S.srs[d === 'p' ? o.key + '|p' : o.key], L = fsLevel(e), man = MG.tab === 'w' ? mastManual(o.jp, d) : mastManualK(o.jp, d), done = man || L >= FS_MASTER;
       rows.push({ o: o, L: man && L < FS_MASTER ? FS_MASTER : L, done: done, e: e, man: man });
     });
     var nd = rows.filter(function (r) { return r.done; }).length, nt = rows.length - nd;
@@ -31482,7 +31483,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
       seg('f', 'f', [['todo', 'À maîtriser (' + nt + ')'], ['done', 'Maîtrisés (' + nd + ')']]);
     h += shown.length ? shown.slice(0, MG.n).map(function (r) {
       var o = r.o, when = r.man ? 'à la main' : !r.e ? 'neuf' : FS_NAMES[fsLevel(r.e)] + (r.e.due > now ? ' · dans ' + fsDur(r.e.due - now) : ' · à revoir');
-      return '<div class="mastr"><span class="jp mastj">' + esc(o.jp) + (o.a && o.a !== o.jp ? '<small>' + esc(o.a) + '</small>' : '') + '</span><span class="mastf">' + esc(o.f) + '</span><span class="mgwhen' + (r.e && r.e.due <= now ? ' due' : '') + '">' + esc(when) + '</span>' + (MG.tab === 'w' ? '<button type="button" class="mgb' + (r.done ? ' on' : '') + '" data-mast="mgs:' + encodeURIComponent(o.jp) + ':' + (r.done ? 0 : 1) + '" aria-label="' + (r.done ? 'Retirer des mots maîtrisés' : 'Marquer comme maîtrisé') + '">' + (r.done ? '✕' : '✓') + '</button>' : '') + '</div>';
+      return '<div class="mastr"><span class="jp mastj">' + esc(o.jp) + (o.a && o.a !== o.jp ? '<small>' + esc(o.a) + '</small>' : '') + '</span><span class="mastf">' + esc(o.f) + '</span><span class="mgwhen' + (r.e && r.e.due <= now ? ' due' : '') + '">' + esc(when) + '</span>' + ('<button type="button" class="mgb' + (r.done ? ' on' : '') + '" data-mast="mgs:' + encodeURIComponent(o.jp) + ':' + (r.done ? 0 : 1) + '" aria-label="' + (r.done ? 'Retirer des mots maîtrisés' : 'Marquer comme maîtrisé') + '">' + (r.done ? '✕' : '✓') + '</button>') + '</div>';
     }).join('') + (shown.length > MG.n ? '<button type="button" class="btn dcmore" data-mast="mg:more:">Afficher plus (' + (shown.length - MG.n) + ')</button>' : '') : '<p class="rvnote">' + (MG.f === 'done' ? 'Rien de maîtrisé ici pour l\'instant.' : 'Tout est maîtrisé ici ! 🏆') + '</p>';
     box.innerHTML = h;
   }
@@ -31496,8 +31497,12 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
     if (v === '1') { mastOpen(); return; }
     if (k === 'grp') { mgOpen(pp[1]); return; }
     if (k === 'mgs') {
-      var jp1 = decodeURIComponent(pp[1]), on1 = pp[2] === '1', it1 = null; MG.data.W.forEach(function (x) { if (x.jp === jp1) it1 = x; });
-      if (it1) { mastSet(jp1, it1.a, it1.f, MG.d, on1); toast(on1 ? '✅ « ' + jp1 + ' » maîtrisé en ' + DIRN[MG.d] : '« ' + jp1 + ' » retiré (' + DIRN[MG.d] + ')'); mgRender(); }
+      var jp1 = decodeURIComponent(pp[1]), on1 = pp[2] === '1', it1 = null; (MG.tab === 'k' ? MG.data.K : MG.data.W).forEach(function (x) { if (x.jp === jp1) it1 = x; });
+      if (it1 && MG.tab === 'k') {
+        S.masteredK = S.masteredK || {}; var mk = S.masteredK[jp1] || (S.masteredK[jp1] = {}); mk[MG.d] = on1 ? 1 : 0;
+        if (!on1) { var kk1 = MG.d === 'p' ? it1.key + '|p' : it1.key; if (S.srs && fsLevel(S.srs[kk1]) >= FS_MASTER) S.srs[kk1] = fsReview(null, 1, Date.now()); if (!mk.r && !mk.p) delete S.masteredK[jp1]; }
+        persist(); toast(on1 ? '✅ « ' + jp1 + ' » maîtrisé (' + (MG.d === 'p' ? 'tracé' : 'lecture') + ')' : '« ' + jp1 + ' » retiré'); mgRender();
+      } else if (it1) { mastSet(jp1, it1.a, it1.f, MG.d, on1); toast(on1 ? '✅ « ' + jp1 + ' » maîtrisé en ' + DIRN[MG.d] : '« ' + jp1 + ' » retiré (' + DIRN[MG.d] + ')'); mgRender(); }
       return;
     }
     if (k === 'mg') { if (pp[1] === 'back') { mastOpen(); return; } if (pp[1] === 'more') MG.n += 80; else { MG[pp[1]] = pp[2]; MG.n = 80; } mgRender(); return; }
@@ -31513,7 +31518,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
   function xvDir(c) { return (c.mode === 'draw' || (c.what !== 'kanji' && c.dir === 'fr2jp')) ? 'p' : 'r'; }
   function xvMaster() {
     var P = XV.poolSel || [], d = XV.poolDir || 'r', cnt = [0, 0, 0, 0, 0, 0, 0, 0, 0], done = 0;
-    P.forEach(function (o) { var L = fsLevel(S.srs && S.srs[d === 'p' ? o.key + '|p' : o.key]); if (mastManual(o.jp, d) && L < FS_MASTER) L = FS_MASTER; cnt[L]++; if (L >= FS_MASTER) done++; });
+    P.forEach(function (o) { var L = fsLevel(S.srs && S.srs[d === 'p' ? o.key + '|p' : o.key]); if ((mastManual(o.jp, d) || (o.key && String(o.key).indexOf('kj:') === 0 && mastManualK(o.jp, d))) && L < FS_MASTER) L = FS_MASTER; cnt[L]++; if (L >= FS_MASTER) done++; });
     return { total: P.length, done: done, left: P.length - done, cnt: cnt };
   }
   function xvMasterModal() {
@@ -34610,7 +34615,7 @@ AIによる自動翻訳の精度は、この数年で飛躍的に高まった。
   });
 
   /* ===== v353 : installer l'application + mises à jour automatiques ===== */
-  var APP_V = 'v1070', pwaEv = null, pwaChecked = 0;
+  var APP_V = 'v1071', pwaEv = null, pwaChecked = 0;
   function pwaStandalone() { try { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (e) { return false; } }
   function pwaIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
   function pwaSync() { var b = document.querySelector('.pwalink'); if (b) b.hidden = pwaStandalone(); }
