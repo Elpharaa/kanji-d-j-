@@ -31734,9 +31734,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
   function xvOpen() {
     if (!user || !S) return;
     if (!S.rev) { S.rev = { mode: 'qcm', furi: 1, dir: 'jp2fr', what: 'vocab', src: 'cours' }; persist(); }
-    if (!XV.daily) { XV.daily = 1; try { xvDaily(); } catch (e) {} }
-    XV.only = null; XV.onlyK = null; XV.onlyLbl = null;
-    xvHome();
+    xvBuild();                                       // on arrive directement dans l'exercice ; le bouton 🏠 ouvre l'accueil (Continuer / Ma sélection / détails)
   }
   function uiSimple() { try { return localStorage.getItem('kd_ui') === 'simple'; } catch (e) { return false; } }
   function xvHome() {                                  // accueil de Réviser : un gros bouton, puis la personnalisation
@@ -34858,7 +34856,7 @@ AIによる自動翻訳の精度は、この数年で飛躍的に高まった。
   });
 
   /* ===== v353 : installer l'application + mises à jour automatiques ===== */
-  var APP_V = 'v1093', pwaEv = null, pwaChecked = 0;
+  var APP_V = 'v1095', pwaEv = null, pwaChecked = 0;
   function pwaStandalone() { try { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (e) { return false; } }
   function pwaIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
   function pwaSync() { var b = document.querySelector('.pwalink'); if (b) b.hidden = pwaStandalone(); }
