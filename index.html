@@ -25596,7 +25596,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
     return h + '</div><div class="knact"><button type="button" class="btn primary" data-kn="group">S\'entraîner sur ce groupe</button>' + (kn.gi + 1 < knList(kn.sc).length ? '<button type="button" class="btn" data-kn="next">Groupe suivant ›</button>' : '') + '</div>';
   }
   function knChartHTML(L) {
-    var h = knBack('home', 'Retour') + '<p class="small muted">Touche un kana pour l\'entendre ou voir ses traits. Vert : maîtrisé · rose : en cours.</p>';
+    var h = knBack('home', 'Retour') + '<div class="kntabs" role="tablist"><button type="button" class="kntab' + (kn.sc === 'h' ? ' on' : '') + '" data-kn="cscript" data-v="h"><b class="jp">あ</b> Hiragana</button><button type="button" class="kntab' + (kn.sc === 'k' ? ' on' : '') + '" data-kn="cscript" data-v="k"><b class="jp">ア</b> Katakana</button></div><p class="small muted">Touche un kana pour l\'entendre ou voir ses traits. Vert : maîtrisé · rose : en cours.</p>';
     KN_GROUPS.forEach(function (sec, si) {
       h += '<h4 class="knh">' + esc(sec[0]) + '</h4><div class="knchart">';
       L.forEach(function (g) {
@@ -25668,6 +25668,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
     var b = e.target.closest ? e.target.closest('[data-kn]') : null; if (!b || !user || !S) return;
     var a = b.getAttribute('data-kn'), L = knList(kn.sc);
     if (a === 'script') { kn.sc = b.getAttribute('data-v'); kn.view = 'home'; knRefresh(); }
+    else if (a === 'cscript') { kn.sc = b.getAttribute('data-v'); kn.view = 'chart'; knRefresh(); }
     else if (a === 'home') { kn.view = 'home'; knRefresh(); window.scrollTo(0, 0); }
     else if (a === 'chart') { kn.view = 'chart'; knRefresh(); window.scrollTo(0, 0); }
     else if (a === 'lesson') { kn.gi = +b.getAttribute('data-g'); kn.view = 'lesson'; knRefresh(); window.scrollTo(0, 0); }
@@ -31145,6 +31146,10 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
     var b = ev.target.closest ? ev.target.closest('[data-hubdico]') : null; if (!b || !user) return;
     goRaw('home'); djSub = 'dico'; renderHome(); window.scrollTo(0, 0);
   });
+  document.addEventListener('click', function (ev) {
+    var b = ev.target.closest ? ev.target.closest('[data-hubkana]') : null; if (!b || !user) return;
+    goRaw('home'); kn.sc = 'h'; kn.view = 'chart'; djSub = 'kana'; renderHome(); window.scrollTo(0, 0);
+  });
   /* ===== v320. Astuces mémo des kana ===== */
   var KN_MN = {
     'あ': "une **a**raignée : la croix est sa toile, la boucle son corps",
@@ -34678,7 +34683,7 @@ AIによる自動翻訳の精度は、この数年で飛躍的に高まった。
   });
 
   /* ===== v353 : installer l'application + mises à jour automatiques ===== */
-  var APP_V = 'v1081', pwaEv = null, pwaChecked = 0;
+  var APP_V = 'v1082', pwaEv = null, pwaChecked = 0;
   function pwaStandalone() { try { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (e) { return false; } }
   function pwaIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
   function pwaSync() { var b = document.querySelector('.pwalink'); if (b) b.hidden = pwaStandalone(); }
@@ -36881,6 +36886,7 @@ var PAR="";
       var arr = [
         { k: 'dico', kj: '辞', t: 'Dictionnaire', s: T(function () { return dcCount().toLocaleString('fr-FR'); }, '25 000') + ' mots · verbes conjugués', a: 'data-hubdico="1"' },
         { k: 'mast', kj: '済', t: 'Mots maîtrisés', s: T(function () { return mastList().length; }, 0) + ' mots · 🇯🇵→🇫🇷, 🇫🇷→🇯🇵 et tracé séparés', a: 'data-mast="1"' },
+        { k: 'kana', kj: 'あ', t: 'Tableau des kana', s: 'Hiragana et katakana, tous les sons', a: 'data-hubkana="1"' },
         { k: 'cards', kj: '札', t: 'Cartes', s: 'Ton classeur de cartes', a: 'data-cdalbum="1"' },
         { k: 'bazar', kj: '店', t: 'Boutique', s: 'Objets et effets avec tes pièces', a: 'data-bazar="1"' }
       ];
