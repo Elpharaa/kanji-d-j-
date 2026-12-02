@@ -41,22 +41,25 @@
 
   /* horloge : par défaut une journée dure DAY_S secondes et une année YEAR_S secondes, pour tout voir pendant une séance.
      Réglable : kd_clock = real pour suivre la vraie date et la vraie heure. */
-  var SE = ['spring', 'summer', 'autumn', 'winter'], DAY_S = 30, YEAR_S = 480;
+  var SE = ['spring', 'summer', 'autumn', 'winter'], DAY_S = 20, YEAR_S = 120;
+  /* départ : printemps, début de matinée, à l'ouverture de l'appli (gardé pour la session) */
+  var ORIG = (function () { try { var v = +sessionStorage.getItem('kd_t0'); if (v) return v; v = Date.now(); sessionStorage.setItem('kd_t0', v); return v; } catch (e) { return Date.now(); } })();
+  function el() { return (Date.now() - ORIG) / 1000; }
   function smooth(a, b, x) { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); }
   function season() {                                  // { a, b, k } : saison courante, suivante, et part de fondu (0..1)
     var s = ls('kd_season');
     if (s && P[s]) return { a: s, b: s, k: 0 };
     var pos;
     if (ls('kd_clock') === 'real') { var d = new Date(), m = d.getMonth(); pos = ((m + 10) % 12) / 3 + (d.getDate() / 31) / 3; }
-    else pos = (Date.now() / 1000 / YEAR_S * 4) % 4;
+    else pos = (el() / YEAR_S * 4) % 4;
     var i = Math.floor(pos) % 4;
-    return { a: SE[i], b: SE[(i + 1) % 4], k: smooth(0.78, 1, pos - Math.floor(pos)) };
+    return { a: SE[i], b: SE[(i + 1) % 4], k: smooth(0.6, 1, pos - Math.floor(pos)) };
   }
   function hourNow() {
     var t = ls('kd_tod');
     if (t && TOD[t] != null) return TOD[t];
     if (ls('kd_clock') === 'real') { var d = new Date(); return d.getHours() + d.getMinutes() / 60; }
-    return ((Date.now() / 1000 / DAY_S) % 1) * 24;
+    return (7 + (el() / DAY_S) * 24) % 24;
   }
   function sky(S, h) {
     var A = sky1(S.a, h);
