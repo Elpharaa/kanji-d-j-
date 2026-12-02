@@ -16518,7 +16518,8 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
     var cfg = sess.cfg, r = applyResult(ok, q, !!cfg.hearts), note = '';
     if (cfg.rot && q.key) { S.qrot = S.qrot || {}; S.qrot[q.key] = { t: q.type === 'rev' ? 'lecture' : q.type, ok: !!ok }; }
     if (cfg.weekly && ok) { var got = 10 + Math.max(0, Math.round(5 * (1 - spent / cfg.qLimit))); sess.pts += got; note = '+' + got + ' pts'; }
-    sess.qn++; if (ok) sess.right++; else if (q.miss && sess.missed.indexOf(q.miss) < 0) sess.missed.push(q.miss);
+    sess.qn++; if (!ok && q.w) { sess.missW = sess.missW || []; if (sess.missW.indexOf(q.w) < 0) sess.missW.push(q.w); }
+    if (ok) sess.right++; else if (q.miss && sess.missed.indexOf(q.miss) < 0) sess.missed.push(q.miss);
     if (!ok && cfg.penalty) { sess.clockEnd -= cfg.penalty; note = '−' + (cfg.penalty / 1000) + ' s'; }
     if (timedOut) note = 'Temps écoulé. ' + note;
     sess.over = (!!cfg.hearts && S.hearts <= 0 && !ok) || !!(cfg.maxErr && !ok && (sess.errs = (sess.errs || 0) + 1) >= cfg.maxErr);
@@ -16562,7 +16563,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
       (sess.missed && sess.missed.length ? '<div class="missbox"><b>À revoir (' + sess.missed.length + ')</b><ul>' + sess.missed.slice(0, 12).map(function (m) { return '<li>' + esc(m) + '</li>'; }).join('') + '</ul></div>' : '') +
       '<p class="small">' + (rec ? 'Nouveau record ! ' : 'Record : ' + g.best + (cfg.clock ? ' points. ' : '/' + (cfg.n || '') + '. ')) +
       (cfg.clock ? '3 étoiles dès 18 points, 2 dès 12, 1 dès 6.' : '3 étoiles dès 90 % de réussite, 2 dès 70 %, 1 dès 50 %.') + '</p>',
-      (cfg.weekly ? [{ label: 'Classement de la semaine', cls: 'primary', fn: function () { cleanupSession(); go('home'); weeklyBoard(); } }, { label: 'Retour aux jeux', fn: home }] : [{ label: 'Rejouer', cls: 'primary', fn: again }, { label: 'Retour aux jeux', fn: home }]));
+      (cfg.weekly ? [{ label: 'Classement de la semaine', cls: 'primary', fn: function () { cleanupSession(); go('home'); weeklyBoard(); } }, { label: 'Retour aux jeux', fn: home }] : (id === 'rev' ? revEndBtns(again, home, sess.missW) : [{ label: 'Rejouer', cls: 'primary', fn: again }, { label: 'Retour aux jeux', fn: home }])));
   }
 
   /* ---- Paires chrono ---- */
@@ -31044,9 +31045,16 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
     S.furiSess = !!on; persist();
     try { furTogSync(); if (on) { furInit(); furRun(); } else furUnwrap(); } catch (e) {}
   }
-  function revStart(over) {
+  function revEndBtns(again, home, miss) {
+    var b = [];
+    if (miss && miss.length) b.push({ label: 'Rejouer mes ' + miss.length + ' erreur' + (miss.length > 1 ? 's' : ''), cls: 'primary', fn: function () { cleanupSession(); revStart(null, miss.slice()); } });
+    b.push({ label: 'Nouvelle série', cls: b.length ? '' : 'primary', fn: again }, { label: 'Modifier les réglages', fn: home });
+    return b;
+  }
+  function revStart(over, only) {
     if (over) revSave(over);
     var c = revCfg(), pool = revPool(c);
+    if (only) { pool = only; c = Object.assign({}, c, { n: Math.min(c.n, only.length), what: 'vocab', mode: c.mode === 'flash' || c.mode === 'draw' ? c.mode : c.mode }); }
     if (!pool.length) { toast(c.src === 'due' ? 'Rien à revoir pour l\'instant : bravo !' : 'Aucun mot dans cette sélection.'); return; }
     revSave({}); revFuri(c.furi); djSub = 'rv';
     if (c.what === 'kanji') {
@@ -31056,7 +31064,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
     }
     if (c.mode === 'flash') { startFlash(c.dir === 'fr2jp' ? 'flashfr' : 'flashjp', pool, c.n); return; }
     if (c.mode === 'draw') { startWrite(false, pool, c); if (sess) sess.revc = true; return; }
-    if (c.ctx === 'sent') { var sp = revWithSent(pool); if (sp.length >= Math.min(5, pool.length)) pool = sp; else toast('Peu de phrases pour cette sélection : certains mots seront posés seuls.'); }
+    if (c.ctx === 'sent' && !only) { var sp = revWithSent(pool); if (sp.length >= Math.min(5, pool.length)) pool = sp; else toast('Peu de phrases pour cette sélection : certains mots seront posés seuls.'); }
     cleanupSession(); scope = pool;
     var cfg = Object.assign({}, GAMES.rev, { n: c.n, qLimit: c.timer * 1000, maxErr: c.maxErr, rev: c, name: 'Réviser · ' + REV_DIRN[c.dir] });
     sess = { kind: 'round', game: 'rev', cfg: cfg, back: 'home', combo: 0, prev: null, pool: pool, kpool: null, wq: null, pts: 0, missed: [], q: null, ctl: null, qn: 0, right: 0, answered: false, over: false, qStart: 0, qLimit: 0, clockMs: 0, clockEnd: 0, pendingDone: false, nextT: null };
@@ -34030,7 +34038,7 @@ AIによる自動翻訳の精度は、この数年で飛躍的に高まった。
   });
 
   /* ===== v353 : installer l'application + mises à jour automatiques ===== */
-  var APP_V = 'v1052', pwaEv = null, pwaChecked = 0;
+  var APP_V = 'v1053', pwaEv = null, pwaChecked = 0;
   function pwaStandalone() { try { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (e) { return false; } }
   function pwaIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
   function pwaSync() { var b = document.querySelector('.pwalink'); if (b) b.hidden = pwaStandalone(); }
