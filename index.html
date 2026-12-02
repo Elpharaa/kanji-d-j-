@@ -31119,12 +31119,13 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
   function knMnFmt(s) { return esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>'); }
   function knMnHTML(k) { return KN_MN[k] ? '<em class="knmn">💡 ' + knMnFmt(KN_MN[k]) + '</em>' : ''; }
   /* ===== v1044. RÉVISER : un seul exercice, entièrement réglable (source, sens, contexte, furigana, mode de réponse, difficulté) ===== */
-  var REV_DEF = { kn: 'h', src: 'cours', what: 'vocab', kt: ['sens', 'lect'], wks: [], jl: 'n5', dir: 'jp2fr', ctx: 'word', furi: 0, mode: 'type', n: 10, timer: 0, maxErr: 0 };
+  var REV_DEF = { kx: [], kn: 'h', src: 'cours', what: 'vocab', kt: ['sens', 'lect'], wks: [], jl: 'n5', dir: 'jp2fr', ctx: 'word', furi: 0, mode: 'type', n: 10, timer: 0, maxErr: 0 };
   function revCfg() {
     var c = Object.assign({}, REV_DEF, (S && S.rev) || {});
     if (['cours', 'jlpt', 'due', 'kana'].indexOf(c.src) < 0) c.src = 'cours';
     if (['h', 'k', 'hk'].indexOf(c.kn) < 0) c.kn = 'h';
     if (c.what !== 'kanji' || c.src === 'due' || c.src === 'kana') c.what = 'vocab';
+    c.kx = (c.kx || []).filter(function (x) { return x === 'dk' || x === 'cb'; });
     c.kt = (c.kt || []).filter(function (x) { return ['sens', 'lect', 'cle'].indexOf(x) >= 0; }); if (!c.kt.length) c.kt = ['sens'];
     if (['fr2jp', 'jp2fr', 'read'].indexOf(c.dir) < 0) c.dir = 'jp2fr';
     if (['type', 'flash', 'qcm', 'draw'].indexOf(c.mode) < 0) c.mode = 'type';
@@ -31133,19 +31134,27 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
     return c;
   }
   function revSave(o) { S.rev = Object.assign({}, (S && S.rev) || {}, o); persist(); }
-  function revKanaPool(kn) {
-    var out = [];
+  function revKanaPool(kn, kx) {
+    var out = [], X = kx || [];
     (kn === 'hk' ? ['h', 'k'] : [kn]).forEach(function (sc) {
-      knAll(sc).forEach(function (ch) { var r = knRom(ch); out.push({ key: 'kn:' + ch, mot: ch, lecture: ch, disp: r, sens: r, type: 'kana', kana: true, sc: sc }); });
+      knList(sc).forEach(function (g) {
+        if (!(g.si === 0 || (g.si === 1 && X.indexOf('dk') >= 0) || (g.si === 2 && X.indexOf('cb') >= 0))) return;
+        g.kana.forEach(function (ch) { var r = knRom(ch); out.push({ key: 'kn:' + ch, mot: ch, lecture: ch, disp: r, sens: r, type: 'kana', kana: true, sc: sc }); });
+      });
     });
     return out;
   }
   function revKanaQ(w, c) {
-    var mcq = c.mode === 'qcm', ok = function (v) { return toHira(normJP(v)) === toHira(w.mot); };
+    var mcq = c.mode === 'qcm', isK = w.sc === 'k', scName = isK ? 'katakana' : 'hiragana';
+    var ok = function (v) {
+      var t = normJP(v), hasK = /[゠-ヿ]/.test(t), hasH = /[ぁ-ゖ]/.test(t);
+      if (isK && hasH) return false; if (!isK && hasK) return false;          // le bon alphabet est exigé
+      return toHira(t) === toHira(w.mot);
+    };
     var q = { w: w, key: w.key, type: 'lecture', fmt: mcq ? 'mcq' : 'input', sub: '', bigCls: '', tag: w.sc === 'k' ? 'Katakana' : 'Hiragana', card: w.mot + ' · ' + w.disp, extra: '' };
-    var pool = revKanaPool(c.kn).filter(function (x) { return x.key !== w.key; });
+    var pool = revKanaPool(c.kn, c.kx).filter(function (x) { return x.key !== w.key; });
     if (c.dir === 'fr2jp') {
-      q.big = w.disp; q.prompt = 'Écris ce son en kana'; q.hint = 'Écris le kana (ou tape le romaji)'; q.ph = 'ex. ka'; q.type = 'ortho';
+      q.big = w.disp; q.prompt = 'Écris ce son en ' + scName; q.hint = 'Écris en ' + scName + ' (ou tape le romaji)'; q.sub = (isK ? 'ア' : 'あ') + ' ' + scName; q.ph = 'ex. ka'; q.type = 'ortho';
       q.correct = w.mot; q.check = ok;
       if (mcq) q.options = takeOptions(w.mot, [shuffle(pool).slice(0, 6).map(function (x) { return x.mot; })]);
     } else {
@@ -31157,7 +31166,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
     return q;
   }
   function revPool(c) {
-    if (c.src === 'kana') return revKanaPool(c.kn);
+    if (c.src === 'kana') return revKanaPool(c.kn, c.kx);
     if (c.src === 'due') return dueWords(false);
     if (c.src === 'jlpt') return jlFlashWords(c.jl);
     if (c.what === 'kanji') {
@@ -31170,7 +31179,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
   var REV_DIRN = { fr2jp: 'FR → JP', jp2fr: 'JP → FR', read: 'Lecture' }, REV_MODEN = { type: 'Clavier', flash: 'Flashcards', qcm: 'QCM', draw: 'Tracé' };
   function revSrcName(c) {
     if (c.src === 'due') return 'À revoir';
-    if (c.src === 'kana') return 'Kana · ' + (c.kn === 'h' ? 'hiragana' : c.kn === 'k' ? 'katakana' : 'hiragana + katakana');
+    if (c.src === 'kana') return 'Kana · ' + (c.kn === 'h' ? 'hiragana' : c.kn === 'k' ? 'katakana' : 'hiragana + katakana') + (c.kx.length ? ' +' + (c.kx.indexOf('dk') >= 0 ? ' accents' : '') + (c.kx.length > 1 ? ' &' : '') + (c.kx.indexOf('cb') >= 0 ? ' combis' : '') : '');
     if (c.src === 'jlpt') return c.jl === 'q' ? 'Hors JLPT' : 'JLPT ' + c.jl.toUpperCase();
     var L = CURSUS[curLv()]; return L.tag + (c.wks.length ? ' · sem. ' + c.wks.map(wkNum).join(', ') : ' · tout');
   }
@@ -31273,6 +31282,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
     if (a === 'go') revStart();
     else if (a === 'sc') { var sc = b.getAttribute('data-sc'); if (sc === 'kana') { kn.sc = 'h'; kn.view = 'home'; djSub = 'kana'; renderHome(); window.scrollTo(0, 0); return; } revStart(sc === 'due' ? { src: 'due', mode: 'type', dir: 'jp2fr', ctx: 'word' } : sc === 'flash' ? { what: 'vocab', mode: 'flash', src: revCfg().src === 'due' ? 'cours' : revCfg().src } : { what: 'vocab', mode: 'draw', src: revCfg().src === 'due' ? 'cours' : revCfg().src }); }
     else if (a === 'kt') { var c0 = revCfg(), v0 = b.getAttribute('data-v'), i0 = c0.kt.indexOf(v0); if (i0 >= 0) { if (c0.kt.length > 1) c0.kt.splice(i0, 1); } else c0.kt.push(v0); revSave({ kt: c0.kt }); revRender(); }
+    else if (a === 'kx') { var cx = revCfg(), vx = b.getAttribute('data-v'), ix = cx.kx.indexOf(vx); if (ix >= 0) cx.kx.splice(ix, 1); else cx.kx.push(vx); revSave({ kx: cx.kx }); revRender(); }
     else if (a === 'wk') { var c = revCfg(), v = +b.getAttribute('data-v'), i = c.wks.indexOf(v); if (i >= 0) c.wks.splice(i, 1); else c.wks.push(v); revSave({ wks: c.wks }); revRender(); }
     else if (a === 'set') {
       var k = b.getAttribute('data-k'), v2 = b.getAttribute('data-v');
@@ -31386,7 +31396,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
       var it;
       if (force && force.item) it = force.item;
       else if (kj) { var kk = (force && force.k) || kp[Math.floor(Math.random() * kp.length)]; XV.curK = kk; XV.curW = null; it = wrKanjiItem(kk); }
-      else { var w = (force && force.w) || pickItem(pool, XV.lastKey); XV.lastKey = w.key; XV.curW = w; XV.curK = null; it = wrWordItem(w); if (c.dir === 'fr2jp') { it.read = w.sens; it.lab = 'Écris en japonais'; } if (w.kana) it.lab = 'Écris le kana qui se lit'; }
+      else { var w = (force && force.w) || pickItem(pool, XV.lastKey); XV.lastKey = w.key; XV.curW = w; XV.curK = null; it = wrWordItem(w); if (c.dir === 'fr2jp') { it.read = w.sens; it.lab = 'Écris en japonais'; } if (w.kana) { it.lab = 'Écris en ' + (w.sc === 'k' ? 'katakana' : 'hiragana') + ' ce qui se lit'; it.sub = (w.sc === 'k' ? 'ア katakana' : 'あ hiragana'); } }
       sess = { kind: 'write', live: true, back: 'live', review: false, fails: 0, combo: combo, items: [it], i: -1, ok: 0, shown: 0, answered: false, nextT: null, revc: true };
       setHud('flash'); $('stageInfo').hidden = false; show('vSession'); wrNext();
     } else {
@@ -31467,7 +31477,8 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
     if (k === 'content') {
       var src = revChips('src', c.src, [['cours', '📚<br>Cours'], ['jlpt', '🎌<br>JLPT'], ['kana', 'あ<br>Kana'], ['due', '🔁<br>À revoir <small>' + xvDueInfo().n + '</small>']], 'c4');
       if (c.src === 'kana') {
-        src += '<p class="rvsub">Écriture</p>' + revChips('kn', c.kn, [['h', 'あ<small>Hiragana</small>'], ['k', 'ア<small>Katakana</small>'], ['hk', 'あア<small>Les deux</small>']], 'c3');
+        src += '<p class="rvsub">Écriture</p>' + revChips('kn', c.kn, [['h', 'あ<small>Hiragana</small>'], ['k', 'ア<small>Katakana</small>'], ['hk', 'あア<small>Les deux</small>']], 'c3') +
+          '<p class="rvsub">En plus des bases</p><div class="rvseg c2">' + [['dk', 'が ぱ<small>Accents ゛ ゜</small>'], ['cb', 'きゃ<small>Combinaisons</small>']].map(function (x) { return '<button type="button" class="rvchip' + (c.kx.indexOf(x[0]) >= 0 ? ' on' : '') + '" data-rv="kx" data-v="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>';
       } else if (c.src === 'cours') {
         src += '<p class="rvsub">Semestre</p>' + revChips('lv', curLv(), Object.keys(CURSUS).map(function (x) { return [x, esc(CURSUS[x].tag)]; }), 'c3');
         src += '<p class="rvsub">Semaines <small>(aucune = toutes)</small></p><div class="rvseg c6">' + lvWeeks().map(function (wk) { return '<button type="button" class="rvchip' + (c.wks.indexOf(wk) >= 0 ? ' on' : '') + '" data-rv="wk" data-v="' + wk + '">' + wkNum(wk) + '</button>'; }).join('') + '</div>';
@@ -31501,7 +31512,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
     var b = $('xvSheetBody'); if (b) b.innerHTML = xvSheetHTML(XV.sheet);
     XV.only = null; XV.onlyK = null; clearTimeout(XV.t); XV.t = setTimeout(function () { if (xvLiveOn()) xvBuild(); }, 350);
   }
-  var RCP_KEYS = ['src', 'what', 'kt', 'wks', 'jl', 'dir', 'ctx', 'furi', 'mode', 'n', 'timer', 'maxErr', 'kn'];
+  var RCP_KEYS = ['kx', 'src', 'what', 'kt', 'wks', 'jl', 'dir', 'ctx', 'furi', 'mode', 'n', 'timer', 'maxErr', 'kn'];
   function xvRecipeHTML() {
     var R = (S && S.recipes) || [];
     return '<section class="rvsec"><h4>Mes recettes</h4>' + (R.length ? R.map(function (r, i) { return '<div class="xvrcp"><button type="button" class="btn xvrl" data-xv="rcp:load:' + i + '"><b>' + esc(r.n) + '</b><small>' + esc(r.s) + '</small></button><button type="button" class="btn xvrd" data-xv="rcp:del:' + i + '" aria-label="Supprimer ' + esc(r.n) + '">✕</button></div>'; }).join('') : '<p class="rvnote">Aucune recette. Règle ton exercice, donne-lui un nom, et retrouve-le en un tap.</p>') +
@@ -34434,7 +34445,7 @@ AIによる自動翻訳の精度は、この数年で飛躍的に高まった。
   });
 
   /* ===== v353 : installer l'application + mises à jour automatiques ===== */
-  var APP_V = 'v1060', pwaEv = null, pwaChecked = 0;
+  var APP_V = 'v1061', pwaEv = null, pwaChecked = 0;
   function pwaStandalone() { try { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (e) { return false; } }
   function pwaIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
   function pwaSync() { var b = document.querySelector('.pwalink'); if (b) b.hidden = pwaStandalone(); }
