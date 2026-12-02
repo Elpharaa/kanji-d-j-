@@ -16609,6 +16609,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
     if (!sess || sess.kind !== 'round') return;
     var cfg = sess.cfg;
     if (cfg.n && sess.qn >= cfg.n) { finishRound(); return; }
+    if (window.kdFurTmp) { window.kdFurTmp = 0; try { var fw = !!revCfg().furi; if (!!S.furiSess !== fw) revFuri(fw); } catch (e) {} }   // furigana demandés dans la correction : valables pour cette carte seulement
     $('fb').hidden = true; $('next').hidden = true;
     sess.answered = false; renderBars();
     if (cfg.fish) { fishkNext(); return; }
@@ -25657,7 +25658,8 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
         var done = false, len;
         for (len = Math.min(8, a.length - i); len >= 1 && !done; len--) {
           var sub = a.slice(i, i + len).join(''), r = fd[sub];
-          if (len === 1) r = furiCtx(c, a[i - 1], a[i + 1], r);
+          if (i === 1 && /[〜～]/.test(a[0]) && (fd['〜' + sub] || fd['～' + sub])) r = fd['〜' + sub] || fd['～' + sub];   // suffixe/préfixe en tête (～後 = ご, pas うし)
+          else if (len === 1) r = furiCtx(c, a[i - 1], a[i + 1], r);
           if (r && furKn && Array.from(sub).every(function (ch) { return !/[㐀-鿿]/.test(ch) || furKn[ch]; })) { out += esc(sub); i += len; done = true; continue; }
           if (r) {
             var sa = Array.from(sub), ra = Array.from(r);
@@ -25675,6 +25677,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
     }
     return out;
   }
+  window.kdFuriHTML = furiHTML;
   // lecture d'un kanji isolé selon son entourage : heures (六時 = ろくじ), compteurs, kanji collé à un autre kanji (lecture ON)
   var FURI_NUM = '一二三四五六七八九十百千万何';
   function furiCtx(c, prev, next, r) {
@@ -27515,7 +27518,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
   });
   document.addEventListener('click', function (e) {
     var b = e.target.closest ? e.target.closest('[data-furx]') : null; if (!b || !S) return;
-    e.preventDefault(); revFuri(!S.furiSess);
+    e.preventDefault(); revFuri(!S.furiSess); window.kdFurTmp = 1;
     b.setAttribute('aria-pressed', S.furiSess ? 'true' : 'false'); b.textContent = 'あ Furigana ' + (S.furiSess ? 'oui' : 'non');
   }, true);
   document.addEventListener('click', function (e) {
@@ -34599,7 +34602,7 @@ AIによる自動翻訳の精度は、この数年で飛躍的に高まった。
   });
 
   /* ===== v353 : installer l'application + mises à jour automatiques ===== */
-  var APP_V = 'v1068', pwaEv = null, pwaChecked = 0;
+  var APP_V = 'v1069', pwaEv = null, pwaChecked = 0;
   function pwaStandalone() { try { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (e) { return false; } }
   function pwaIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
   function pwaSync() { var b = document.querySelector('.pwalink'); if (b) b.hidden = pwaStandalone(); }
