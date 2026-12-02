@@ -471,4 +471,5 @@ function kdEarlyBg(){try{var el=document.getElementById('animebg');if(!el)return
 Promise.all([fetch('data/epoques.json').then(function(r){return r.json()}),fetch('data/fiches.json').then(function(r){return r.json()}),fetch('data/themes.json').then(function(r){return r.json()}).catch(function(){return[]}),fetch('data/dossiers.json').then(function(r){return r.json()}).catch(function(){return[]}),fetch('animebg.html').then(function(r){return r.text()}).catch(function(){return''})]).then(function(r){
  D=r[0];FI=r[1];TH=r[2]||[];DO=r[3]||[];FI.forEach(function(f){FM[f.id]=f});addTerms();haLoad();buildRx();if(r[4]){var d=document.createElement('div');d.innerHTML=r[4];document.body.insertBefore(d.firstChild,document.body.firstChild);kdEarlyBg()}route()}).catch(function(){m.innerHTML='<div class="hpanel">Impossible de charger les données.</div>'});
 })();
-</script></body></html>
+</script><script src="../scene.js"></script>
+</body></html>
