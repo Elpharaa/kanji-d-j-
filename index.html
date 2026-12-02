@@ -31013,7 +31013,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
   var REV_DEF = { src: 'cours', wks: [], jl: 'n5', dir: 'jp2fr', ctx: 'word', furi: 0, mode: 'type', n: 10, timer: 0, maxErr: 0 };
   function revCfg() {
     var c = Object.assign({}, REV_DEF, (S && S.rev) || {});
-    if (['cours', 'kanji', 'jlpt', 'due'].indexOf(c.src) < 0) c.src = 'cours';
+    if (['cours', 'kanji', 'kana', 'rad', 'jlpt', 'due'].indexOf(c.src) < 0) c.src = 'cours';
     if (['fr2jp', 'jp2fr', 'read'].indexOf(c.dir) < 0) c.dir = 'jp2fr';
     if (['type', 'flash', 'qcm', 'draw'].indexOf(c.mode) < 0) c.mode = 'type';
     if (c.ctx !== 'sent') c.ctx = 'word';
@@ -31024,6 +31024,8 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
   function revPool(c) {
     if (c.src === 'due') return dueWords(false);
     if (c.src === 'jlpt') return jlFlashWords(c.jl);
+    if (c.src === 'kana') return knAll(c.kscr === 'k' ? 'k' : 'h');
+    if (c.src === 'rad') return radList();
     if (c.src === 'kanji') return weekKanjis(c.wks.length >= 2 ? c.wks : c.wks.length === 1 ? c.wks[0] : 'all');
     return weekWords(c.wks.length >= 2 ? c.wks : c.wks.length === 1 ? c.wks[0] : 'all');
   }
@@ -31032,6 +31034,8 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
   function revSrcName(c) {
     if (c.src === 'due') return 'À revoir';
     if (c.src === 'kanji') return 'Kanjis ' + CURSUS[curLv()].tag;
+    if (c.src === 'kana') return c.kscr === 'k' ? 'Katakana' : 'Hiragana';
+    if (c.src === 'rad') return 'Clés (radicaux)';
     if (c.src === 'jlpt') return c.jl === 'q' ? 'Hors JLPT' : 'JLPT ' + c.jl.toUpperCase();
     var L = CURSUS[curLv()]; return L.tag + (c.wks.length ? ' · sem. ' + c.wks.map(wkNum).join(', ') : ' · tout');
   }
@@ -31045,6 +31049,8 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
     var c = revCfg(), pool = revPool(c);
     if (!pool.length) { toast(c.src === 'due' ? 'Rien à revoir pour l\'instant : bravo !' : 'Aucun mot dans cette sélection.'); return; }
     revSave({}); revFuri(c.furi); djSub = 'rv';
+    if (c.src === 'kana') { kn.sc = c.kscr === 'k' ? 'k' : 'h'; kn.view = 'home'; knStart(pool); djSub = 'kana'; renderHome(); window.scrollTo(0, 0); return; }
+    if (c.src === 'rad') { lrn.rad.tab = c.dir === 'jp2fr' ? 'sens' : 'cle'; lrn.rad.q = null; djSub = 'rad'; renderHome(); window.scrollTo(0, 0); return; }
     if (c.src === 'kanji') { S.flJl = ''; S.weekMulti = c.wks.length >= 2 ? c.wks.slice() : []; S.weekSel = c.wks.length === 1 ? String(c.wks[0]) : 'all'; S.kSel = []; persist(); startRound(c.dir === 'read' ? 'kread' : c.dir === 'jp2fr' ? 'ksens' : 'kstudy'); return; }
     if (c.mode === 'flash') { startFlash(c.dir === 'fr2jp' ? 'flashfr' : 'flashjp', pool, c.n); return; }
     if (c.mode === 'draw') { startWrite(false, pool, c); if (sess) sess.revc = true; return; }
@@ -31084,7 +31090,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
     h += '<div class="rvtop"><button class="btn primary rvgo" type="button" data-rv="go"><span>▶ ' + (first ? 'Commencer' : 'Reprendre') + '</span><small>' + esc(revSummary(c)) + '</small></button></div>';
     h += '<div class="rvshort"><button type="button" class="btn" data-rv="sc" data-sc="due"><b>🔁 À revoir</b><small>' + (nDue ? nDue + ' mot' + (nDue > 1 ? 's' : '') : 'rien aujourd\'hui') + '</small></button><button type="button" class="btn" data-rv="sc" data-sc="flash"><b>🃏 Flashcards</b><small>ma sélection</small></button><button type="button" class="btn" data-rv="sc" data-sc="draw"><b>✍️ Tracé</b><small>au doigt</small></button></div>';
     h += '<p class="rvhead">Personnaliser</p>';
-    var src = revChips('src', c.src, [['cours', '📚<br>Mots du cours'], ['kanji', '漢<br>Kanjis'], ['jlpt', '🎌<br>JLPT'], ['due', '🔁<br>À revoir']], 'c4');
+    var src = revChips('src', c.src, [['cours', '📚<br>Mots du cours'], ['kanji', '漢<br>Kanjis'], ['kana', 'あ<br>Kana'], ['rad', '部<br>Clés'], ['jlpt', '🎌<br>JLPT'], ['due', '🔁<br>À revoir']], 'c3');
     if (c.src === 'cours' || kj) {
       src += '<p class="rvsub">Semestre</p>' + revChips('lv', curLv(), Object.keys(CURSUS).map(function (k) { return [k, esc(CURSUS[k].tag)]; }), 'c3');
       src += '<p class="rvsub">Semaines <small>(aucune choisie = toutes)</small></p><div class="rvseg c6">' + lvWeeks().map(function (wk) { return '<button type="button" class="rvchip' + (c.wks.indexOf(wk) >= 0 ? ' on' : '') + '" data-rv="wk" data-v="' + wk + '">' + wkNum(wk) + '</button>'; }).join('') + '</div>';
@@ -31092,6 +31098,8 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
       src += '<p class="rvsub">Niveau</p>' + revChips('jl', c.jl, ['n5', 'n4', 'n3', 'n2', 'n1', 'q'].map(function (l) { var n = jlFlashWords(l).length; return [l, (l === 'q' ? 'Hors<br>JLPT' : l.toUpperCase()) + ' <small>' + n + '</small>', !n]; }), 'c3');
     }
     h += revSec('①', 'Quoi réviser ?', src, '<b>' + pool.length + '</b> ' + (kj ? 'kanji' : 'mot') + (pool.length > 1 ? 's' : '') + ' dans la sélection' + (c.src === 'due' ? ' (mots ratés ou à revoir aujourd\'hui)' : ''));
+    if (c.src === 'kana') { return h + revSec('②', 'Quel alphabet ?', revChips('kscr', c.kscr === 'k' ? 'k' : 'h', [['h', 'あ<small>Hiragana</small>'], ['k', 'ア<small>Katakana</small>']], 'c2'), 'Quiz de 10 kana en QCM, tes progrès sont gardés.'); }
+    if (c.src === 'rad') { return h + revSec('②', 'Quel exercice ?', revChips('dir', c.dir === 'jp2fr' ? 'jp2fr' : 'fr2jp', [['jp2fr', 'Devine le sens<small>à partir de la clé</small>'], ['fr2jp', 'Quelle clé ?<small>à partir du sens</small>']], 'c2 tall'), 'QCM sur les clés de tes kanjis de cours.'); }
     h += revSec('②', 'Dans quel sens ?', revChips('dir', c.dir, [['fr2jp', '🇫🇷 → 🇯🇵<small>je cherche le japonais</small>'], ['jp2fr', '🇯🇵 → 🇫🇷<small>je cherche le sens</small>'], ['read', '読<small>je lis seulement</small>']], 'c3 tall'));
     if (!kj) {
       h += revSec('③', 'Comment répondre ?', revChips('mode', c.mode, [['type', '⌨️<br>Clavier'], ['qcm', '🔘<br>QCM à 4'], ['flash', '🃏<br>Flashcard'], ['draw', '✍️<br>Au doigt']], 'c4'));
@@ -31133,7 +31141,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
   function djSections() {
     var st = (S && S.djSec) || {}, TOP = { rv: 1, jlpt: 1, daily: 1, dico: 1, clz: 1, err: 1 };
     var h = '<div class="djheros">' + ['rv'].map(function (k) { return djTile(k).replace('mode gamecard djt', 'mode gamecard djt djhero'); }).join('') + '</div>' +
-      '<div class="djrow2">' + ['daily', 'err'].map(djTile).join('') + '</div>' +
+      '<div class="djrow2">' + ['err'].map(djTile).join('') + '</div>' +
       '';
     // sections rangées par utilité : vocabulaire, jeux, lecture, bases
     h += [2, 0, 3, 1].map(function (i, rank) {
@@ -34015,7 +34023,7 @@ AIによる自動翻訳の精度は、この数年で飛躍的に高まった。
   });
 
   /* ===== v353 : installer l'application + mises à jour automatiques ===== */
-  var APP_V = 'v1050', pwaEv = null, pwaChecked = 0;
+  var APP_V = 'v1051', pwaEv = null, pwaChecked = 0;
   function pwaStandalone() { try { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (e) { return false; } }
   function pwaIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
   function pwaSync() { var b = document.querySelector('.pwalink'); if (b) b.hidden = pwaStandalone(); }
@@ -35780,7 +35788,7 @@ var PAR="";
   /* ===== v420 : « Lire un texte » (texte réel -> mots connus / nouveaux -> leçon) et « Test de niveau » (diagnostic JLPT) ===== */
   DJ_INFO.txt = { k: '文', t: 'Lire un texte', art: '', d: 'Colle un texte japonais : tes mots connus et nouveaux sont surlignés, puis une leçon avec les mots nouveaux', tip: 'Colle un texte japonais (manga, paroles, article…). Les mots que tu connais sont en vert, ceux que tu apprends en orange, les nouveaux en rose. Touche un mot pour sa fiche, puis crée une leçon avec les mots nouveaux et réponds au clavier.' };
   DJ_INFO.diag = { k: '測', t: 'Test de niveau', art: '', d: 'Vocabulaire N5 → N1 : ton niveau et ta préparation à chaque examen', tip: 'Environ 30 questions, au clavier : on te montre un mot, tu écris sa lecture en kana (ou en romaji, qui se convertit tout seul). Le test monte de niveau tant que tu réussis, puis estime ta préparation à chaque niveau du JLPT. C’est une estimation sur le vocabulaire seulement.' };
-  try { DJ_SECS[2][4].push('diag'); } catch (e) {}
+  
   var TX_LV = ['n5', 'n4', 'n3', 'n2', 'n1'];
   var TX_SAMPLE = '昨日、友達と一緒に新しい映画を見に行きました。映画館は駅の近くにあります。切符を買ってから、少し時間があったので、近くの喫茶店でコーヒーを飲みました。映画はとても面白かったです。帰りに電車の中で感想を話しました。';
   var tx = { view: 'in', text: '', res: null, n: 12, les: null };
