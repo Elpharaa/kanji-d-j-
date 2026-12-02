@@ -16219,7 +16219,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
       var rb = kanaOnly(q.big) ? romOf(q.big) : (q.w && q.w.lecture && q.type === 'sens' ? romOf(q.w.lecture) : '');
       if (rb) h += '<p class="rom">' + esc(rb) + '</p>';
     }
-    if (q.sub) h += '<p class="sub">' + esc(q.sub) + '</p>';
+    if (q.sub) h += '<p class="sub">' + (q.subHTML || esc(q.sub)) + '</p>';
     h = '<div class="knqcard qcard">' + h + '</div>';
     try { if (q.key && sess && sess.game === 'srs') { var pst = (S.stats && S.stats[q.key]) || (S.qv && S.qv[q.key]) || {}, prun = pst.run || 0; if (prun < MASTER_RUN) h += '<div class="errpre"><small>' + (S.err && S.err[q.key] ? '📓 Dans ton carnet d\'erreurs' : '📈 Maîtrise du mot') + '</small>' + errGauge({ done: false, run: prun }) + '</div>'; } } catch (e) {}
     if (q.fmt === 'mcq') {
@@ -31318,7 +31318,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
     c.kt = (c.kt || []).filter(function (x) { return ['sens', 'lect', 'cle'].indexOf(x) >= 0; }); if (!c.kt.length) c.kt = ['sens'];
     if (['fr2jp', 'jp2fr', 'read'].indexOf(c.dir) < 0) c.dir = 'jp2fr';
     if (['type', 'flash', 'qcm', 'draw'].indexOf(c.mode) < 0) c.mode = 'type';
-    if (c.ctx !== 'sent' || c.src === 'kana') c.ctx = 'word';
+    if ((c.ctx !== 'sent' && c.ctx !== 'full') || c.src === 'kana' || c.what === 'kanji') c.ctx = 'word';
     c.wks = (c.wks || []).filter(function (w) { return lvWeeks().indexOf(w) >= 0; });
     return c;
   }
@@ -31396,23 +31396,43 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
     }
     if (c.mode === 'flash') { startFlash(c.dir === 'fr2jp' ? 'flashfr' : 'flashjp', pool, c.n); return; }
     if (c.mode === 'draw') { startWrite(false, pool, c); if (sess) sess.revc = true; return; }
-    if (c.ctx === 'sent' && !only) { var sp = revWithSent(pool); if (sp.length >= Math.min(5, pool.length)) pool = sp; else toast('Peu de phrases pour cette sélection : certains mots seront posés seuls.'); }
+    if ((c.ctx === 'sent' || c.ctx === 'full') && !only) { var sp = revWithSent(pool); if (sp.length >= Math.min(5, pool.length)) pool = sp; else toast('Peu de phrases pour cette sélection : certains mots seront posés seuls.'); }
     cleanupSession(); scope = pool;
     var cfg = Object.assign({}, GAMES.rev, { n: c.n, qLimit: c.timer * 1000, maxErr: c.maxErr, rev: c, name: 'Réviser · ' + REV_DIRN[c.dir] });
     sess = { kind: 'round', game: 'rev', cfg: cfg, back: 'home', combo: 0, prev: null, pool: pool, kpool: null, wq: null, pts: 0, missed: [], q: null, ctl: null, qn: 0, right: 0, answered: false, over: false, qStart: 0, qLimit: 0, clockMs: 0, clockEnd: 0, pendingDone: false, nextT: null };
     setHud('round'); show('vSession'); nextRound();
   }
+  function revBlank(full, mot) { var i = full.indexOf(mot); return i < 0 ? esc(full) : esc(full.slice(0, i)) + '<mark>＿＿＿</mark>' + esc(full.slice(i + mot.length)); }
+  function frNorm(x) { return String(x || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
+  function frMark(fr, sens) {                       // surligne dans la phrase française le mot à trouver (d'après le sens du mot)
+    var words = String(fr || '').match(/[A-Za-zÀ-ÿŒœ]+/g) || [], cand = [];
+    String(sens || '').replace(/\([^)]*\)/g, ' ').split(/[;,\/]/).slice(0, 3).forEach(function (part) { part.split(/\s+/).forEach(function (t) { t = frNorm(t).replace(/[^a-z]/g, ''); if (t.length >= 4 && !/^(avoir|etre|faire|quelqu|quelque|chose|dans|pour|avec|sans|entre|vers)$/.test(t)) cand.push(t); }); });
+    for (var i = 0; i < cand.length; i++) for (var j = 0; j < words.length; j++) {
+      var a = frNorm(words[j]), b = cand[i], k = Math.max(4, Math.min(a.length, b.length) - 2);
+      if (a.length >= 4 && a.slice(0, k) === b.slice(0, k)) { var at = fr.indexOf(words[j]); if (at >= 0) return esc(fr.slice(0, at)) + '<mark>' + esc(words[j]) + '</mark>' + esc(fr.slice(at + words[j].length)); }
+    }
+    return null;
+  }
   function revQ(w, c) {
     if (w && w.kana) return revKanaQ(w, c);
-    var sent = c.ctx === 'sent' ? exOf(w.mot) : null, mcq = c.mode === 'qcm', q;
+    var sent = (c.ctx === 'sent' || c.ctx === 'full') ? exOf(w.mot) : null, mcq = c.mode === 'qcm', q;
+    if (c.xvFull) {                                   // carte « phrase entière » : on traduit toute la phrase, dans un sens ou dans l'autre
+      var fe = exOf(w.mot);
+      if (fe && fe.full && fe.fr) {
+        q = buildQ(w, 'sens', 'input'); q.bigCls = ' sent'; q.card = w.mot + (w.disp && w.disp !== w.mot ? ' (' + w.disp + ')' : '') + ' : ' + w.sens;
+        if (c.dir === 'fr2jp') { q.prod = 1; q.prompt = 'Traduis toute la phrase en japonais'; q.big = fe.fr; q.bigHTML = frMark(fe.fr, w.sens) || undefined; q.correct = fe.full; }
+        else { q.prompt = 'Traduis toute la phrase en français'; q.big = fe.full; q.bigHTML = aidMark(fe.full, w.mot); q.correct = fe.fr; }
+        q.hint = q.prompt; q.miss = w.mot + ' (' + w.disp + ') : ' + w.sens; return q;
+      }
+    }
     if (sent && (!sent.full || sent.full.indexOf(w.mot) < 0)) sent = null;
     if (c.dir === 'fr2jp') {
       q = buildQ(w, 'rev', 'input');
       q.prompt = 'Comment dit-on ceci en japonais ?'; q.hint = 'Écris le mot en japonais (kana, romaji ou kanji)'; q.ph = 'ex. nihon';
       q.check = function (v) { return checkReading(v, w) || toHira(normJP(v)) === toHira(normJP(w.mot)); };
       q.correct = w.mot + (w.disp && w.disp !== w.mot ? ' (' + w.disp + ')' : '');
-      if (sent && sent.fr) { q.big = sent.fr; q.bigCls = ' sent'; q.sub = sent.full.replace(w.mot, '＿＿＿'); q.prompt = 'Quel mot manque dans la phrase japonaise ?'; q.hint = q.prompt; }
-      if (mcq) { q.fmt = 'mcq'; q.correct = w.mot; q.options = takeOptions(w.mot, [fakes(w), shuffle(trapWords(w, 8)).map(function (x) { return x.mot; })]); q.type = 'ortho'; q.big = (sent && sent.fr) ? sent.fr : w.sens; if (sent && sent.fr) { q.sub = sent.full.replace(w.mot, '＿＿＿'); q.prompt = 'Quel mot manque dans la phrase japonaise ?'; } }
+      if (sent && sent.fr) { q.big = sent.fr; q.bigCls = ' sent'; q.bigHTML = frMark(sent.fr, w.sens) || undefined; q.sub = sent.full.replace(w.mot, '＿＿＿'); q.subHTML = revBlank(sent.full, w.mot); q.prompt = 'Quel mot manque dans la phrase japonaise ?'; q.hint = q.prompt; }
+      if (mcq) { q.fmt = 'mcq'; q.correct = w.mot; q.options = takeOptions(w.mot, [fakes(w), shuffle(trapWords(w, 8)).map(function (x) { return x.mot; })]); q.type = 'ortho'; q.big = (sent && sent.fr) ? sent.fr : w.sens; if (sent && sent.fr) { q.bigHTML = frMark(sent.fr, w.sens) || undefined; q.sub = sent.full.replace(w.mot, '＿＿＿'); q.subHTML = revBlank(sent.full, w.mot); q.prompt = 'Quel mot manque dans la phrase japonaise ?'; } }
     } else {
       q = buildQ(w, c.dir === 'read' ? 'lecture' : 'sens', mcq ? 'mcq' : 'input');
       if (sent) {
@@ -31453,8 +31473,8 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
       h += revSec(num(), 'Dans quel sens ?', revChips('dir', c.dir, [['fr2jp', '<span class="fl2">🇫🇷 → 🇯🇵</span><small>je cherche le japonais</small>'], ['jp2fr', '<span class="fl2">🇯🇵 → 🇫🇷</span><small>je cherche le sens</small>'], ['read', '読<small>je lis seulement</small>']], 'c3 tall'));
       h += revSec(num(), 'Comment répondre ?', revChips('mode', c.mode, [['type', '⌨️<br>Clavier'], ['qcm', '🔘<br>QCM à 4'], ['flash', '🃏<br>Flashcard'], ['draw', '✍️<br>Au doigt']], 'c4'));
       if (!simple) {
-        var ns = c.ctx === 'sent' ? revWithSent(pool).length : 0;
-        h += revSec(num(), 'Le mot dans une phrase ?', revChips('ctx', c.ctx, [['word', 'Non, le mot seul'], ['sent', 'Oui, en phrase']], 'c2'), c.ctx === 'sent' ? ns + ' mot' + (ns > 1 ? 's' : '') + ' sur ' + pool.length + ' ont une phrase ; les autres sont posés seuls.' : '');
+        var ns = c.ctx !== 'word' ? revWithSent(pool).length : 0;
+        h += revSec(num(), 'Le mot dans une phrase ?', revChips('ctx', c.ctx, [['word', 'Mot seul'], ['sent', 'Mot dans une phrase'], ['full', 'Phrase entière']], 'c3'), c.ctx !== 'word' ? ns + ' mot' + (ns > 1 ? 's' : '') + ' sur ' + pool.length + ' ont une phrase ; les autres sont posés seuls. ' + (c.ctx === 'full' ? '« Phrase entière » : en mode Carte, tu traduis toute la phrase.' : '') : '');
       }
     }
     h += revSec(num(), 'Furigana', revChips('furi', c.furi ? 1 : 0, [[1, 'Avec'], [0, 'Sans']], 'c2'));
@@ -31686,7 +31706,8 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
       sess = { kind: 'write', live: true, back: 'live', review: false, fails: 0, combo: combo, items: [it], i: -1, ok: 0, shown: 0, answered: false, nextT: null, revc: true };
       setHud('flash'); $('stageInfo').hidden = false; show('vSession'); wrNext();
     } else {
-      var rc = Object.assign({}, c, { mode: m === 'flash' ? 'type' : m });
+      var rc = Object.assign({}, c, { mode: m === 'flash' ? 'type' : m, xvFull: m === 'flash' && c.ctx === 'full' && !kj });
+      if (rc.xvFull && pool && !XV.only) { var fp = revWithSent(pool).filter(function (x) { var e = exOf(x.mot); return e && e.fr; }); if (fp.length) { pool = fp; } }
       var cfg = kj ? { name: 'Réviser', g: '漢', n: 0, qLimit: c.timer * 1000, custom: 'kstudy', kmode: 'custom', kq: m === 'qcm', kt: c.kt.slice(), xvCard: m === 'flash' }
                    : Object.assign({}, GAMES.rev, { n: 0, qLimit: c.timer * 1000, rev: rc, name: 'Réviser', xvCard: m === 'flash' });
       sess = { kind: 'round', game: 'rev', live: true, cfg: cfg, back: 'live', combo: combo, prev: null, pool: pool, kpool: kj ? kp : null, wq: null, pts: 0, missed: [], q: null, ctl: null, qn: 0, right: 0, answered: false, over: false, qStart: 0, qLimit: 0, clockMs: 0, clockEnd: 0, pendingDone: false, nextT: null, forceW: (force && force.w) || null, forceK: (force && force.k) || null };
@@ -31728,7 +31749,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
     xvBuild({ w: XV.curW, k: XV.curK });
   }
   function xvSrcLabel(c) { return XV.onlyK ? 'Mes kanjis ratés' : XV.only ? 'Mes erreurs' : (c.src === 'due' ? 'À revoir' : revSrcName(c) + (c.what === 'kanji' ? ' · kanjis' : '')); }
-  function xvSensLabel(c) { if (c.mode === 'draw' && c.what !== 'kanji') return c.src === 'kana' ? 'romaji → kana' : c.dir === 'fr2jp' ? '🇫🇷 → 書 je trace' : 'lecture → 書 je trace'; if (c.src === 'kana') return c.dir === 'fr2jp' ? 'romaji → kana' : 'kana → romaji'; return c.what === 'kanji' ? c.kt.map(function (x) { return x === 'sens' ? 'sens' : x === 'lect' ? 'lectures' : 'clés'; }).join(' + ') : REV_DIRN[c.dir] + (c.ctx === 'sent' ? ' · phrase' : ''); }
+  function xvSensLabel(c) { if (c.mode === 'draw' && c.what !== 'kanji') return c.src === 'kana' ? 'romaji → kana' : c.dir === 'fr2jp' ? '🇫🇷 → 書 je trace' : 'lecture → 書 je trace'; if (c.src === 'kana') return c.dir === 'fr2jp' ? 'romaji → kana' : 'kana → romaji'; return c.what === 'kanji' ? c.kt.map(function (x) { return x === 'sens' ? 'sens' : x === 'lect' ? 'lectures' : 'clés'; }).join(' + ') : REV_DIRN[c.dir] + (c.ctx === 'full' && c.mode === 'flash' ? ' · phrase entière' : c.ctx !== 'word' ? ' · phrase' : ''); }
   function xvBarSync() {
     var b = $('xvBar'); if (!b) return;
     if (!xvLiveOn()) { b.hidden = true; return; }
@@ -31786,7 +31807,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
       }
       if (c.src === 'kana') return revSec('', 'Dans quel sens ?', revChips('dir', c.dir === 'fr2jp' ? 'fr2jp' : 'jp2fr', [['jp2fr', 'あ → a<small>je lis le kana</small>'], ['fr2jp', 'a → あ<small>j\'écris le kana</small>']], 'c2'));
       h += revSec('', 'Dans quel sens ?', revChips('dir', c.dir, [['fr2jp', '<span class="fl2">🇫🇷 → 🇯🇵</span><small>je cherche le japonais</small>'], ['jp2fr', '<span class="fl2">🇯🇵 → 🇫🇷</span><small>je cherche le sens</small>'], ['read', '読<small>je lis seulement</small>']], 'c3 tall'));
-      h += revSec('', 'Le mot dans une phrase ?', revChips('ctx', c.ctx, [['word', 'Non, le mot seul'], ['sent', 'Oui, en phrase']], 'c2'), c.ctx === 'sent' ? revWithSent(pool).length + ' mot(s) sur ' + pool.length + ' ont une phrase ; les autres sont posés seuls.' : '');
+      h += revSec('', 'Le mot dans une phrase ?', revChips('ctx', c.ctx, [['word', 'Mot seul'], ['sent', 'Mot dans une phrase'], ['full', 'Phrase entière']], 'c3'), c.ctx !== 'word' ? revWithSent(pool).length + ' mot(s) sur ' + pool.length + ' ont une phrase ; les autres sont posés seuls.' + (c.ctx === 'full' ? ' « Phrase entière » : en mode Carte, tu traduis toute la phrase.' : '') : '');
       return h;
     }
     h += revSec('', 'Furigana', revChips('furi', c.furi ? 1 : 0, [[1, 'Avec'], [0, 'Sans']], 'c2'));
@@ -34734,7 +34755,7 @@ AIによる自動翻訳の精度は、この数年で飛躍的に高まった。
   });
 
   /* ===== v353 : installer l'application + mises à jour automatiques ===== */
-  var APP_V = 'v1085', pwaEv = null, pwaChecked = 0;
+  var APP_V = 'v1086', pwaEv = null, pwaChecked = 0;
   function pwaStandalone() { try { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (e) { return false; } }
   function pwaIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
   function pwaSync() { var b = document.querySelector('.pwalink'); if (b) b.hidden = pwaStandalone(); }
