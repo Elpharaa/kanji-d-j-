@@ -7049,19 +7049,24 @@ html.vt .vin, html.vt .vin > * { animation: none !important; }
 .rvtop{margin:6px 0 10px}
 .rvgo{width:100%;min-height:78px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:1.35rem;font-weight:800;border-radius:18px}
 .rvgo small{font-size:.8rem;font-weight:600;opacity:.9;white-space:normal;text-align:center}
-.rvshort{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 12px}
+.rvshort{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 6px}
 .rvshort .btn{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 4px;min-height:62px;white-space:normal}
 .rvshort small{font-size:.72rem;color:var(--muted);font-weight:600}
-.rvset{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:6px 14px 14px;margin-bottom:14px}
-.rvset>summary{font-weight:800;padding:10px 0;cursor:pointer}
-.rvq{margin:14px 0 6px;font-weight:800;font-size:1rem}
-.rvsub{margin:8px 0 4px;font-size:.85rem;color:var(--muted);font-weight:600}
-.rvcount{margin:8px 0 0;font-size:.85rem;font-weight:700;color:var(--accent)}
-.rvchips{display:flex;flex-wrap:wrap;gap:7px}
-.rvchip{border:2px solid var(--line);background:var(--bg);color:var(--fg);border-radius:999px;padding:8px 14px;min-height:40px;font-weight:700;font-size:.92rem;cursor:pointer}
-.rvchip small{opacity:.7;font-weight:600}
+.rvhead{margin:18px 2px 8px;font-size:.8rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.rvsec{background:#fffaf0;border:1.5px solid var(--line);border-radius:16px;padding:12px 12px 14px;margin:0 0 10px}
+.rvsec h4{display:flex;align-items:center;gap:9px;margin:0 0 10px;font-size:1.02rem}
+.rvic{flex:none;width:26px;height:26px;border-radius:50%;background:var(--accent);color:var(--accent-fg);display:inline-flex;align-items:center;justify-content:center;font-size:.85rem;font-weight:800}
+.rvsub{margin:12px 0 6px;font-size:.82rem;color:var(--muted);font-weight:700}
+.rvsub small{font-weight:500}
+.rvnote{margin:10px 2px 0;font-size:.82rem;color:var(--muted)}
+.rvnote b{color:var(--accent)}
+.rvseg{display:grid;gap:7px;grid-template-columns:repeat(2,1fr)}
+.rvseg.c3{grid-template-columns:repeat(3,1fr)}.rvseg.c4{grid-template-columns:repeat(4,1fr)}.rvseg.c6{grid-template-columns:repeat(6,1fr)}
+.rvchip{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:2px;border:2px solid var(--line);background:var(--bg);color:var(--fg);border-radius:12px;padding:8px 4px;min-height:48px;font-weight:700;font-size:.85rem;line-height:1.2;cursor:pointer}
+.rvchip small{display:block;opacity:.7;font-weight:600;font-size:.68rem}
+.rvseg.tall .rvchip{min-height:66px}
 .rvchip.on{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
-.rvchip.dis{opacity:.4}
+.rvchip.dis{opacity:.35}
 
 .hubl{display:flex;flex-direction:column;gap:10px;margin:8px 0 16px}
 .hubli{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:#fffaf0;border:1.5px solid var(--line);border-radius:16px;padding:12px 14px;min-height:68px;color:var(--fg);cursor:pointer}
@@ -16090,7 +16095,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
     fb.className = 'fb ' + (ok ? 'good' : 'bad');
     fb.innerHTML = (ok
       ? '<b>Bonne réponse !' + (r.bonus ? ' Combo !' : '') + '</b>'
-      : '<b>Raté. Réponse : ' + esc(q.correct) + '</b>') + esc(q.card + tag) + (romOn() && q.w && q.w.lecture ? ' · ' + esc(romOf(q.w.lecture)) : '') + (q.extra ? '<br>' + esc(q.extra) : '') + (note ? '<br>' + esc(note) : '') + (q.w ? aidsHTML(q.w) : '') + (!ok && q.w && q.w.key && !(S.fur && S.fur[q.w.key]) ? '<div class="aids"><button type="button" class="aidbtn" data-furadd="' + esc(q.w.key) + '">🔥 Mettre au fourneau</button></div>' : '');
+      : '<b>Raté. Réponse : ' + esc(q.correct) + '</b>') + esc(q.card + tag) + (romOn() && q.w && q.w.lecture ? ' · ' + esc(romOf(q.w.lecture)) : '') + (q.extra ? '<br>' + esc(q.extra) : '') + (note ? '<br>' + esc(note) : '') + (q.w ? aidsHTML(q.w) : '') + '';
     try { fb.insertAdjacentHTML('beforeend', errFbHTML(q.key)); } catch (e) {}
     fb.hidden = false;
     sfx(ok ? 'ok' : 'bad');
@@ -26125,7 +26130,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
     if (!list.length) return h + '<p class="muted" style="text-align:center;margin:18px 0">' + (open.length || nd ? 'Rien dans ce filtre.' : 'Aucune erreur pour l\'instant, bravo ! 🎉') + '</p>';
     return h + '<div class="errlist">' + list.slice(0, 120).map(function (x) {
       var i = x.info;
-      return '<button type="button" class="erritem' + (x.done ? ' done' : '') + '" data-err="' + esc(i.kind === 'kanji' ? i.big : i.w.mot) + '" data-ek="' + i.kind + '">' + (i.kind === 'mot' && !(S.fur && S.fur[i.key]) ? '<span class="erfur" role="button" tabindex="0" data-furadd="' + esc(i.key) + '" aria-label="Mettre au fourneau" title="Mettre au fourneau">🔥</span>' : '') + '<span class="errbig' + (i.big.length > 2 ? ' sm' : '') + '">' + esc(i.big) + '</span><span class="errtx"><b>' + esc(i.sens) + '</b><small>' + esc(i.read) + '</small><small class="errmeta">' + (x.done ? '✓ résolu · ' : '') + '× ' + x.n + ' · ' + errAgo(x.t) + (x.s ? ' · ' + esc(x.s) : '') + (i.kind === 'mot' && S.fur && S.fur[i.key] ? ' · 🔥 au fourneau' : '') + '</small>' + errGauge(x) + '</span></button>';
+      return '<button type="button" class="erritem' + (x.done ? ' done' : '') + '" data-err="' + esc(i.kind === 'kanji' ? i.big : i.w.mot) + '" data-ek="' + i.kind + '">' + (i.kind === 'mot' && '') + '<span class="errbig' + (i.big.length > 2 ? ' sm' : '') + '">' + esc(i.big) + '</span><span class="errtx"><b>' + esc(i.sens) + '</b><small>' + esc(i.read) + '</small><small class="errmeta">' + (x.done ? '✓ résolu · ' : '') + '× ' + x.n + ' · ' + errAgo(x.t) + (x.s ? ' · ' + esc(x.s) : '') + (i.kind === 'mot' && S.fur && S.fur[i.key] ? ' · 🔥 au fourneau' : '') + '</small>' + errGauge(x) + '</span></button>';
     }).join('') + (list.length > 120 ? '<p class="small muted">' + (list.length - 120) + ' de plus…</p>' : '') + '</div>';
   }
   function errOpen() { openModal('Carnet d\'erreurs', '<div id="errHost">' + errBodyHTML() + '</div>', 'wide errmodal'); }
@@ -31008,7 +31013,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
   var REV_DEF = { src: 'cours', wks: [], jl: 'n5', dir: 'jp2fr', ctx: 'word', furi: 0, mode: 'type', n: 10, timer: 0, maxErr: 0 };
   function revCfg() {
     var c = Object.assign({}, REV_DEF, (S && S.rev) || {});
-    if (['cours', 'jlpt', 'due'].indexOf(c.src) < 0) c.src = 'cours';
+    if (['cours', 'kanji', 'jlpt', 'due'].indexOf(c.src) < 0) c.src = 'cours';
     if (['fr2jp', 'jp2fr', 'read'].indexOf(c.dir) < 0) c.dir = 'jp2fr';
     if (['type', 'flash', 'qcm', 'draw'].indexOf(c.mode) < 0) c.mode = 'type';
     if (c.ctx !== 'sent') c.ctx = 'word';
@@ -31019,12 +31024,14 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
   function revPool(c) {
     if (c.src === 'due') return dueWords(false);
     if (c.src === 'jlpt') return jlFlashWords(c.jl);
+    if (c.src === 'kanji') return weekKanjis(c.wks.length >= 2 ? c.wks : c.wks.length === 1 ? c.wks[0] : 'all');
     return weekWords(c.wks.length >= 2 ? c.wks : c.wks.length === 1 ? c.wks[0] : 'all');
   }
   function revWithSent(pool) { return pool.filter(function (w) { var e = exOf(w.mot); return e && e.full && e.full.indexOf(w.mot) >= 0; }); }
   var REV_DIRN = { fr2jp: 'FR → JP', jp2fr: 'JP → FR', read: 'Lecture' }, REV_MODEN = { type: 'Clavier', flash: 'Flashcards', qcm: 'QCM', draw: 'Tracé' };
   function revSrcName(c) {
     if (c.src === 'due') return 'À revoir';
+    if (c.src === 'kanji') return 'Kanjis ' + CURSUS[curLv()].tag;
     if (c.src === 'jlpt') return c.jl === 'q' ? 'Hors JLPT' : 'JLPT ' + c.jl.toUpperCase();
     var L = CURSUS[curLv()]; return L.tag + (c.wks.length ? ' · sem. ' + c.wks.map(wkNum).join(', ') : ' · tout');
   }
@@ -31038,6 +31045,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
     var c = revCfg(), pool = revPool(c);
     if (!pool.length) { toast(c.src === 'due' ? 'Rien à revoir pour l\'instant : bravo !' : 'Aucun mot dans cette sélection.'); return; }
     revSave({}); revFuri(c.furi); djSub = 'rv';
+    if (c.src === 'kanji') { S.flJl = ''; S.weekMulti = c.wks.length >= 2 ? c.wks.slice() : []; S.weekSel = c.wks.length === 1 ? String(c.wks[0]) : 'all'; S.kSel = []; persist(); startRound(c.dir === 'read' ? 'kread' : c.dir === 'jp2fr' ? 'ksens' : 'kstudy'); return; }
     if (c.mode === 'flash') { startFlash(c.dir === 'fr2jp' ? 'flashfr' : 'flashjp', pool, c.n); return; }
     if (c.mode === 'draw') { startWrite(false, pool, c); if (sess) sess.revc = true; return; }
     if (c.ctx === 'sent') { var sp = revWithSent(pool); if (sp.length >= Math.min(5, pool.length)) pool = sp; else toast('Peu de phrases pour cette sélection : certains mots seront posés seuls.'); }
@@ -31054,8 +31062,8 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
       q.prompt = 'Comment dit-on ceci en japonais ?'; q.hint = 'Écris le mot en japonais (kana, romaji ou kanji)'; q.ph = 'ex. nihon';
       q.check = function (v) { return checkReading(v, w) || toHira(normJP(v)) === toHira(normJP(w.mot)); };
       q.correct = w.mot + (w.disp && w.disp !== w.mot ? ' (' + w.disp + ')' : '');
-      if (sent && sent.fr) { q.big = sent.fr; q.sub = 'Mot à trouver : « ' + w.sens + ' »'; }
-      if (mcq) { q.fmt = 'mcq'; q.correct = w.mot; q.options = takeOptions(w.mot, [fakes(w), shuffle(trapWords(w, 8)).map(function (x) { return x.mot; })]); q.type = 'ortho'; q.big = (sent && sent.fr) ? sent.fr : w.sens; }
+      if (sent && sent.fr) { q.big = sent.fr; q.bigCls = ' sent'; q.sub = sent.full.replace(w.mot, '＿＿＿'); q.prompt = 'Quel mot manque dans la phrase japonaise ?'; q.hint = q.prompt; }
+      if (mcq) { q.fmt = 'mcq'; q.correct = w.mot; q.options = takeOptions(w.mot, [fakes(w), shuffle(trapWords(w, 8)).map(function (x) { return x.mot; })]); q.type = 'ortho'; q.big = (sent && sent.fr) ? sent.fr : w.sens; if (sent && sent.fr) { q.sub = sent.full.replace(w.mot, '＿＿＿'); q.prompt = 'Quel mot manque dans la phrase japonaise ?'; } }
     } else {
       q = buildQ(w, c.dir === 'read' ? 'lecture' : 'sens', mcq ? 'mcq' : 'input');
       if (sent) {
@@ -31066,36 +31074,39 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
     q.miss = w.mot + ' (' + w.disp + ') : ' + w.sens;
     return q;
   }
-  function revChips(k, cur, items) {
-    return '<div class="rvchips">' + items.map(function (it) { return '<button type="button" class="rvchip' + (String(cur) === String(it[0]) ? ' on' : '') + (it[2] ? ' dis' : '') + '" data-rv="set" data-k="' + k + '" data-v="' + esc(it[0]) + '"' + (it[2] ? ' disabled' : '') + '>' + it[1] + '</button>'; }).join('') + '</div>';
+  function revChips(k, cur, items, cls) {
+    return '<div class="rvseg ' + (cls || '') + '">' + items.map(function (it) { return '<button type="button" class="rvchip' + (String(cur) === String(it[0]) ? ' on' : '') + (it[2] ? ' dis' : '') + '" data-rv="set" data-k="' + k + '" data-v="' + esc(it[0]) + '"' + (it[2] ? ' disabled' : '') + '>' + it[1] + '</button>'; }).join('') + '</div>';
   }
+  function revSec(ic, title, body, note) { return '<section class="rvsec"><h4><span class="rvic" aria-hidden="true">' + ic + '</span>' + title + '</h4>' + body + (note ? '<p class="rvnote">' + note + '</p>' : '') + '</section>'; }
   function revHTML() {
     var c = revCfg(), pool = revPool(c), nDue = dueWords(false).length, first = !(S && S.rev), h = '';
+    var kj = c.src === 'kanji', simple = c.mode === 'draw' || c.mode === 'flash';
     h += '<div class="rvtop"><button class="btn primary rvgo" type="button" data-rv="go"><span>▶ ' + (first ? 'Commencer' : 'Reprendre') + '</span><small>' + esc(revSummary(c)) + '</small></button></div>';
     h += '<div class="rvshort"><button type="button" class="btn" data-rv="sc" data-sc="due"><b>🔁 À revoir</b><small>' + (nDue ? nDue + ' mot' + (nDue > 1 ? 's' : '') : 'rien aujourd\'hui') + '</small></button><button type="button" class="btn" data-rv="sc" data-sc="flash"><b>🃏 Flashcards</b><small>ma sélection</small></button><button type="button" class="btn" data-rv="sc" data-sc="draw"><b>✍️ Tracé</b><small>au doigt</small></button></div>';
-    h += '<details class="rvset" open><summary>Personnaliser</summary>';
-    h += '<p class="rvq">1. Quoi réviser ?</p>' + revChips('src', c.src, [['cours', '📚 Cours'], ['jlpt', '🎌 JLPT'], ['due', '🔁 À revoir (' + nDue + ')']]);
-    if (c.src === 'cours') {
-      h += '<p class="rvsub">Semestre</p>' + revChips('lv', curLv(), Object.keys(CURSUS).map(function (k) { return [k, esc(CURSUS[k].tag)]; }));
-      h += '<p class="rvsub">Semaines <small>(aucune = toutes)</small></p><div class="rvchips">' + lvWeeks().map(function (wk) { return '<button type="button" class="rvchip' + (c.wks.indexOf(wk) >= 0 ? ' on' : '') + '" data-rv="wk" data-v="' + wk + '">' + wkNum(wk) + '</button>'; }).join('') + '</div>';
+    h += '<p class="rvhead">Personnaliser</p>';
+    var src = revChips('src', c.src, [['cours', '📚<br>Mots du cours'], ['kanji', '漢<br>Kanjis'], ['jlpt', '🎌<br>JLPT'], ['due', '🔁<br>À revoir']], 'c4');
+    if (c.src === 'cours' || kj) {
+      src += '<p class="rvsub">Semestre</p>' + revChips('lv', curLv(), Object.keys(CURSUS).map(function (k) { return [k, esc(CURSUS[k].tag)]; }), 'c3');
+      src += '<p class="rvsub">Semaines <small>(aucune choisie = toutes)</small></p><div class="rvseg c6">' + lvWeeks().map(function (wk) { return '<button type="button" class="rvchip' + (c.wks.indexOf(wk) >= 0 ? ' on' : '') + '" data-rv="wk" data-v="' + wk + '">' + wkNum(wk) + '</button>'; }).join('') + '</div>';
     } else if (c.src === 'jlpt') {
-      h += '<p class="rvsub">Niveau</p>' + revChips('jl', c.jl, ['n5', 'n4', 'n3', 'n2', 'n1', 'q'].map(function (l) { var n = jlFlashWords(l).length; return [l, (l === 'q' ? 'Hors JLPT' : l.toUpperCase()) + ' <small>' + n + '</small>', !n]; }));
-    } else h += '<p class="rvsub">Les mots que tu as ratés ou qui reviennent aujourd\'hui (révision espacée).</p>';
-    h += '<p class="rvcount">' + pool.length + ' mot' + (pool.length > 1 ? 's' : '') + ' dans la sélection</p>';
-    h += '<p class="rvq">2. Sens</p>' + revChips('dir', c.dir, [['fr2jp', '🇫🇷 → 🇯🇵'], ['jp2fr', '🇯🇵 → 🇫🇷'], ['read', '読 Lecture seule']]);
-    if (c.mode !== 'draw' && c.mode !== 'flash') {
-      var ns = c.ctx === 'sent' ? revWithSent(pool).length : 0;
-      h += '<p class="rvq">3. Contexte</p>' + revChips('ctx', c.ctx, [['word', 'Mot seul'], ['sent', 'Dans une phrase']]);
-      if (c.ctx === 'sent') h += '<p class="rvsub">' + ns + ' mot' + (ns > 1 ? 's' : '') + ' sur ' + pool.length + ' ont une phrase ; les autres sont posés seuls.</p>';
+      src += '<p class="rvsub">Niveau</p>' + revChips('jl', c.jl, ['n5', 'n4', 'n3', 'n2', 'n1', 'q'].map(function (l) { var n = jlFlashWords(l).length; return [l, (l === 'q' ? 'Hors<br>JLPT' : l.toUpperCase()) + ' <small>' + n + '</small>', !n]; }), 'c3');
     }
-    h += '<p class="rvq">' + (c.mode !== 'draw' && c.mode !== 'flash' ? '4' : '3') + '. Furigana</p>' + revChips('furi', c.furi ? 1 : 0, [[1, 'Avec'], [0, 'Sans']]);
-    h += '<p class="rvq">Façon de répondre</p>' + revChips('mode', c.mode, [['type', '⌨️ Clavier'], ['qcm', '🔘 QCM à 4'], ['flash', '🃏 Flashcard (je me note)'], ['draw', '✍️ Écrire au doigt']]);
-    h += '<p class="rvq">Difficulté</p><p class="rvsub">Questions</p>' + revChips('n', c.n, [[5, '5'], [10, '10'], [20, '20'], [30, '30']]);
-    if (c.mode === 'type' || c.mode === 'qcm') {
-      h += '<p class="rvsub">Chrono par question</p>' + revChips('timer', c.timer, [[0, 'Aucun'], [30, '30 s'], [15, '15 s'], [8, '8 s']]);
-      h += '<p class="rvsub">Erreurs permises</p>' + revChips('maxErr', c.maxErr, [[0, 'Illimitées'], [5, '5'], [3, '3'], [1, '1 (sans faute)']]);
+    h += revSec('①', 'Quoi réviser ?', src, '<b>' + pool.length + '</b> ' + (kj ? 'kanji' : 'mot') + (pool.length > 1 ? 's' : '') + ' dans la sélection' + (c.src === 'due' ? ' (mots ratés ou à revoir aujourd\'hui)' : ''));
+    h += revSec('②', 'Dans quel sens ?', revChips('dir', c.dir, [['fr2jp', '🇫🇷 → 🇯🇵<small>je cherche le japonais</small>'], ['jp2fr', '🇯🇵 → 🇫🇷<small>je cherche le sens</small>'], ['read', '読<small>je lis seulement</small>']], 'c3 tall'));
+    if (!kj) {
+      h += revSec('③', 'Comment répondre ?', revChips('mode', c.mode, [['type', '⌨️<br>Clavier'], ['qcm', '🔘<br>QCM à 4'], ['flash', '🃏<br>Flashcard'], ['draw', '✍️<br>Au doigt']], 'c4'));
+      if (!simple) {
+        var ns = c.ctx === 'sent' ? revWithSent(pool).length : 0;
+        h += revSec('④', 'Mot seul ou en phrase ?', revChips('ctx', c.ctx, [['word', 'Mot seul'], ['sent', 'Dans une phrase']], 'c2'), c.ctx === 'sent' ? ns + ' mot' + (ns > 1 ? 's' : '') + ' sur ' + pool.length + ' ont une phrase ; les autres sont posés seuls.' : '');
+      }
     }
-    h += '</details>';
+    h += revSec(kj ? '③' : (simple ? '④' : '⑤'), 'Furigana', revChips('furi', c.furi ? 1 : 0, [[1, 'Avec'], [0, 'Sans']], 'c2'));
+    if (!kj) {
+      var df = revChips('n', c.n, [[5, '5'], [10, '10'], [20, '20'], [30, '30']], 'c4');
+      if (!simple) df = '<p class="rvsub">Questions</p>' + df + '<p class="rvsub">Chrono par question</p>' + revChips('timer', c.timer, [[0, 'Aucun'], [30, '30 s'], [15, '15 s'], [8, '8 s']], 'c4') + '<p class="rvsub">Erreurs permises</p>' + revChips('maxErr', c.maxErr, [[0, 'Illimitées'], [5, '5'], [3, '3'], [1, 'Aucune']], 'c4');
+      else df = '<p class="rvsub">Nombre de cartes</p>' + df;
+      h += revSec(simple ? '⑤' : '⑥', 'Difficulté', df);
+    } else h += '<p class="rvnote">Kanjis : sens, lectures on/kun et clés, 12 questions au clavier. Le sens « FR → JP » mélange tous les types de questions.</p>';
     return h;
   }
   function revRender() { var h = document.getElementById('revHost'); if (!h) return; var y = window.scrollY; h.innerHTML = revHTML(); window.scrollTo(0, y); }
@@ -31115,7 +31126,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
   /* ===== v326. Dojo : tuiles rangées par sous-parties repliables ===== */
   var DJ_SECS = [
     ['rev', '練', 'Oral', 'Écoute et dictée', []],
-    ['base', '学', 'Apprendre les bases', 'Kana, kanji, clés et tracé', ['kana', 'kanji', 'rad', 'tb']],
+    ['base', '学', 'Apprendre les bases', 'Kana, kanji, clés et tracé', []],
     ['voc', '語', 'Vocabulaire', 'JLPT, hors JLPT, bonus et keigo', ['daily', 'jlpt', 'bonus', 'kg']],
     ['lire', '読', 'Lire et chercher', 'Textes, dictionnaire', []]
   ];
@@ -34004,7 +34015,7 @@ AIによる自動翻訳の精度は、この数年で飛躍的に高まった。
   });
 
   /* ===== v353 : installer l'application + mises à jour automatiques ===== */
-  var APP_V = 'v1047', pwaEv = null, pwaChecked = 0;
+  var APP_V = 'v1050', pwaEv = null, pwaChecked = 0;
   function pwaStandalone() { try { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (e) { return false; } }
   function pwaIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
   function pwaSync() { var b = document.querySelector('.pwalink'); if (b) b.hidden = pwaStandalone(); }
@@ -35769,7 +35780,7 @@ var PAR="";
   /* ===== v420 : « Lire un texte » (texte réel -> mots connus / nouveaux -> leçon) et « Test de niveau » (diagnostic JLPT) ===== */
   DJ_INFO.txt = { k: '文', t: 'Lire un texte', art: '', d: 'Colle un texte japonais : tes mots connus et nouveaux sont surlignés, puis une leçon avec les mots nouveaux', tip: 'Colle un texte japonais (manga, paroles, article…). Les mots que tu connais sont en vert, ceux que tu apprends en orange, les nouveaux en rose. Touche un mot pour sa fiche, puis crée une leçon avec les mots nouveaux et réponds au clavier.' };
   DJ_INFO.diag = { k: '測', t: 'Test de niveau', art: '', d: 'Vocabulaire N5 → N1 : ton niveau et ta préparation à chaque examen', tip: 'Environ 30 questions, au clavier : on te montre un mot, tu écris sa lecture en kana (ou en romaji, qui se convertit tout seul). Le test monte de niveau tant que tu réussis, puis estime ta préparation à chaque niveau du JLPT. C’est une estimation sur le vocabulaire seulement.' };
-  try { DJ_SECS[3][4].push('txt'); DJ_SECS[2][4].push('diag'); } catch (e) {}
+  try { DJ_SECS[2][4].push('diag'); } catch (e) {}
   var TX_LV = ['n5', 'n4', 'n3', 'n2', 'n1'];
   var TX_SAMPLE = '昨日、友達と一緒に新しい映画を見に行きました。映画館は駅の近くにあります。切符を買ってから、少し時間があったので、近くの喫茶店でコーヒーを飲みました。映画はとても面白かったです。帰りに電車の中で感想を話しました。';
   var tx = { view: 'in', text: '', res: null, n: 12, les: null };
