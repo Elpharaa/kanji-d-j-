@@ -39,18 +39,32 @@
   function mix(a, b, t) { return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; }
   function rgb(a, al) { return (al == null ? 'rgb(' : 'rgba(') + Math.round(a[0]) + ',' + Math.round(a[1]) + ',' + Math.round(a[2]) + (al == null ? ')' : ',' + al + ')'); }
 
-  function season() {
+  /* horloge : par défaut une journée dure DAY_S secondes et une année YEAR_S secondes, pour tout voir pendant une séance.
+     Réglable : kd_clock = real pour suivre la vraie date et la vraie heure. */
+  var SE = ['spring', 'summer', 'autumn', 'winter'], DAY_S = 30, YEAR_S = 480;
+  function smooth(a, b, x) { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); }
+  function season() {                                  // { a, b, k } : saison courante, suivante, et part de fondu (0..1)
     var s = ls('kd_season');
-    if (s && P[s]) return s;
-    var m = new Date().getMonth();
-    return m >= 2 && m <= 4 ? 'spring' : m >= 5 && m <= 7 ? 'summer' : m >= 8 && m <= 10 ? 'autumn' : 'winter';
+    if (s && P[s]) return { a: s, b: s, k: 0 };
+    var pos;
+    if (ls('kd_clock') === 'real') { var d = new Date(), m = d.getMonth(); pos = ((m + 10) % 12) / 3 + (d.getDate() / 31) / 3; }
+    else pos = (Date.now() / 1000 / YEAR_S * 4) % 4;
+    var i = Math.floor(pos) % 4;
+    return { a: SE[i], b: SE[(i + 1) % 4], k: smooth(0.78, 1, pos - Math.floor(pos)) };
   }
   function hourNow() {
     var t = ls('kd_tod');
     if (t && TOD[t] != null) return TOD[t];
-    var d = new Date(); return d.getHours() + d.getMinutes() / 60;
+    if (ls('kd_clock') === 'real') { var d = new Date(); return d.getHours() + d.getMinutes() / 60; }
+    return ((Date.now() / 1000 / DAY_S) % 1) * 24;
   }
-  function sky(se, h) {
+  function sky(S, h) {
+    var A = sky1(S.a, h);
+    if (S.k <= 0.001) return A;
+    var B = sky1(S.b, h);
+    return { c: [0, 1, 2].map(function (j) { return mix(A.c[j], B.c[j], S.k); }), night: A.night };
+  }
+  function sky1(se, h) {
     var p = P[se], i, k0, k1, t = 0, a = 'n', b = 'n';
     for (i = 0; i < KEYS.length - 1; i++) { if (h >= KEYS[i][0] && h <= KEYS[i + 1][0]) { k0 = KEYS[i][0]; k1 = KEYS[i + 1][0]; a = KEYS[i][1]; b = KEYS[i + 1][1]; t = (h - k0) / (k1 - k0); break; } }
     var cols = [0, 1, 2].map(function (j) { return mix(hex(p[a][j]), hex(p[b][j]), t); });
@@ -58,7 +72,7 @@
   }
 
   /* ---------- éléments ---------- */
-  var stars = [], clouds = [], parts = [], mtn = null, mtnKey = '', T0 = Date.now();
+  var stars = [], clouds = [], parts = [], mtn = null, mtnCv = null, mtnKey = '', T0 = Date.now();
   function rnd(a, b) { return a + Math.random() * (b - a); }
   function seed() {
     stars = []; clouds = []; parts = [];
@@ -77,8 +91,9 @@
   }
 
   function buildMountains(S, se) {
-    var oc = document.createElement('canvas'); oc.width = Math.round(W * DPR); oc.height = Math.round(H * DPR);
-    var g = oc.getContext('2d'); g.setTransform(DPR, 0, 0, DPR, 0, 0);
+    var oc = mtnCv || (mtnCv = document.createElement('canvas'));
+    if (oc.width !== Math.round(W * DPR) || oc.height !== Math.round(H * DPR)) { oc.width = Math.round(W * DPR); oc.height = Math.round(H * DPR); }
+    var g = oc.getContext('2d'); g.setTransform(DPR, 0, 0, DPR, 0, 0); g.clearRect(0, 0, W, H);
     var far = mix(S.c[1], [70, 56, 112], 0.45 + 0.25 * S.night), near = mix(S.c[2], [96, 62, 92], 0.5 + 0.2 * S.night);
     if (se === 'winter') { far = mix(far, [235, 240, 250], 0.35); }
     var cx = W * (W < 700 ? 0.72 : 0.8), base = H;
@@ -113,7 +128,7 @@
   function frame(now) {
     if (!now) now = performance.now();
     var dt = last ? Math.min(0.05, (now - last) / 1000) : 0.016; last = now;
-    var se = season(), h = hourNow(), S = sky(se, h), t = (Date.now() - T0) / 1000, i, p, nf = S.night;
+    var SS = season(), se = SS.k < 0.5 ? SS.a : SS.b, h = hourNow(), S = sky(SS, h), t = (Date.now() - T0) / 1000, i, p, nf = S.night;
     host.style.setProperty('background', 'linear-gradient(180deg,' + rgb(S.c[0]) + ' 0%,' + rgb(S.c[1]) + ' 52%,' + rgb(S.c[2]) + ' 100%)', 'important');
     ctx.clearRect(0, 0, W, H);
 
@@ -150,14 +165,14 @@
       });
     }
     /* montagnes (mises en cache) */
-    var key = se + '|' + Math.round(nf * 20) + '|' + W + 'x' + H;
+    var key = SS.a + SS.b + Math.round(SS.k * 12) + '|' + Math.round(nf * 20) + '|' + W + 'x' + H;
     if (key !== mtnKey) { mtn = buildMountains(S, se); mtnKey = key; }
     ctx.drawImage(mtn, 0, 0, W, H);
 
-    /* particules selon la saison */
+    /* particules : celles de la saison courante, qui se fondent dans celles de la suivante */
     for (i = 0; i < parts.length; i++) {
       p = parts[i];
-      var px = p.x * W, py = p.y * H, mv = reduce ? 0 : 1, vx, vy;
+      var vx, vy, mv = reduce ? 0 : 1;
       if (se === 'spring') { vx = 14 + Math.sin(t * 0.9 + p.ph) * 26; vy = 20 + p.s * 2.5; }
       else if (se === 'autumn') { vx = 10 + Math.sin(t * 0.7 + p.ph) * 34; vy = 26 + p.s * 2.2; }
       else if (se === 'winter') { vx = Math.sin(t * 0.6 + p.ph) * 14; vy = 16 + p.s * 3.2; }
@@ -165,28 +180,32 @@
       p.x += vx * dt * mv / W; p.y += vy * dt * mv / H; p.rot += p.vr * dt * mv;
       if (p.y > 1.04) { p.y = -0.04; p.x = Math.random(); } else if (p.y < -0.06) p.y = 1.02;
       if (p.x > 1.04) p.x = -0.04; else if (p.x < -0.04) p.x = 1.04;
-      ctx.save(); ctx.translate(px, py); ctx.rotate(p.rot);
-      if (se === 'spring') {
-        ctx.fillStyle = nf > 0.5 ? 'rgba(245,215,232,.7)' : (p.k % 2 ? 'rgba(250,196,214,.9)' : 'rgba(255,222,232,.92)');
-        ctx.beginPath(); ctx.ellipse(0, 0, p.s, p.s * 0.55, 0, 0, 6.283); ctx.fill();
-        ctx.fillStyle = 'rgba(255,255,255,.4)'; ctx.beginPath(); ctx.ellipse(-p.s * 0.2, -p.s * 0.1, p.s * 0.4, p.s * 0.2, 0, 0, 6.283); ctx.fill();
-      } else if (se === 'autumn') {
-        ctx.globalAlpha = nf > 0.5 ? 0.7 : 0.95; drawLeaf(p.s * 0.95, LEAF[p.k]); ctx.globalAlpha = 1;
-      } else if (se === 'winter') {
-        ctx.rotate(-p.rot); ctx.fillStyle = 'rgba(255,255,255,.92)'; ctx.beginPath(); ctx.arc(0, 0, p.s * 0.38, 0, 6.283); ctx.fill();
-        if (nf < 0.5) { ctx.strokeStyle = 'rgba(140,160,190,.35)'; ctx.lineWidth = 0.7; ctx.stroke(); }
-      } else {
-        ctx.rotate(-p.rot);
-        if (nf > 0.45) {                                // lucioles
-          var pu = 0.5 + 0.5 * Math.sin(t * 1.6 + p.ph * 3), r = p.s * 0.3;
-          var fg = ctx.createRadialGradient(0, 0, 0, 0, 0, r * 5); fg.addColorStop(0, 'rgba(225,255,140,' + 0.8 * pu + ')'); fg.addColorStop(1, 'rgba(225,255,140,0)');
-          ctx.fillStyle = fg; ctx.beginPath(); ctx.arc(0, 0, r * 5, 0, 6.283); ctx.fill();
-        } else {                                        // poussières de lumière
-          ctx.fillStyle = 'rgba(255,250,225,' + (0.25 + 0.3 * Math.sin(t + p.ph)) + ')'; ctx.beginPath(); ctx.arc(0, 0, p.s * 0.3, 0, 6.283); ctx.fill();
-        }
-      }
-      ctx.restore();
+      if (SS.k < 0.999) drawPart(SS.a, p, 1 - SS.k, t, nf);
+      if (SS.k > 0.001) drawPart(SS.b, p, SS.k, t, nf);
     }
+  }
+  function drawPart(se, p, al, t, nf) {
+    ctx.save(); ctx.globalAlpha = al; ctx.translate(p.x * W, p.y * H); ctx.rotate(p.rot);
+    if (se === 'spring') {
+      ctx.fillStyle = nf > 0.5 ? 'rgba(245,215,232,.7)' : (p.k % 2 ? 'rgba(250,196,214,.9)' : 'rgba(255,222,232,.92)');
+      ctx.beginPath(); ctx.ellipse(0, 0, p.s, p.s * 0.55, 0, 0, 6.283); ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,.4)'; ctx.beginPath(); ctx.ellipse(-p.s * 0.2, -p.s * 0.1, p.s * 0.4, p.s * 0.2, 0, 0, 6.283); ctx.fill();
+    } else if (se === 'autumn') {
+      ctx.globalAlpha = al * (nf > 0.5 ? 0.7 : 0.95); drawLeaf(p.s * 0.95, LEAF[p.k]);
+    } else if (se === 'winter') {
+      ctx.rotate(-p.rot); ctx.fillStyle = 'rgba(255,255,255,.92)'; ctx.beginPath(); ctx.arc(0, 0, p.s * 0.38, 0, 6.283); ctx.fill();
+      if (nf < 0.5) { ctx.strokeStyle = 'rgba(140,160,190,.35)'; ctx.lineWidth = 0.7; ctx.stroke(); }
+    } else {
+      ctx.rotate(-p.rot);
+      if (nf > 0.45) {                                // lucioles
+        var pu = 0.5 + 0.5 * Math.sin(t * 1.6 + p.ph * 3), r = p.s * 0.3;
+        var fg = ctx.createRadialGradient(0, 0, 0, 0, 0, r * 5); fg.addColorStop(0, 'rgba(225,255,140,' + 0.8 * pu + ')'); fg.addColorStop(1, 'rgba(225,255,140,0)');
+        ctx.fillStyle = fg; ctx.beginPath(); ctx.arc(0, 0, r * 5, 0, 6.283); ctx.fill();
+      } else {                                        // poussières de lumière
+        ctx.fillStyle = 'rgba(255,250,225,' + (0.25 + 0.3 * Math.sin(t + p.ph)) + ')'; ctx.beginPath(); ctx.arc(0, 0, p.s * 0.3, 0, 6.283); ctx.fill();
+      }
+    }
+    ctx.restore();
   }
 
   /* ---------- boucle ---------- */
