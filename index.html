@@ -31526,11 +31526,11 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
     var seg = function (act, key, opts) { return '<div class="rvseg c' + (opts.length > 2 ? 3 : opts.length) + '">' + opts.map(function (x) { return '<button type="button" class="rvchip' + (MG[key] === x[0] ? ' on' : '') + '" data-mast="mg:' + act + ':' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>'; };
     var h = '<button type="button" class="btn" data-mast="mg:back:">‹ Mots maîtrisés</button>' +
       seg('tab', 'tab', [['w', 'Mots (' + D.W.length + ')'], ['k', 'Kanjis (' + D.K.length + ')']]) +
-      seg('d', 'd', MG.tab === 'k' ? [['r', 'Sens / lectures'], ['p', 'Tracé']] : [['r', '🇯🇵 → 🇫🇷'], ['p', '🇫🇷 → 🇯🇵'], ['t', '✍️ Tracé']]) +
+      seg('d', 'd', MG.tab === 'k' ? [['r', 'Sens / lectures'], ['p', 'Tracé']] : [['r', '<span class="fl2">🇯🇵 → 🇫🇷</span>'], ['p', '<span class="fl2">🇫🇷 → 🇯🇵</span>'], ['t', '✍️ Tracé']]) +
       seg('f', 'f', [['todo', 'À maîtriser (' + nt + ')'], ['done', 'Maîtrisés (' + nd + ')']]);
     h += shown.length ? shown.slice(0, MG.n).map(function (r) {
       var o = r.o, when = r.man ? 'à la main' : !r.e ? 'neuf' : FS_NAMES[fsLevel(r.e)] + (r.e.due > now ? ' · dans ' + fsDur(r.e.due - now) : ' · à revoir');
-      return '<div class="mastr"><span class="jp mastj">' + esc(o.jp) + (o.a && o.a !== o.jp ? '<small>' + esc(o.a) + '</small>' : '') + '</span><span class="mastf">' + esc(o.f) + '</span><span class="mgwhen' + (r.e && r.e.due <= now ? ' due' : '') + '">' + esc(when) + '</span>' + ('<button type="button" class="mgb' + (r.done ? ' on' : '') + '" data-mast="mgp:' + encodeURIComponent(o.jp) + '" aria-label="' + (r.done ? 'Retirer des mots maîtrisés' : 'Marquer comme maîtrisé') + '">' + (r.done ? '✕' : '✓') + '</button>') + '</div>' + (MG.pick === o.jp ? mgPick(o, r.done) : '');
+      return '<div class="mastr"><span class="jp mastj">' + esc(o.jp) + (o.a && o.a !== o.jp ? '<small>' + esc(o.a) + '</small>' : '') + '</span><span class="mastf">' + esc(o.f) + '</span><span class="mgwhen' + (r.e && r.e.due <= now ? ' due' : '') + '">' + esc(when) + '</span>' + ('<button type="button" class="mgb' + (r.done ? ' on' : '') + '" data-mast="mgs:' + encodeURIComponent(o.jp) + ':' + MG.d + ':' + (r.done ? 0 : 1) + '" aria-label="' + (r.done ? 'Retirer (' : 'Maîtrisé : ') + (DIRN[MG.d] || '') + ')">' + (r.done ? '✕' : '✓') + '</button>') + '</div>';
     }).join('') + (shown.length > MG.n ? '<button type="button" class="btn dcmore" data-mast="mg:more:">Afficher plus (' + (shown.length - MG.n) + ')</button>' : '') : '<p class="rvnote">' + (MG.f === 'done' ? 'Rien de maîtrisé ici pour l\'instant.' : 'Tout est maîtrisé ici ! 🏆') + '</p>';
     box.innerHTML = h;
   }
@@ -34663,7 +34663,7 @@ AIによる自動翻訳の精度は、この数年で飛躍的に高まった。
   });
 
   /* ===== v353 : installer l'application + mises à jour automatiques ===== */
-  var APP_V = 'v1078', pwaEv = null, pwaChecked = 0;
+  var APP_V = 'v1079', pwaEv = null, pwaChecked = 0;
   function pwaStandalone() { try { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (e) { return false; } }
   function pwaIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
   function pwaSync() { var b = document.querySelector('.pwalink'); if (b) b.hidden = pwaStandalone(); }
