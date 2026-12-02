@@ -56,7 +56,7 @@ with sync_playwright() as p:
         pg.evaluate("t=>{var b=document.createElement('button');b.setAttribute('data-go',t);document.body.appendChild(b);b.click();b.remove()}", tab); pg.wait_for_timeout(900)
     def visible_len():
         return pg.evaluate("[...document.querySelectorAll('section[id^=v]')].filter(s=>!s.hidden).map(s=>s.innerText.length).reduce((a,b)=>a+b,0)")
-    for tab in ['hub', 'home', 'story', 'kanji', 'geo', 'tz', 'online', 'multi', 'profil', 'board', 'friends', 'clz', 'settings']:
+    for tab in ['live', 'hub', 'home', 'story', 'kanji', 'geo', 'tz', 'online', 'multi', 'profil', 'board', 'friends', 'clz', 'settings']:
         before = len(errs); go(tab)
         check(visible_len() > 40 and len(errs) == before, 'écran « %s »' % tab + ('' if len(errs) == before else ' : ' + errs[-1]))
     # écriture : un seul point d'entrée
