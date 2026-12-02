@@ -7201,29 +7201,31 @@ body.xvmode .wrrev{padding:6px 14px;font-size:.8rem;margin:0}
 
 .rvseg.mg4{grid-template-columns:repeat(4,1fr)}.rvseg.mg4 .rvchip{padding-left:2px;padding-right:2px;font-size:.78rem}
 
-/* v1076 : Réviser sur grand écran — panneau de réglages à gauche, exercice large à droite */
+/* v1076 : Réviser sur grand écran — l'exercice au centre, les réglages tout autour */
 @media (min-width:900px){
   body.xvmode .app{max-width:none}
-  body.xvmode #vSession{max-width:1240px !important;width:calc(100% - 48px);margin:0 auto;display:grid;grid-template-columns:330px minmax(0,1fr);column-gap:36px;align-items:start;padding-top:18px;padding-bottom:120px}
+  body.xvmode #vSession{max-width:1320px !important;width:calc(100% - 48px);margin:0 auto;display:grid;grid-template-columns:minmax(150px,1fr) minmax(0,800px) minmax(150px,1fr);column-gap:28px;row-gap:12px;align-content:start;align-items:start;padding:40px 0 110px}
   body.xvmode #vSession>*{grid-column:2}
-  body.xvmode #vSession>#xvBar{grid-column:1;grid-row:1 / span 12;position:sticky;top:20px;margin:0;padding:16px;border-radius:20px;background:rgba(255,250,240,.7);border:1.5px solid var(--line)}
-  body.xvmode #xvBar .xvpills{flex-direction:column}
-  body.xvmode #xvBar .xvpill{padding:12px 14px;font-size:.95rem}
-  body.xvmode #xvBar .xvgear{width:100%;padding:10px}
-  body.xvmode #xvBar .xvmodes{grid-template-columns:1fr 1fr;gap:8px;padding:6px}
-  body.xvmode #xvBar .xvm{padding:12px 4px;font-size:.9rem}body.xvmode #xvBar .xvm span{font-size:1.4rem}
-  body.xvmode #xvBar .xvstat{flex-wrap:wrap;font-size:.95rem;gap:12px}
-  body.xvmode #stage{padding:8px 0 6px}
+  body.xvmode #xvBar{display:contents}
+  body.xvmode #vSession:has(#fb:not([hidden])) .xvmodes{display:grid}
+  body.xvmode #vSession:has(#fb:not([hidden])) .langrow,body.xvmode #vSession:has(#fb:not([hidden])) #form label{display:block}
+  body.xvmode #xvBar .xvpills{grid-column:2;grid-row:1}
+  body.xvmode #xvBar .xvpills .xvpill{padding:11px 14px;font-size:.95rem}
+  body.xvmode #xvBar .xvgear{width:52px}
+  body.xvmode #xvBar .xvmodes{grid-column:1;grid-row:2;justify-self:end;width:100%;max-width:190px;grid-template-columns:1fr;gap:6px;padding:6px;position:sticky;top:20px}
+  body.xvmode #xvBar .xvm{flex-direction:row;justify-content:flex-start;gap:10px;padding:12px 14px;font-size:.95rem}body.xvmode #xvBar .xvm span{font-size:1.3rem}
+  body.xvmode #xvBar .xvstat{grid-column:3;grid-row:2;justify-self:start;flex-direction:column;align-items:flex-start;gap:12px;font-size:1rem;margin:0;position:sticky;top:20px}
+  body.xvmode #stage{grid-row:2;padding:4px 0}
+  body.xvmode #fb{grid-row:3;font-size:1.05rem;padding:16px 20px;margin:0}
+  body.xvmode #fb .fbans{font-size:2.6rem}
+  body.xvmode #vSession .row:has(>#next){grid-row:4;position:static;background:none;margin:0;padding:0}
+  body.xvmode #next{padding:16px;font-size:1.1rem}
   body.xvmode #stage .qcard{padding:26px 30px}
   body.xvmode #stage .qcard .kanji{font-size:4.6rem !important}
   body.xvmode #stage .qcard .kanji.sent,body.xvmode #stage .qcard .kanji.md,body.xvmode #stage .qcard .kanji.sm{font-size:2.4rem !important}
   body.xvmode #stage .qcard .prompt{font-size:1.05rem}
   body.xvmode #stage form.answer input{font-size:1.3rem;padding:16px}
   body.xvmode #stage .choices{grid-template-columns:1fr 1fr}
-  body.xvmode #fb{font-size:1.05rem;padding:16px 20px}
-  body.xvmode #fb .fbans{font-size:2.6rem}
-  body.xvmode #vSession .row:has(>#next){position:static;background:none;margin:12px 0 0;padding:0}
-  body.xvmode #next{padding:16px;font-size:1.1rem}
   body.xvmode .wrpad{margin:0 auto}
 }
 .fl2{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
@@ -34661,7 +34663,7 @@ AIによる自動翻訳の精度は、この数年で飛躍的に高まった。
   });
 
   /* ===== v353 : installer l'application + mises à jour automatiques ===== */
-  var APP_V = 'v1076', pwaEv = null, pwaChecked = 0;
+  var APP_V = 'v1078', pwaEv = null, pwaChecked = 0;
   function pwaStandalone() { try { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (e) { return false; } }
   function pwaIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
   function pwaSync() { var b = document.querySelector('.pwalink'); if (b) b.hidden = pwaStandalone(); }
@@ -39402,7 +39404,7 @@ var PAR="";
         var frag = document.createDocumentFragment(), txt = t.nodeValue, last = 0, m; RXG.lastIndex = 0;
         while ((m = RXG.exec(txt))) {
           if (m.index > last) frag.appendChild(document.createTextNode(txt.slice(last, m.index)));
-          var sp = document.createElement('span'); sp.className = 'kflag ' + (m[0].indexOf('\uDDEF') >= 0 ? 'jp' : 'fr'); sp.setAttribute('role', 'img'); sp.setAttribute('aria-label', sp.className.indexOf('jp') >= 0 ? 'japonais' : 'français');
+          var sp = document.createElement('span'); sp.className = 'kflag ' + (m[0].indexOf('\uDDEF') >= 0 ? 'kf-jp' : 'kf-fr'); sp.setAttribute('role', 'img'); sp.setAttribute('aria-label', sp.className.indexOf('kf-jp') >= 0 ? 'japonais' : 'français');
           frag.appendChild(sp); last = m.index + m[0].length;
         }
         if (last < txt.length) frag.appendChild(document.createTextNode(txt.slice(last)));
@@ -39410,9 +39412,9 @@ var PAR="";
       });
     }
     var st = document.createElement('style');
-    st.textContent = '.kflag{display:inline-block;width:1.35em;height:.92em;vertical-align:-.14em;border-radius:2px;box-shadow:0 0 0 1px rgba(0,0,0,.2);background-size:cover;background-position:center;background-repeat:no-repeat}' +
-      ".kflag.fr{background-image:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 20'%3E%3Crect width='10' height='20' fill='%232447a8'/%3E%3Crect x='10' width='10' height='20' fill='%23fff'/%3E%3Crect x='20' width='10' height='20' fill='%23d6262c'/%3E%3C/svg%3E\")}" +
-      ".kflag.jp{background-image:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 20'%3E%3Crect width='30' height='20' fill='%23fff'/%3E%3Ccircle cx='15' cy='10' r='6' fill='%23bc002d'/%3E%3C/svg%3E\")}";
+    st.textContent = '.kflag{display:inline-block;width:1.35em;height:.92em;vertical-align:-.14em;border-radius:2px;box-shadow:0 0 0 1px rgba(0,0,0,.3);background-size:100% 100%;background-position:center;background-repeat:no-repeat}' +
+      ".kflag.kf-fr{background-image:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 20'%3E%3Crect width='10' height='20' fill='%232447a8'/%3E%3Crect x='10' width='10' height='20' fill='%23fff'/%3E%3Crect x='20' width='10' height='20' fill='%23d6262c'/%3E%3C/svg%3E\")}" +
+      ".kflag.kf-jp{background-image:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 20'%3E%3Crect width='30' height='20' fill='%23fff'/%3E%3Ccircle cx='15' cy='10' r='6' fill='%23bc002d'/%3E%3C/svg%3E\")}";
     document.head.appendChild(st);
     var pend = [], tm = 0;
     function flush() { tm = 0; var l = pend; pend = []; l.forEach(function (n) { if (n.isConnected) kfApply(n.nodeType === 3 ? n.parentNode : n); }); }
