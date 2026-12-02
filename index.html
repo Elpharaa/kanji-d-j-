@@ -31368,7 +31368,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
   var REV_DIRN = { fr2jp: '🇫🇷 → 🇯🇵', jp2fr: '🇯🇵 → 🇫🇷', read: 'Lecture' }, REV_MODEN = { type: 'Clavier', flash: 'Flashcards', qcm: 'QCM', draw: 'Tracé' };
   function revSrcName(c) {
     if (c.src === 'due') return 'À revoir';
-    if (c.src === 'kana') return 'Kana · ' + (c.kn === 'h' ? 'hiragana' : c.kn === 'k' ? 'katakana' : 'hiragana + katakana') + (c.kx.length ? ' +' + (c.kx.indexOf('dk') >= 0 ? ' accents' : '') + (c.kx.length > 1 ? ' &' : '') + (c.kx.indexOf('cb') >= 0 ? ' combis' : '') : '');
+    if (c.src === 'kana') return c.kn === 'h' ? 'Hiragana' : c.kn === 'k' ? 'Katakana' : 'Kana';
     if (c.src === 'jlpt') return c.jl === 'q' ? 'Hors JLPT' : 'JLPT ' + c.jl.toUpperCase();
     var L = CURSUS[curLv()]; return L.tag + (c.wks.length ? ' · sem. ' + c.wks.map(wkNum).join(', ') : ' · tout');
   }
@@ -34755,7 +34755,7 @@ AIによる自動翻訳の精度は、この数年で飛躍的に高まった。
   });
 
   /* ===== v353 : installer l'application + mises à jour automatiques ===== */
-  var APP_V = 'v1086', pwaEv = null, pwaChecked = 0;
+  var APP_V = 'v1087', pwaEv = null, pwaChecked = 0;
   function pwaStandalone() { try { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (e) { return false; } }
   function pwaIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
   function pwaSync() { var b = document.querySelector('.pwalink'); if (b) b.hidden = pwaStandalone(); }
