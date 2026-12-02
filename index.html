@@ -31367,7 +31367,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
     xvBuild({ w: XV.curW, k: XV.curK });
   }
   function xvSrcLabel(c) { return XV.onlyK ? 'Mes kanjis ratés' : XV.only ? 'Mes erreurs' : (c.src === 'due' ? 'À revoir' : revSrcName(c) + (c.what === 'kanji' ? ' · kanjis' : '')); }
-  function xvSensLabel(c) { if (c.src === 'kana') return c.dir === 'fr2jp' ? 'romaji → kana' : 'kana → romaji'; return c.what === 'kanji' ? c.kt.map(function (x) { return x === 'sens' ? 'sens' : x === 'lect' ? 'lectures' : 'clés'; }).join(' + ') : REV_DIRN[c.dir] + (c.ctx === 'sent' ? ' · phrase' : ''); }
+  function xvSensLabel(c) { if (c.mode === 'draw' && c.what !== 'kanji') return c.src === 'kana' ? 'romaji → kana' : 'je trace le japonais'; if (c.src === 'kana') return c.dir === 'fr2jp' ? 'romaji → kana' : 'kana → romaji'; return c.what === 'kanji' ? c.kt.map(function (x) { return x === 'sens' ? 'sens' : x === 'lect' ? 'lectures' : 'clés'; }).join(' + ') : REV_DIRN[c.dir] + (c.ctx === 'sent' ? ' · phrase' : ''); }
   function xvBarSync() {
     var b = $('xvBar'); if (!b) return;
     if (!xvLiveOn()) { b.hidden = true; return; }
@@ -31414,6 +31414,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
       return h;
     }
     if (k === 'sens') {
+      if (c.mode === 'draw' && !kj) return revSec('', 'Dans quel sens ?', '<p class="rvnote">En mode Tracé, tu écris toujours le japonais d\'après sa lecture' + (c.src === 'kana' ? ' en romaji.' : ' et son sens.') + ' Passe en QCM ou Clavier pour choisir le sens.</p>');
       if (kj) {
         var kt = function (v, lab) { return '<button type="button" class="rvchip' + (c.kt.indexOf(v) >= 0 ? ' on' : '') + '" data-rv="kt" data-v="' + v + '">' + lab + '</button>'; };
         return revSec('', 'Que travailler ?', '<div class="rvseg c3">' + kt('sens', '意<small>Le sens</small>') + kt('lect', '音<small>Les lectures</small>') + kt('cle', '部<small>Les clés</small>') + '</div>', 'Coche ce que tu veux : les questions se mélangent.');
@@ -34368,7 +34369,7 @@ AIによる自動翻訳の精度は、この数年で飛躍的に高まった。
   });
 
   /* ===== v353 : installer l'application + mises à jour automatiques ===== */
-  var APP_V = 'v1058', pwaEv = null, pwaChecked = 0;
+  var APP_V = 'v1059', pwaEv = null, pwaChecked = 0;
   function pwaStandalone() { try { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (e) { return false; } }
   function pwaIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
   function pwaSync() { var b = document.querySelector('.pwalink'); if (b) b.hidden = pwaStandalone(); }
