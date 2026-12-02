@@ -5839,7 +5839,8 @@ span.kxcp{cursor:default}
 .kxety{margin:.45rem 0 0;font-size:.85rem;line-height:1.45;color:#5a4f86;text-align:center}
 .clzgram{margin:.6rem 0 0;padding:.55rem .75rem;border-radius:12px;background:rgba(255,248,230,.92);border:1px solid #e1cd9a;color:#2b2150;font-size:.88rem;line-height:1.45;text-align:left}.clzgram p{margin:.2rem 0}.clzgram .clzgt{font-weight:700;color:#7a5a12;margin:0 0 .15rem}
 #stage .kanji,.qcard .kanji{cursor:pointer}
-#stage .kanji:hover,.qcard .kanji:hover{text-decoration:underline dotted;text-underline-offset:.15em}
+#stage .kanji:hover,.qcard .kanji:hover{text-decoration:none}
+#stage .qcard,.xvcard,.xvmodes{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .frbox{margin:8px 0;padding:8px 10px;border-radius:12px;background:#fff7e3;border:1.5px solid #c49a3a;color:#30244a}
 .frbox summary{cursor:pointer}.frh small{background:#d0587f;color:#fff;border-radius:9px;padding:0 6px;margin-left:4px}
 .frrow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 0}.frrow>span:first-child{cursor:pointer}
@@ -31788,7 +31789,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
   function xvBarSync() {
     var b = $('xvBar'); if (!b) return;
     if (!xvLiveOn()) { b.hidden = true; return; }
-    var c = revCfg(), md = [['qcm', '🔘', 'QCM'], ['type', '⌨️', 'Clavier'], ['draw', '✍️', 'Tracé'], ['flash', '🃏', 'Carte']], cur = c.mode;
+    var c = revCfg(), md = [['qcm', '🔘', 'QCM'], ['type', '⌨️', 'Clavier'], ['draw', '✍️', 'Tracé'], ['flash', '🃏', 'Flashcard']], cur = c.mode;
     b.hidden = false;
     b.innerHTML = '<div class="xvquick"><button type="button" class="xvq' + (XV.only && XV.onlyLbl === '☀️ Session du jour' ? ' on' : '') + '" data-xv="quick:daily">☀️ Session du jour</button><button type="button" class="xvq' + (XV.only && XV.onlyLbl === '🎯 Points faibles' ? ' on' : '') + '" data-xv="quick:weak">🎯 Points faibles</button></div><div class="xvpills"><button type="button" class="xvpill" data-xv="sheet:content">' + esc(xvSrcLabel(c)) + ' ▾</button><button type="button" class="xvpill" data-xv="sheet:sens">' + esc(xvSensLabel(c)) + ' ▾</button><button type="button" class="xvgear" data-xv="sheet:more" aria-label="Autres réglages">⚙️</button></div>' +
       '<div class="xvmodes" role="group" aria-label="Façon de répondre">' + md.map(function (x) { return '<button type="button" class="xvm' + (cur === x[0] ? ' on' : '') + '" data-xv="mode:' + x[0] + '"><span aria-hidden="true">' + x[1] + '</span>' + x[2] + '</button>'; }).join('') + '</div>' +
@@ -34793,7 +34794,7 @@ AIによる自動翻訳の精度は、この数年で飛躍的に高まった。
   });
 
   /* ===== v353 : installer l'application + mises à jour automatiques ===== */
-  var APP_V = 'v1090', pwaEv = null, pwaChecked = 0;
+  var APP_V = 'v1091', pwaEv = null, pwaChecked = 0;
   function pwaStandalone() { try { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (e) { return false; } }
   function pwaIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
   function pwaSync() { var b = document.querySelector('.pwalink'); if (b) b.hidden = pwaStandalone(); }
