@@ -7083,7 +7083,19 @@ body.xvmode #vSession .sbar{display:none}
 .xvbar{display:flex;flex-direction:column;gap:8px;margin:6px 0 10px;width:100%;box-sizing:border-box;max-width:100%;min-width:0}
 .xvbar>*{min-width:0;max-width:100%;box-sizing:border-box}
 .xvpills{display:flex;gap:7px;align-items:stretch}
-.xvquick{display:flex;gap:7px;margin-bottom:7px}.xvq{flex:1;border:2px solid var(--gold,#c9a24a);background:#fff8e6;border-radius:12px;padding:9px 6px;font:inherit;font-weight:700;font-size:.86rem;color:#4a2a3a;cursor:pointer}.xvq.on{background:#b3245c;color:#fff;border-color:#b3245c}
+.xvhome{display:flex;flex-direction:column;gap:12px;padding:6px 2px 10px;max-width:560px;margin:0 auto;width:100%}.xvhi{margin:4px 0 2px;text-align:center;font:800 1.35rem var(--font-brush,serif);color:var(--wood2,#2f254b)}.xvhi span{color:var(--torii,#b2285b)}
+.xvbig{display:flex;flex-direction:column;gap:3px;align-items:center;width:100%;padding:20px 14px;font-size:1.35rem;font-weight:800;border-radius:18px}.xvbig small{font-size:.8rem;font-weight:600;opacity:.9}.xvbig2{padding:14px;font-size:1.05rem}
+.xvweakb{width:100%;padding:12px;font-weight:700}.xvweakb[disabled]{opacity:.5}.xvweakb b{margin-left:6px;background:var(--accent,#b2285b);color:#fff;border-radius:99px;padding:1px 9px;font-size:.85rem}
+.xvdet{border:1px solid var(--line,#ac9cca);border-radius:14px;padding:4px 12px;background:rgba(255,255,255,.35)}.xvdet summary{cursor:pointer;padding:10px 0;font-weight:700;list-style:none}.xvdet summary::before{content:'▸ ';}.xvdet[open] summary::before{content:'▾ '}
+.xvdrows{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 10px}.xvdrows .btn{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px 12px;text-align:left}.xvdrows .btn small{font-size:.74rem;opacity:.75;font-weight:500}.xvdrows .btn:only-child{grid-column:1/-1}
+.xvhm{display:grid;grid-template-columns:repeat(4,1fr);margin-bottom:6px}
+.xvqh{flex:none !important;width:46px;padding:9px 0}
+.xvquick{display:flex;gap:7px;margin-bottom:7px}
+#xvBar .xvstat{display:none !important}
+.pfbtn[data-pf="vit"],.pfbtn[data-pf="badges"],.pfbtn[data-go="prog"]{display:none !important}
+#xvPop{position:fixed;left:50%;bottom:120px;transform:translateX(-50%);z-index:60;pointer-events:none;background:rgba(35,26,54,.88);color:#fff7e0;padding:8px 16px;border-radius:99px;font-weight:700;font-size:.95rem;box-shadow:0 4px 14px rgba(0,0,0,.25);animation:xvpop 2.2s ease both}
+@keyframes xvpop{0%{opacity:0;transform:translate(-50%,10px) scale(.92)}14%{opacity:1;transform:translate(-50%,0) scale(1)}78%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,-8px)}}
+@media (prefers-reduced-motion:reduce){#xvPop{animation:none}}.xvq{flex:1;border:2px solid var(--gold,#c9a24a);background:#fff8e6;border-radius:12px;padding:9px 6px;font:inherit;font-weight:700;font-size:.86rem;color:#4a2a3a;cursor:pointer}.xvq.on{background:#b3245c;color:#fff;border-color:#b3245c}
 @media (min-width:900px){body.xvmode #xvBar .xvquick{grid-column:3;grid-row:1;flex-direction:column;align-self:start;justify-self:start;margin:0;width:190px}body.xvmode #xvBar .xvq{flex:none;padding:11px 8px}}
 .xvpill{flex:1;min-width:0;background:#fffaf0;border:1.5px solid var(--line);border-radius:12px;padding:8px 10px;font-weight:700;font-size:.82rem;color:var(--fg);text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
 .xvgear{flex:none;width:44px;background:#fffaf0;border:1.5px solid var(--line);border-radius:12px;font-size:1.1rem;cursor:pointer}
@@ -16012,7 +16024,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
     if (tab === 'prog') { djSub = 'prog'; renderHome(); show('vHome'); return; }
     if (tab === 'hub') { renderHub(); show('vHub'); }
     else if (tab === 'board') { renderBoard(); show('vBoard'); }
-    else if (tab === 'profil') { renderHome(); renderKatSlots(); renderPass(); passApplyCosm(); renderTipHost('tipProfil', 'profil', 'Voici ta carte de membre ! Personnalise-la, expose tes cartes préférées dans ta Vitrine et ouvre « Badges » pour voir ta progression. Le bouton en haut à droite de la carte sert à la partager.'); show('vProfil'); }
+    else if (tab === 'profil') { renderHome(); renderKatSlots(); renderPass(); passApplyCosm(); renderTipHost('tipProfil', 'profil', 'Voici ta carte de membre ! Personnalise-la et partage-la. Le bouton en haut à droite de la carte sert à la partager.'); show('vProfil'); }
     else if (tab === 'story') { renderStory(); show('vStory'); }
     else if (tab === 'base') { storyTab = 'base'; baseMode = netOn() ? 'village' : 'camp'; renderStory(); show('vStory'); }
     else if (tab === 'multi') { show('vMulti'); renderMulti(); }
@@ -31722,7 +31734,33 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
   function xvOpen() {
     if (!user || !S) return;
     if (!S.rev) { S.rev = { mode: 'qcm', furi: 1, dir: 'jp2fr', what: 'vocab', src: 'cours' }; persist(); }
-    xvBuild();
+    if (!XV.daily) { XV.daily = 1; try { xvDaily(); } catch (e) {} }
+    XV.only = null; XV.onlyK = null; XV.onlyLbl = null;
+    xvHome();
+  }
+  function uiSimple() { try { return localStorage.getItem('kd_ui') === 'simple'; } catch (e) { return false; } }
+  function xvHome() {                                  // accueil de Réviser : un gros bouton, puis la personnalisation
+    cleanupSession(); XV.n = 0; XV.ok = 0; XV.streak = 0; XV.miss = []; XV.missK = [];
+    var c = revCfg(), simple = uiSimple(), nMix = 0, nWeak = 0, nDue = 0;
+    try { nMix = xvMixPool().length; nWeak = xvWeakList().length; nDue = xvDueInfo().n; } catch (e) {}
+    var md = [['qcm', '🔘', 'QCM'], ['type', '⌨️', 'Clavier'], ['draw', '✍️', 'Tracé'], ['flash', '🃏', 'Flashcard']];
+    sess = { kind: 'xvhome', live: true, back: 'live', combo: 0 };
+    setHud('flash'); $('stageInfo').hidden = true; show('vSession');
+    var fb = $('fb'); if (fb) fb.hidden = true;
+    var h = '<div class="xvhome"><p class="xvhi">Prêt à réviser ?</p>' +
+      '<button type="button" class="btn primary xvbig" data-xv="home:daily"><span>▶ Continuer</span><small>Session du jour' + (nMix ? ' · ' + nMix + ' mot' + (nMix > 1 ? 's' : '') + ' : à revoir, fragiles et nouveaux' : '') + '</small></button>' +
+      '<button type="button" class="btn xvbig xvbig2" data-xv="home:go"><span>🎛 Ma sélection</span><small>' + esc(xvSrcLabel(c)) + ' · ' + esc(xvSensLabel(c)) + ' · ' + esc((md.filter(function (x) { return x[0] === c.mode; })[0] || md[0])[2]) + '</small></button>';
+    if (!simple) {
+      h += '<button type="button" class="btn xvweakb" data-xv="home:weak"' + (nWeak ? '' : ' disabled') + '>🎯 Points faibles <b>' + nWeak + '</b></button>' +
+        '<details class="xvdet"' + (XV.homeOpen ? ' open' : '') + '><summary>Personnaliser en détail</summary>' +
+        '<div class="xvdrows"><button type="button" class="btn" data-xv="sheet:content"><b>Contenu</b><small>' + esc(xvSrcLabel(c)) + '</small></button>' +
+        '<button type="button" class="btn" data-xv="sheet:sens"><b>Sens</b><small>' + esc(xvSensLabel(c)) + '</small></button></div>' +
+        '<p class="rvsub">Façon de répondre</p><div class="xvmodes xvhm" role="group">' + md.map(function (x) { return '<button type="button" class="xvm' + (c.mode === x[0] ? ' on' : '') + '" data-xv="mode:' + x[0] + '"><span aria-hidden="true">' + x[1] + '</span>' + x[2] + '</button>'; }).join('') + '</div>' +
+        '<div class="xvdrows"><button type="button" class="btn" data-xv="sheet:more"><b>⚙️ Réglages</b><small>chrono, recettes, nombre de questions</small></button></div></details>';
+    }
+    h += '</div>';
+    $('stage').innerHTML = h; xvBarSync();
+    var dt = $('stage').querySelector('.xvdet'); if (dt) dt.addEventListener('toggle', function () { XV.homeOpen = dt.open; });
   }
   function xvBuild(force) {
     if (!user || !S) return;
@@ -31779,12 +31817,28 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
       var w = q && q.w ? q.w : (it && it.kind === 'word' ? (XV.curW || null) : null);
       if (w && XV.miss.indexOf(w) < 0) XV.miss.push(w);
     }
+    if (ok) xvPop();
     xvBarSync();
+  }
+  function xvPop() {                               // à chaque bonne réponse : une info à tour de rôle (série, reste à maîtriser…), discrète
+    var items = [];
+    try {
+      if (XV.streak >= 2) items.push('🔥 ' + XV.streak + ' d\'affilée');
+      var m = xvMaster(); if (m && m.total) items.push(m.left ? '🎯 ' + m.left + ' à maîtriser' : '🏆 sélection maîtrisée');
+      items.push('✔ ' + XV.ok + '/' + XV.n + ' réussies');
+      var di = xvDueInfo(); if (di && di.n) items.push('🔁 ' + di.n + ' à revoir aujourd\'hui');
+    } catch (e) {}
+    if (!items.length) return;
+    XV.popI = ((XV.popI || 0) + 1) % items.length;
+    var old = document.getElementById('xvPop'); if (old) old.remove();
+    var el = document.createElement('div'); el.id = 'xvPop'; el.setAttribute('role', 'status'); el.textContent = items[XV.popI];
+    document.body.appendChild(el); setTimeout(function () { if (el.parentNode) el.remove(); }, 2300);
   }
   function xvMode(m) {
     var c = revCfg(); if (c.mode === m) return;
     revSave({ mode: m });
     if (!xvLiveOn()) return;
+    if (sess.kind === 'xvhome') { xvHome(); return; }
     if (sess.kind === 'xvempty') { xvBuild(); return; }
     if (sess.answered) { sess.xvStale = true; xvBarSync(); return; }   // la correction reste visible ; le nouveau mode s'applique à la question suivante
     xvBuild({ w: XV.curW, k: XV.curK });
@@ -31793,10 +31847,10 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
   function xvSensLabel(c) { if (c.mode === 'draw' && c.what !== 'kanji') return c.src === 'kana' ? 'romaji → kana' : c.dir === 'fr2jp' ? '🇫🇷 → 書 je trace' : 'lecture → 書 je trace'; if (c.src === 'kana') return c.dir === 'fr2jp' ? 'romaji → kana' : 'kana → romaji'; return c.what === 'kanji' ? c.kt.map(function (x) { return x === 'sens' ? 'sens' : x === 'lect' ? 'lectures' : 'clés'; }).join(' + ') : REV_DIRN[c.dir] + (c.ctx === 'full' && c.mode === 'flash' ? ' · phrase entière' : c.ctx !== 'word' ? ' · phrase' : ''); }
   function xvBarSync() {
     var b = $('xvBar'); if (!b) return;
-    if (!xvLiveOn()) { b.hidden = true; return; }
+    if (!xvLiveOn() || sess.kind === 'xvhome') { b.hidden = true; return; }
     var c = revCfg(), md = [['qcm', '🔘', 'QCM'], ['type', '⌨️', 'Clavier'], ['draw', '✍️', 'Tracé'], ['flash', '🃏', 'Flashcard']], cur = c.mode;
     b.hidden = false;
-    b.innerHTML = '<div class="xvquick"><button type="button" class="xvq' + (XV.only && XV.onlyLbl === '☀️ Session du jour' ? ' on' : '') + '" data-xv="quick:daily">☀️ Session du jour</button><button type="button" class="xvq' + (XV.only && XV.onlyLbl === '🎯 Points faibles' ? ' on' : '') + '" data-xv="quick:weak">🎯 Points faibles</button></div><div class="xvpills"><button type="button" class="xvpill" data-xv="sheet:content">' + esc(xvSrcLabel(c)) + ' ▾</button><button type="button" class="xvpill" data-xv="sheet:sens">' + esc(xvSensLabel(c)) + ' ▾</button><button type="button" class="xvgear" data-xv="sheet:more" aria-label="Autres réglages">⚙️</button></div>' +
+    b.innerHTML = '<div class="xvquick"><button type="button" class="xvq xvqh" data-xv="home" aria-label="Accueil de Réviser">🏠</button><button type="button" class="xvq' + (XV.only && XV.onlyLbl === '☀️ Session du jour' ? ' on' : '') + '" data-xv="quick:daily">☀️ Session du jour</button><button type="button" class="xvq' + (XV.only && XV.onlyLbl === '🎯 Points faibles' ? ' on' : '') + '" data-xv="quick:weak">🎯 Points faibles</button></div><div class="xvpills"><button type="button" class="xvpill" data-xv="sheet:content">' + esc(xvSrcLabel(c)) + ' ▾</button><button type="button" class="xvpill" data-xv="sheet:sens">' + esc(xvSensLabel(c)) + ' ▾</button><button type="button" class="xvgear" data-xv="sheet:more" aria-label="Autres réglages">⚙️</button></div>' +
       '<div class="xvmodes" role="group" aria-label="Façon de répondre">' + md.map(function (x) { return '<button type="button" class="xvm' + (cur === x[0] ? ' on' : '') + '" data-xv="mode:' + x[0] + '"><span aria-hidden="true">' + x[1] + '</span>' + x[2] + '</button>'; }).join('') + '</div>' +
       '<div class="xvstat"><span class="xvs"><i>✔</i><b>' + XV.ok + '/' + XV.n + '</b><small>réussies</small></span><span class="xvs"><i>🔥</i><b>' + XV.streak + '</b><small>d\'affilée</small></span>' + (function () { var m = xvMaster(); return m.total ? '<button type="button" class="xvmast" data-xv="mast"><i>' + (m.left ? '🎯' : '🏆') + '</i><b>' + (m.left ? m.left : '') + '</b><small>' + (m.left ? 'à maîtriser' : 'sélection maîtrisée') + '</small><em class="xvpg" aria-hidden="true"><u style="width:' + Math.round(100 * m.done / m.total) + '%"></u></em></button>' : ''; })() + '</div>';
   }
@@ -31855,6 +31909,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
     }
     h += xvRecipeHTML();
     h += revSec('', 'Chrono par question', revChips('timer', c.timer, [[0, 'Aucun'], [30, '30 s'], [15, '15 s'], [8, '8 s']], 'c4'));
+    if (!kj) h += '<button type="button" class="btn" style="width:100%;margin-top:6px" data-xv="mast">🎯 Maîtrise de la sélection</button>';
     h += '<button type="button" class="btn primary" style="width:100%;margin-top:6px" data-xv="end">📊 Terminer · voir le bilan</button>';
     return h;
   }
@@ -31862,7 +31917,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
   function xvAfter() {
     var m = $('appModal'); if (!XV.sheet || !m || m.hidden || !xvLiveOn()) return;
     var b = $('xvSheetBody'); if (b) b.innerHTML = xvSheetHTML(XV.sheet);
-    XV.only = null; XV.onlyK = null; clearTimeout(XV.t); XV.t = setTimeout(function () { if (xvLiveOn()) xvBuild(); }, 350);
+    XV.only = null; XV.onlyK = null; clearTimeout(XV.t); XV.t = setTimeout(function () { if (!xvLiveOn()) return; if (sess.kind === 'xvhome') xvHome(); else xvBuild(); }, 350);
   }
   var RCP_KEYS = ['kx', 'src', 'what', 'kt', 'wks', 'jl', 'dir', 'ctx', 'furi', 'mode', 'n', 'timer', 'maxErr', 'kn'];
   function xvRecipeHTML() {
@@ -31885,6 +31940,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
     }
   }
   function xvEnd() {
+    try { clearTimeout(XV.t); } catch (e) {}
     var pct = XV.n ? Math.round(100 * XV.ok / XV.n) : 0, h = '<p><b>' + XV.ok + ' / ' + XV.n + '</b> bonnes réponses' + (XV.n ? ' (' + pct + ' %)' : '') + '</p>';
     if (XV.miss.length) h += '<div class="missbox"><b>À revoir (' + XV.miss.length + ')</b><ul>' + XV.miss.slice(0, 12).map(function (w) { return '<li>' + esc(w.mot + ' (' + w.disp + ') : ' + w.sens) + '</li>'; }).join('') + '</ul></div>';
     if (XV.missK.length) h += '<div class="missbox"><b>Kanjis à revoir (' + XV.missK.length + ')</b><ul>' + XV.missK.slice(0, 12).map(function (k) { return '<li>' + esc(k.k + ' : ' + k.sens) + '</li>'; }).join('') + '</ul></div>';
@@ -31902,6 +31958,10 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
     else if (a === 'fresh') { revSave({ src: 'cours' }); XV.only = null; xvBuild(); }
     else if (a === 'redoK') { revSave({ what: 'kanji', src: revCfg().src === 'kana' || revCfg().src === 'due' ? 'cours' : revCfg().src }); XV.onlyK = XV.missK.slice(); XV.missK = []; XV.n = 0; XV.ok = 0; XV.streak = 0; closeModal(); xvBuild(); }
     else if (a === 'quick:daily' || a === 'quick:weak') xvQuick(a.slice(6));
+    else if (a === 'home') xvHome();
+    else if (a === 'home:go') { XV.only = null; XV.onlyK = null; XV.onlyLbl = null; xvBuild(); }
+    else if (a === 'home:weak') xvQuick('weak');
+    else if (a === 'home:daily') { if (xvMixPool().length) xvQuick('daily'); else { toast('Rien de prévu aujourd\'hui : on lance ta sélection.'); XV.only = null; xvBuild(); } }
     else if (a.indexOf('rcp:') === 0) xvRecipe(a.split(':'));
     else if (a === 'reset') { XV.n = 0; XV.ok = 0; XV.streak = 0; XV.miss = []; XV.missK = []; XV.onlyK = null; XV.only = null; closeModal(); xvBarSync(); }
     else if (a === 'redo') { XV.onlyLbl = null; XV.only = XV.miss.slice(); XV.miss = []; XV.n = 0; XV.ok = 0; XV.streak = 0; closeModal(); xvBuild(); }
@@ -34798,7 +34858,7 @@ AIによる自動翻訳の精度は、この数年で飛躍的に高まった。
   });
 
   /* ===== v353 : installer l'application + mises à jour automatiques ===== */
-  var APP_V = 'v1092', pwaEv = null, pwaChecked = 0;
+  var APP_V = 'v1093', pwaEv = null, pwaChecked = 0;
   function pwaStandalone() { try { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (e) { return false; } }
   function pwaIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
   function pwaSync() { var b = document.querySelector('.pwalink'); if (b) b.hidden = pwaStandalone(); }
