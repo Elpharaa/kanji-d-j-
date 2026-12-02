@@ -7254,7 +7254,7 @@ body.xvmode .wrrev{padding:6px 14px;font-size:.8rem;margin:0}
 (function(){try{var el=document.getElementById('animebg');if(!el)return;var A={};try{A=JSON.parse(localStorage.getItem('kd.assets')||'{}')||{}}catch(x){}
 var at=+localStorage.getItem('kd.assets.at')||0,pers=!!localStorage.getItem('kd.wp.cur');if(!pers&&Date.now()-at>600000)el.classList.add('kdwait');
 var done=function(){el.classList.remove('kdwait')};setTimeout(done,2500);
-fetch('https://zpxkizajcgyshtqzahrq.supabase.co/rest/v1/site_assets?select=id,data&id=in.(bg_wide,bg_tall)',{headers:{apikey:'sb_publishable_7QzrmTqJDI6hk7gUn67rXw_MkmbCzqI'}}).then(function(r){return r.json()}).then(function(rows){
+var KH={apikey:'sb_publishable_7QzrmTqJDI6hk7gUn67rXw_MkmbCzqI'},KU='https://zpxkizajcgyshtqzahrq.supabase.co/rest/v1/site_assets?id=in.(bg_wide,bg_tall)&select=';fetch(KU+'id,updated_at',{headers:KH}).then(function(r){return r.json()}).then(function(m){var sig=JSON.stringify(m);if(Array.isArray(m)&&sig===localStorage.getItem('kd.bg.sig')&&(A.bg_wide||A.bg_tall))return 'same';return fetch(KU+'id,data',{headers:KH}).then(function(r){return r.json()}).then(function(rows){try{if(Array.isArray(rows))localStorage.setItem('kd.bg.sig',sig)}catch(x){}return rows})}).then(function(rows){if(rows==='same'){done();return}
 if(!Array.isArray(rows)){done();return}
 var o={};rows.forEach(function(r){if(r&&r.data)o[r.id]=r.data});
 if(window.kdAssetsMerge)window.kdAssetsMerge(o);else{try{var B=JSON.parse(localStorage.getItem('kd.assets')||'{}')||{};['bg_wide','bg_tall'].forEach(function(k){if(o[k])B[k]=o[k];else if(rows.length)delete B[k]});localStorage.setItem('kd.assets',JSON.stringify(B))}catch(x){}}
@@ -14284,6 +14284,46 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
     // Supabase demande un e-mail : on en fabrique un à partir du nom d'utilisateur.
     // L'utilisateur ne le voit jamais et aucun message n'est envoyé.
     function emailFor(name) { return sha(name.toLowerCase()).then(function (h) { return h.slice(0, 32) + '@kanjidojo.app'; }); }
+/* ÉCONOMIE DE TRAFIC (quota Supabase gratuit) : les photos de profil et les images du site sont gardées
+       sur l'appareil (Cache du navigateur) avec un numéro de version ; on ne les retélécharge que si elles ont changé. */
+    var KDAV = null;
+    function kdCache() { return window.caches ? caches.open('kd-data-cache') : Promise.reject(new Error('pas de cache')); }
+    function kdCacheGet(k) { return kdCache().then(function (c) { return c.match(new Request('./__kd_' + k)); }).then(function (r) { return r ? r.json() : null; }).catch(function () { return null; }); }
+    function kdCachePut(k, v) { return kdCache().then(function (c) { return c.put(new Request('./__kd_' + k), new Response(JSON.stringify(v), { headers: { 'Content-Type': 'application/json' } })); }).catch(function () {}); }
+    function kdFillAv(r) {
+      if (!r || r.error || !r.data) return r;
+      var rows = Array.isArray(r.data) ? r.data : [r.data];
+      if (!rows.some(function (x) { return x && 'avatar_v' in x; })) return r;
+      return (KDAV ? Promise.resolve(KDAV) : kdCacheGet('av').then(function (m) { return (KDAV = m || {}); })).then(function (M) {
+        var need = rows.filter(function (x) { return x && x.avatar_v && (!M[x.id] || M[x.id].v !== x.avatar_v); }).map(function (x) { return x.id; });
+        var chunks = []; for (var i = 0; i < need.length; i += 40) chunks.push(need.slice(i, i + 40));
+        return Promise.all(chunks.map(function (c) { return sb.from('profiles').select('id,avatar,avatar_v').in('id', c).then(function (q) { (q.data || []).forEach(function (p) { M[p.id] = { v: p.avatar_v, d: p.avatar || null }; }); }); })).then(function () {
+          rows.forEach(function (x) { if (x) x.avatar = x.avatar_v ? ((M[x.id] && M[x.id].d) || null) : null; });
+          if (need.length) kdCachePut('av', M);
+          return r;
+        });
+      }).catch(function () { return r; });
+    }
+    /* images du site (table site_assets) : liste légère (id + date), puis seulement les images nouvelles ou modifiées */
+    function kdAssetsSync(hist) {
+      var key = hist ? 'hassets' : 'assets', q = sb.from('site_assets').select('id,updated_at');
+      q = hist ? q.like('id', 'hist:%') : q.not('id', 'like', 'hist:%');
+      return q.then(function (r) {
+        if (r.error) throw r.error;
+        var meta = r.data || [];
+        return kdCacheGet(key).then(function (C) {
+          C = C || {};
+          var need = meta.filter(function (m) { return !C[m.id] || C[m.id].u !== (m.updated_at || '') || C[m.id].d == null; }).map(function (m) { return m.id; });
+          var chunks = []; for (var i = 0; i < need.length; i += 25) chunks.push(need.slice(i, i + 25));
+          return Promise.all(chunks.map(function (c) { return sb.from('site_assets').select('id,data,updated_at').in('id', c).then(function (q2) { if (q2.error) throw q2.error; (q2.data || []).forEach(function (a) { C[a.id] = { u: a.updated_at || '', d: a.data }; }); }); })).then(function () {
+            var out = {}, rows = [];
+            meta.forEach(function (m) { if (C[m.id]) { out[m.id] = C[m.id]; rows.push({ id: m.id, data: C[m.id].d }); } });
+            if (need.length || Object.keys(C).length !== meta.length) kdCachePut(key, out);
+            return rows;
+          });
+        });
+      });
+    }
     function profile(id) {
       return sb.from('profiles').select('username,avatar').eq('id', id).single().then(function (r) {
         if (r.error) throw r.error;
@@ -14326,8 +14366,8 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
       reportsList: function () { return sb.from('error_reports').select('id,kind,ref,shown,comment,app_v,done,created_at').order('done', { ascending: true }).order('created_at', { ascending: false }).limit(100).then(function (r) { if (r.error) throw r.error; return r.data || []; }); },
       reportDone: function (id, v) { return sb.from('error_reports').update({ done: !!v }).eq('id', id).then(function (r) { if (r.error) throw r.error; return true; }); },
       reportDel: function (id) { return sb.from('error_reports').delete().eq('id', id).then(function (r) { if (r.error) throw r.error; return true; }); },
-      hassetsLoad: function () { return sb.from('site_assets').select('id,data').like('id', 'hist:%').then(function (r) { if (r.error) throw r.error; return r.data || []; }); },
-      assetsLoad: function () { return sb.from('site_assets').select('id,data').not('id', 'like', 'hist:%').then(function (r) { if (r.error) throw r.error; return r.data || []; }); },
+      hassetsLoad: function () { return kdAssetsSync(true); },
+      assetsLoad: function () { return kdAssetsSync(false); },
       assetSave: function (id, data, uid) { return sb.from('site_assets').upsert({ id: id, data: data, updated_at: new Date().toISOString(), updated_by: uid || null }).then(function (r) { if (r.error) throw r.error; }); },
       assetDelete: function (id) { return sb.from('site_assets').delete().eq('id', id).then(function (r) { if (r.error) throw r.error; }); },
       pushSave: function (row) { return sb.from('push_subs').upsert(row).then(function (r) { if (r.error) throw r.error; }); },
@@ -14362,7 +14402,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
         return sb.from('profiles').update({ avatar: avatar }).eq('id', u.id).then(function (r) { if (r.error) throw r.error; });
       },
       fetchBoard: function (u) {
-        return sb.from('profiles').select('id,username,avatar,xp', { count: 'exact' }).order('xp', { ascending: false }).limit(BOARD_LIMIT).then(function (r) {
+        return sb.from('profiles').select('id,username,avatar_v,xp', { count: 'exact' }).order('xp', { ascending: false }).limit(BOARD_LIMIT).then(kdFillAv).then(function (r) {
           if (r.error) throw r.error;
           var rows = r.data.map(function (x) { return { id: x.id, name: x.username, avatar: x.avatar, xp: x.xp }; });
           var total = r.count || rows.length;
@@ -14375,7 +14415,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
       },
       fetchProfile: function (id) {
         function plain(r) { if (r.error || !r.data) throw (r.error || new Error('inconnu')); return { id: r.data.id, name: r.data.username, avatar: r.data.avatar, xp: r.data.xp || 0, stats: r.data.stats || null }; }
-        return sb.from('profiles').select('id,username,avatar,xp,stats').eq('id', id).maybeSingle().then(function (r) {
+        return sb.from('profiles').select('id,username,avatar_v,xp,stats').eq('id', id).maybeSingle().then(kdFillAv).then(function (r) {
           if (r.error && /stats|column/i.test(r.error.message || '')) return sb.from('profiles').select('id,username,avatar,xp').eq('id', id).maybeSingle().then(plain);
           return plain(r);
         });
@@ -14393,7 +14433,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
           var rows = (r.data || []).map(function (x) { return { rid: x.id, other: x.requester === uid ? x.addressee : x.requester, mine: x.requester === uid, status: x.status }; });
           if (!rows.length) return { rows: [], names: {}, calls: [] };
           var ids = rows.map(function (o) { return o.other; }), acc = rows.filter(function (o) { return o.status === 'accepted'; }).map(function (o) { return o.other; }), since = new Date(Date.now() - 3 * 3600 * 1000).toISOString();
-          return Promise.all([sb.from('profiles').select('id,username,avatar').in('id', ids), acc.length ? sb.from('friend_calls').select('user_id,called_at').in('user_id', acc).gte('called_at', since) : Promise.resolve({ data: [] })]).then(function (z) {
+          return Promise.all([sb.from('profiles').select('id,username,avatar_v').in('id', ids).then(kdFillAv), acc.length ? sb.from('friend_calls').select('user_id,called_at').in('user_id', acc).gte('called_at', since) : Promise.resolve({ data: [] })]).then(function (z) {
             var names = {}; ((z[0] && z[0].data) || []).forEach(function (p) { names[p.id] = { name: p.username, avatar: p.avatar }; });
             var calls = ((z[1] && z[1].data) || []).map(function (c) { return { id: c.user_id, at: c.called_at }; });
             return { rows: rows, names: names, calls: calls };
@@ -14423,13 +14463,13 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
         return sb.from('profiles').select('id,nf:stats->>nf,fr:stats->>fr').in('id', ids).then(function (r) { var m = {}; window.__FRM = window.__FRM || {}; (r.data || []).forEach(function (x) { if (x.nf || x.fr) { m[x.id] = x.nf || ''; if (x.fr) window.__FRM[x.id] = x.fr; } }); return m; });
       },
       fetchWeekly: function () {
-        return sb.from('profiles').select('id,username,avatar,stats').order('updated_at', { ascending: false }).limit(300).then(function (r) {
+        return sb.from('profiles').select('id,username,avatar_v,stats').order('updated_at', { ascending: false }).limit(300).then(kdFillAv).then(function (r) {
           if (r.error) throw r.error;
           return r.data.map(function (x) { return { id: x.id, name: x.username, avatar: x.avatar, wc: x.stats && x.stats.wc || null }; });
         });
       },
       rpc: function (name, args) { return sb.rpc(name, args || {}).then(function (r) { if (r.error) throw r.error; return r.data; }); },
-      avatars: function (ids) { return sb.from('profiles').select('id,avatar').in('id', ids).then(function (r) { var m = {}; (r.data || []).forEach(function (x) { m[x.id] = x.avatar || null; }); return m; }); },
+      avatars: function (ids) { return sb.from('profiles').select('id,avatar_v').in('id', ids).then(kdFillAv).then(function (r) { var m = {}; (r.data || []).forEach(function (x) { m[x.id] = x.avatar || null; }); return m; }); },
       subscribe: function (cb, onStatus) {
         var ch = sb.channel('profiles-live').on('postgres_changes', { event: '*', schema: 'public', table: 'profiles' }, cb)
           .subscribe(function (st) { if (onStatus) onStatus(st === 'SUBSCRIBED'); });
@@ -34683,7 +34723,7 @@ AIによる自動翻訳の精度は、この数年で飛躍的に高まった。
   });
 
   /* ===== v353 : installer l'application + mises à jour automatiques ===== */
-  var APP_V = 'v1082', pwaEv = null, pwaChecked = 0;
+  var APP_V = 'v1083', pwaEv = null, pwaChecked = 0;
   function pwaStandalone() { try { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (e) { return false; } }
   function pwaIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
   function pwaSync() { var b = document.querySelector('.pwalink'); if (b) b.hidden = pwaStandalone(); }
