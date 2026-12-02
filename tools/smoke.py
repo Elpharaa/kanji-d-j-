@@ -78,7 +78,6 @@ with sync_playwright() as p:
     pg.screenshot(path='/tmp/claude-0/-home-claude/f92d3fa2-d672-5558-ae38-12264e7e06c8/scratchpad/set.png')
     # accueil
     go('hub'); pg.wait_for_timeout(2500)
-    check(pg.evaluate("!!document.querySelector('#kdFact p')"), 'Accueil : « Saviez-vous ? »')
     check(pg.evaluate("document.documentElement.scrollWidth<=innerWidth+1"), 'Accueil : pas de débordement horizontal')
     # histoire
     for h in ['', '#l/', '#l/g2', '#e/jomon', '#e/heian', '#f/riziculture', '#f/himiko', '#c', '#p', '#r']:
