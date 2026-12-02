@@ -7561,7 +7561,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
       <button class="btn" id="btnSfx" type="button">Couper les sons</button>
       <p class="small muted" style="margin:12px 0 4px"><b>Fond animé</b> <small>(une année complète qui défile pendant que tu révises)</small></p>
       <p class="small muted" style="margin:6px 0 2px">Rythme</p>
-      <div class="rvseg c2" id="sceneClock" role="group" aria-label="Rythme"><button type="button" class="rvchip" data-scene-c="fast">⏩ Accéléré <small>1 jour = 40 s · 1 an = 4 min</small></button><button type="button" class="rvchip" data-scene-c="real">🕒 Heure réelle</button></div>
+      <div class="rvseg c2" id="sceneClock" role="group" aria-label="Rythme"><button type="button" class="rvchip" data-scene-c="fast">⏩ Accéléré <small>1 jour = 20 min comme Minecraft · 1 an = 40 min</small></button><button type="button" class="rvchip" data-scene-c="real">🕒 Heure réelle</button></div>
       <p class="small muted" style="margin:6px 0 2px">Saison</p>
       <div class="rvseg c3" id="sceneSeason" role="group" aria-label="Saison"><button type="button" class="rvchip" data-scene-s="auto">Auto</button><button type="button" class="rvchip" data-scene-s="spring">🌸 Printemps</button><button type="button" class="rvchip" data-scene-s="summer">☀️ Été</button><button type="button" class="rvchip" data-scene-s="autumn">🍁 Automne</button><button type="button" class="rvchip" data-scene-s="winter">❄️ Hiver</button></div>
       <p class="small muted" style="margin:8px 0 2px">Moment de la journée</p>
@@ -34907,7 +34907,7 @@ AIによる自動翻訳の精度は、この数年で飛躍的に高まった。
   });
 
   /* ===== v353 : installer l'application + mises à jour automatiques ===== */
-  var APP_V = 'v1100', pwaEv = null, pwaChecked = 0;
+  var APP_V = 'v1101', pwaEv = null, pwaChecked = 0;
   function pwaStandalone() { try { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (e) { return false; } }
   function pwaIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
   function pwaSync() { var b = document.querySelector('.pwalink'); if (b) b.hidden = pwaStandalone(); }

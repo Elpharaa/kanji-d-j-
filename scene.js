@@ -41,7 +41,7 @@
 
   /* horloge : par défaut une journée dure DAY_S secondes et une année YEAR_S secondes, pour tout voir pendant une séance.
      Réglable : kd_clock = real pour suivre la vraie date et la vraie heure. */
-  var SE = ['spring', 'summer', 'autumn', 'winter'], DAY_S = 40, YEAR_S = 240;
+  var SE = ['spring', 'summer', 'autumn', 'winter'], DAY_S = 1200, YEAR_S = 2400;
   /* départ : printemps, début de matinée, à l'ouverture de l'appli (gardé pour la session) */
   var ORIG = (function () { try { var v = +sessionStorage.getItem('kd_t0'); if (v) return v; v = Date.now(); sessionStorage.setItem('kd_t0', v); return v; } catch (e) { return Date.now(); } })();
   function el() { return (Date.now() - ORIG) / 1000; }
