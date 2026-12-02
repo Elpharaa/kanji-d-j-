@@ -22427,7 +22427,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
     sess.i++; sess.answered = false; sess.revealed = false; sess.fails = 0; sess.strokes = []; sess.cur = null; clearTimeout(sess.autoT);
     if (sess.i >= sess.items.length) { wrFinish(); return; }
     var it = sess.items[sess.i], chars = Array.from(it.mot), n = chars.length;
-    var W = Math.max(220, Math.min(380, ($('stage').clientWidth || 340) - 8)), cs = Math.min(Math.max(170, Math.min(W, (window.innerHeight || 700) - 400)), Math.floor(W / n)), pw = cs * n;   // zone de tracé la plus grande possible
+    var W = Math.max(220, Math.min(900, ($('stage').clientWidth || 340) - 8)), cs = Math.min(Math.max(170, Math.min(W, (window.innerHeight || 700) - (window.innerWidth >= 900 ? 380 : 440))), Math.floor(W / n)), pw = cs * n;   // zone de tracé la plus grande possible
     sess.chars = chars; sess.cs = cs; sess.pw = pw; renderBars();
     $('stageInfo').textContent = (sess.review ? 'Révision du tracé · ' : 'Écriture libre · ') + (sess.i + 1) + ' / ' + sess.items.length + ' · réussis ' + sess.ok;
     $('stage').innerHTML = '<div class="wrbox"><p class="wrlab">' + (it.kind === 'kanji' ? 'Écris le kanji qui se lit' : (it.lab || 'Écris le mot qui se lit')) + '</p><div class="wrread' + (it.kind === 'kanji' ? ' kj' : '') + '">' + esc(it.read) + '</div>' +
@@ -34734,7 +34734,7 @@ AIによる自動翻訳の精度は、この数年で飛躍的に高まった。
   });
 
   /* ===== v353 : installer l'application + mises à jour automatiques ===== */
-  var APP_V = 'v1084', pwaEv = null, pwaChecked = 0;
+  var APP_V = 'v1085', pwaEv = null, pwaChecked = 0;
   function pwaStandalone() { try { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (e) { return false; } }
   function pwaIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
   function pwaSync() { var b = document.querySelector('.pwalink'); if (b) b.hidden = pwaStandalone(); }
