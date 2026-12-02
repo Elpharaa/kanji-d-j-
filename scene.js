@@ -41,7 +41,7 @@
 
   /* horloge : par défaut une journée dure DAY_S secondes et une année YEAR_S secondes, pour tout voir pendant une séance.
      Réglable : kd_clock = real pour suivre la vraie date et la vraie heure. */
-  var SE = ['spring', 'summer', 'autumn', 'winter'], DAY_S = 1200, YEAR_S = 2400;
+  var SE = ['spring', 'summer', 'autumn', 'winter'], DAY_S = 2400, YEAR_S = 4800;
   /* départ : printemps, début de matinée, à l'ouverture de l'appli (gardé pour la session) */
   var ORIG = (function () { try { var v = +sessionStorage.getItem('kd_t0'); if (v) return v; v = Date.now(); sessionStorage.setItem('kd_t0', v); return v; } catch (e) { return Date.now(); } })();
   function el() { return (Date.now() - ORIG) / 1000; }
@@ -139,23 +139,6 @@
     if (nf > 0.25) for (i = 0; i < stars.length; i++) {
       var st = stars[i], a = (nf - 0.25) / 0.75 * (0.45 + 0.55 * Math.sin(t * st.sp + st.ph) * 0.5 + 0.275);
       ctx.fillStyle = 'rgba(255,250,235,' + Math.max(0, Math.min(1, a)) + ')'; ctx.beginPath(); ctx.arc(st.x * W, st.y * H, st.r, 0, 6.283); ctx.fill();
-    }
-    /* soleil / lune */
-    var sx, sy, tt;
-    if (h >= 5.5 && h <= 19.5) {
-      tt = (h - 5.5) / 14; sx = W * (0.12 + 0.76 * tt); sy = H * (0.5 - 0.4 * Math.sin(Math.PI * tt));
-      var sunA = nf > 0.6 ? 0 : 1 - nf, warm = h < 8 || h > 17 ? [255, 190, 130] : [255, 244, 200];
-      var gr = ctx.createRadialGradient(sx, sy, 0, sx, sy, H * 0.22); gr.addColorStop(0, rgb(warm, 0.85 * sunA)); gr.addColorStop(0.18, rgb(warm, 0.35 * sunA)); gr.addColorStop(1, rgb(warm, 0));
-      ctx.fillStyle = gr; ctx.fillRect(0, 0, W, H);
-      ctx.fillStyle = rgb([255, 252, 235], 0.95 * sunA); ctx.beginPath(); ctx.arc(sx, sy, Math.min(W, H) * 0.035, 0, 6.283); ctx.fill();
-    }
-    if (nf > 0.3) {
-      tt = (h >= 18 ? h - 18 : h + 6) / 12.5; tt = Math.max(0, Math.min(1, tt));
-      sx = W * (0.14 + 0.72 * tt); sy = H * (0.46 - 0.34 * Math.sin(Math.PI * tt));
-      var mA = Math.min(1, (nf - 0.3) / 0.5), mg = ctx.createRadialGradient(sx, sy, 0, sx, sy, H * 0.16);
-      mg.addColorStop(0, 'rgba(235,235,255,' + 0.5 * mA + ')'); mg.addColorStop(1, 'rgba(235,235,255,0)'); ctx.fillStyle = mg; ctx.fillRect(0, 0, W, H);
-      var mr = Math.min(W, H) * 0.03; ctx.fillStyle = 'rgba(250,248,235,' + 0.95 * mA + ')'; ctx.beginPath(); ctx.arc(sx, sy, mr, 0, 6.283); ctx.fill();
-      ctx.fillStyle = rgb(S.c[0], 0.55 * mA); ctx.beginPath(); ctx.arc(sx + mr * 0.45, sy - mr * 0.15, mr * 0.85, 0, 6.283); ctx.fill();   // croissant
     }
     /* nuages */
     var cc = nf > 0.5 ? mix(S.c[1], [255, 255, 255], 0.25) : [255, 255, 255], cs = se === 'summer' ? 1.15 : se === 'winter' ? 0.85 : 1;
