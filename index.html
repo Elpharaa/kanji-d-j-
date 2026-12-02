@@ -31444,8 +31444,8 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
       q.prompt = 'Comment dit-on ceci en japonais ?'; q.hint = 'Écris le mot en japonais (kana, romaji ou kanji)'; q.ph = 'ex. nihon';
       q.check = function (v) { return checkReading(v, w) || toHira(normJP(v)) === toHira(normJP(w.mot)); };
       q.correct = w.mot + (w.disp && w.disp !== w.mot ? ' (' + w.disp + ')' : '');
-      if (sent && sent.fr) { q.big = sent.fr; q.bigCls = ' sent'; q.bigHTML = frMark(sent.fr, w.sens) || undefined; q.sub = sent.full.replace(w.mot, '＿＿＿'); q.subHTML = revBlank(sent.full, w.mot); q.prompt = 'Quel mot manque dans la phrase japonaise ?'; q.hint = q.prompt; }
-      if (mcq) { q.fmt = 'mcq'; q.correct = w.mot; q.options = takeOptions(w.mot, [fakes(w), shuffle(trapWords(w, 8)).map(function (x) { return x.mot; })]); q.type = 'ortho'; q.big = (sent && sent.fr) ? sent.fr : w.sens; if (sent && sent.fr) { q.bigHTML = frMark(sent.fr, w.sens) || undefined; q.sub = sent.full.replace(w.mot, '＿＿＿'); q.subHTML = revBlank(sent.full, w.mot); q.prompt = 'Quel mot manque dans la phrase japonaise ?'; } }
+      if (sent && sent.fr) { q.big = sent.fr; q.bigCls = ' sent'; q.bigHTML = frMark(sent.fr, w.sens) || undefined; q.sub = ''; q.subHTML = undefined; q.card = sent.full + ' · ' + q.card; q.prompt = 'Écris en japonais le mot surligné'; q.hint = q.prompt; }
+      if (mcq) { q.fmt = 'mcq'; q.correct = w.mot; q.options = takeOptions(w.mot, [fakes(w), shuffle(trapWords(w, 8)).map(function (x) { return x.mot; })]); q.type = 'ortho'; q.big = (sent && sent.fr) ? sent.fr : w.sens; if (sent && sent.fr) { q.bigHTML = frMark(sent.fr, w.sens) || undefined; q.sub = ''; q.subHTML = undefined; q.card = sent.full + ' · ' + q.card; q.prompt = 'Écris en japonais le mot surligné'; } }
     } else {
       q = buildQ(w, c.dir === 'read' ? 'lecture' : 'sens', mcq ? 'mcq' : 'input');
       if (sent) {
@@ -34793,7 +34793,7 @@ AIによる自動翻訳の精度は、この数年で飛躍的に高まった。
   });
 
   /* ===== v353 : installer l'application + mises à jour automatiques ===== */
-  var APP_V = 'v1088', pwaEv = null, pwaChecked = 0;
+  var APP_V = 'v1089', pwaEv = null, pwaChecked = 0;
   function pwaStandalone() { try { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (e) { return false; } }
   function pwaIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
   function pwaSync() { var b = document.querySelector('.pwalink'); if (b) b.hidden = pwaStandalone(); }
