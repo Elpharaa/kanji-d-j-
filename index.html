@@ -7184,6 +7184,7 @@ body.xvmode #vSession{padding-bottom:96px}
 body.xvmode #fb .aids{flex-wrap:nowrap}body.xvmode #fb .aidbtn{white-space:nowrap;padding:6px 4px;font-size:.72rem}
 body.xvmode #fb .fbans{font:800 1.9rem/1.2 var(--font-brush,serif);text-align:center;margin:4px 0 6px;word-break:break-word}
 body.xvmode #fb .fbans ruby rt{font-size:.5em}
+.fbsay{cursor:pointer}.fbsay::after{content:' 🔊';font-size:.5em;opacity:.65;vertical-align:middle}
 body.xvmode #fb .fbwhen{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0 2px;padding:7px 10px;border-radius:12px;background:rgba(255,255,255,.75)}
 .fbwhen .fbwl{font-size:.78rem;opacity:.8}.fbwhen>b{font-size:1.05rem;margin-left:auto}
 .fbwhen .fbdots{display:flex;gap:3px;flex-basis:100%}.fbwhen .fbdots i{flex:1;height:6px;border-radius:3px;background:rgba(0,0,0,.12)}
@@ -16328,8 +16329,8 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
     var fb = $('fb'), tag = q.tag ? ' (' + q.tag + ')' : '';
     fb.className = 'fb ' + (ok ? 'good' : 'bad');
     fb.innerHTML = (ok
-      ? '<b>Bonne réponse !' + (r.bonus ? ' Combo !' : '') + '</b>' + (sess && sess.live ? '<div class="fbans">' + esc(q.correct) + '</div>' : '')
-      : (sess && sess.live ? '<b>Raté — la réponse :</b><div class="fbans">' + esc(q.correct) + '</div>' : '<b>Raté. Réponse : ' + esc(q.correct) + '</b>')) + esc(q.card + tag) + (romOn() && q.w && q.w.lecture ? ' · ' + esc(romOf(q.w.lecture)) : '') + (q.extra ? '<br>' + esc(q.extra) : '') + (note ? fbNote(note, q, ok) : '') + (q.w ? aidsHTML(q.w) : '') + '';
+      ? '<b>Bonne réponse !' + (r.bonus ? ' Combo !' : '') + '</b>' + (sess && sess.live ? '<div class="fbans' + (q.w ? ' fbsay' : '') + '">' + esc(q.correct) + '</div>' : '')
+      : (sess && sess.live ? '<b>Raté — la réponse :</b><div class="fbans' + (q.w ? ' fbsay' : '') + '">' + esc(q.correct) + '</div>' : '<b>Raté. Réponse : ' + esc(q.correct) + '</b>')) + esc(q.card + tag) + (romOn() && q.w && q.w.lecture ? ' · ' + esc(romOf(q.w.lecture)) : '') + (q.extra ? '<br>' + esc(q.extra) : '') + (note ? fbNote(note, q, ok) : '') + (q.w ? aidsHTML(q.w) : '') + '';
     try { fb.insertAdjacentHTML('beforeend', errFbHTML(q.key)); } catch (e) {}
     if (sess && sess.live) { try { var ad = fb.querySelector('.aids'); if (!ad) { ad = document.createElement('div'); ad.className = 'aids'; fb.appendChild(ad); } ad.insertAdjacentHTML('afterbegin', '<button type="button" class="aidbtn" data-furx="1" aria-pressed="' + (S.furiSess ? 'true' : 'false') + '">あ Furigana ' + (S.furiSess ? 'activés' : 'masqués') + '</button>'); if (S.furiSess) furRun(); } catch (e) {} }
     fb.hidden = false;
@@ -26446,6 +26447,10 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
       syn.speak(u);
     } catch (e) {}
   }
+  document.addEventListener('click', function (e) {          // toucher la réponse affichée = la réécouter
+    var b = e.target.closest && e.target.closest('.fbsay'); if (!b || !sess || !sess.q || !sess.q.w) return;
+    var q = sess.q, t = q.sayJa || q.w.lecture || q.w.disp; if (t) aidSpeak(t, 0.85);
+  });
   function autoSay(q, when) {                      // audio automatique : à l'apparition (si le japonais est visible) et à la validation
     try {
       if (!q || !q.w || !aidPref('sp')) return;
@@ -31848,7 +31853,6 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
       h += revSec('', 'Le mot dans une phrase ?', revChips('ctx', c.ctx, [['word', 'Mot seul'], ['sent', 'Mot dans une phrase'], ['full', 'Phrase entière']], 'c3'), c.ctx !== 'word' ? revWithSent(pool).length + ' mot(s) sur ' + pool.length + ' ont une phrase ; les autres sont posés seuls.' + (c.ctx === 'full' ? ' « Phrase entière » : en mode Carte, tu traduis toute la phrase.' : '') : '');
       return h;
     }
-    h += revSec('', 'Furigana', revChips('furi', c.furi ? 1 : 0, [[1, 'Avec'], [0, 'Sans']], 'c2'));
     h += xvRecipeHTML();
     h += revSec('', 'Chrono par question', revChips('timer', c.timer, [[0, 'Aucun'], [30, '30 s'], [15, '15 s'], [8, '8 s']], 'c4'));
     h += '<button type="button" class="btn primary" style="width:100%;margin-top:6px" data-xv="end">📊 Terminer · voir le bilan</button>';
@@ -34794,7 +34798,7 @@ AIによる自動翻訳の精度は、この数年で飛躍的に高まった。
   });
 
   /* ===== v353 : installer l'application + mises à jour automatiques ===== */
-  var APP_V = 'v1091', pwaEv = null, pwaChecked = 0;
+  var APP_V = 'v1092', pwaEv = null, pwaChecked = 0;
   function pwaStandalone() { try { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (e) { return false; } }
   function pwaIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
   function pwaSync() { var b = document.querySelector('.pwalink'); if (b) b.hidden = pwaStandalone(); }
