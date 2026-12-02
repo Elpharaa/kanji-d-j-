@@ -24108,6 +24108,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
     }
   }
   function coachShow(i) {
+    coachEnd(true); return;
     var d = coachBuild(); coachI = i; var s = COACH[i];
     var cur = !$('vProfil').hidden ? 'profil' : !$('vHub').hidden ? 'hub' : '';
     if (s.go && cur !== s.go) { go(s.go); }
@@ -24766,6 +24767,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
   };
   function tipSeen(key) { return !!(S && S.tips && S.tips[key]); }
   function tipHTML(key, text) {
+    return '';
     if (!S || tipSeen(key)) return '';
     return '<div class="archtip" data-tip="' + key + '"><span class="atm">' + mascotHTML() + '</span><div class="atb"><b>Asahi</b><p>' + text + '</p><button type="button" class="btn" data-tipx="' + key + '">Compris</button></div></div>';
   }
@@ -31110,8 +31112,8 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
   function djSections() {
     var st = (S && S.djSec) || {}, TOP = { rv: 1, jlpt: 1, daily: 1, dico: 1, clz: 1, err: 1 };
     var h = '<div class="djheros">' + ['rv'].map(function (k) { return djTile(k).replace('mode gamecard djt', 'mode gamecard djt djhero'); }).join('') + '</div>' +
-      '<div class="djrow2">' + ['jlpt', 'daily'].map(djTile).join('') + '</div>' +
-      '<div class="djrow2">' + ['clz', 'err'].map(djTile).join('') + '</div>';
+      '<div class="djrow2">' + ['daily', 'err'].map(djTile).join('') + '</div>' +
+      '';
     // sections rangées par utilité : vocabulaire, jeux, lecture, bases
     h += [2, 0, 3, 1].map(function (i, rank) {
       var s = DJ_SECS[i]; if (!s) return '';
@@ -33992,7 +33994,7 @@ AIによる自動翻訳の精度は、この数年で飛躍的に高まった。
   });
 
   /* ===== v353 : installer l'application + mises à jour automatiques ===== */
-  var APP_V = 'v1045', pwaEv = null, pwaChecked = 0;
+  var APP_V = 'v1046', pwaEv = null, pwaChecked = 0;
   function pwaStandalone() { try { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (e) { return false; } }
   function pwaIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
   function pwaSync() { var b = document.querySelector('.pwalink'); if (b) b.hidden = pwaStandalone(); }
