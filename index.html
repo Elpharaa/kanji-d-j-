@@ -31848,7 +31848,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
     if (!xvLiveOn() || sess.kind === 'xvhome') { b.hidden = true; return; }
     var c = revCfg(), md = [['qcm', '🔘', 'QCM'], ['type', '⌨️', 'Clavier'], ['draw', '✍️', 'Tracé'], ['flash', '🃏', 'Flashcard']], cur = c.mode;
     b.hidden = false;
-    b.innerHTML = '<div class="xvquick"><button type="button" class="xvq xvqh" data-xv="home" aria-label="Accueil de Réviser">🏠</button><button type="button" class="xvq' + (XV.only && XV.onlyLbl === '☀️ Session du jour' ? ' on' : '') + '" data-xv="quick:daily">☀️ Session du jour</button><button type="button" class="xvq' + (XV.only && XV.onlyLbl === '🎯 Points faibles' ? ' on' : '') + '" data-xv="quick:weak">🎯 Points faibles</button></div><div class="xvpills"><button type="button" class="xvpill" data-xv="sheet:content">' + esc(xvSrcLabel(c)) + ' ▾</button><button type="button" class="xvpill" data-xv="sheet:sens">' + esc(xvSensLabel(c)) + ' ▾</button><button type="button" class="xvgear" data-xv="sheet:more" aria-label="Autres réglages">⚙️</button></div>' +
+    b.innerHTML = '<div class="xvpills"><button type="button" class="xvpill" data-xv="sheet:content">' + esc(xvSrcLabel(c)) + ' ▾</button><button type="button" class="xvpill" data-xv="sheet:sens">' + esc(xvSensLabel(c)) + ' ▾</button><button type="button" class="xvgear xvstar" data-xv="sheet:rcp" aria-label="Mes réglages perso">⭐</button><button type="button" class="xvgear" data-xv="sheet:more" aria-label="Autres réglages">⚙️</button></div>' +
       '<div class="xvmodes" role="group" aria-label="Façon de répondre">' + md.map(function (x) { return '<button type="button" class="xvm' + (cur === x[0] ? ' on' : '') + '" data-xv="mode:' + x[0] + '"><span aria-hidden="true">' + x[1] + '</span>' + x[2] + '</button>'; }).join('') + '</div>' +
       '<div class="xvstat"><span class="xvs"><i>✔</i><b>' + XV.ok + '/' + XV.n + '</b><small>réussies</small></span><span class="xvs"><i>🔥</i><b>' + XV.streak + '</b><small>d\'affilée</small></span>' + (function () { var m = xvMaster(); return m.total ? '<button type="button" class="xvmast" data-xv="mast"><i>' + (m.left ? '🎯' : '🏆') + '</i><b>' + (m.left ? m.left : '') + '</b><small>' + (m.left ? 'à maîtriser' : 'sélection maîtrisée') + '</small><em class="xvpg" aria-hidden="true"><u style="width:' + Math.round(100 * m.done / m.total) + '%"></u></em></button>' : ''; })() + '</div>';
   }
@@ -31879,6 +31879,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
   }
   function xvSheetHTML(k) {
     var c = revCfg(), kj = c.what === 'kanji', h = '', pool = revPool(c);
+    if (k === 'rcp') return '<p class="rvnote" style="margin:0 0 8px">Enregistre ta façon de réviser (contenu, sens, mode, chrono…) et retrouve-la en un tap.</p>' + xvRecipeHTML();
     if (k === 'content') {
       var src = revChips('src', c.src, [['cours', '📚<br>Cours'], ['jlpt', '🎌<br>JLPT'], ['kana', 'あ<br>Kana'], ['due', '🔁<br>À revoir <small>' + xvDueInfo().n + '</small>']], 'c4');
       if (c.src === 'kana') {
@@ -31911,7 +31912,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
     h += '<button type="button" class="btn primary" style="width:100%;margin-top:6px" data-xv="end">📊 Terminer · voir le bilan</button>';
     return h;
   }
-  function xvSheet(k) { XV.sheet = k; openModal(k === 'content' ? 'Contenu' : k === 'sens' ? 'Sens' : 'Réglages', '<div id="xvSheetBody">' + xvSheetHTML(k) + '</div>'); }
+  function xvSheet(k) { XV.sheet = k; openModal(k === 'content' ? 'Contenu' : k === 'sens' ? 'Sens' : k === 'rcp' ? 'Mes réglages perso' : 'Réglages', '<div id="xvSheetBody">' + xvSheetHTML(k) + '</div>'); }
   function xvAfter() {
     var m = $('appModal'); if (!XV.sheet || !m || m.hidden || !xvLiveOn()) return;
     var b = $('xvSheetBody'); if (b) b.innerHTML = xvSheetHTML(XV.sheet);
@@ -31924,7 +31925,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
       '<div class="xvrcp"><input type="text" id="xvRcpName" maxlength="24" placeholder="Nom (ex. Kanji S3 · clavier)" autocomplete="off"><button type="button" class="btn primary" data-xv="rcp:save">Enregistrer</button></div></section>';
   }
   function xvRecipe(p) {
-    S.recipes = S.recipes || []; var body = function () { var b = $('xvSheetBody'); if (b) b.innerHTML = xvSheetHTML('more'); };
+    S.recipes = S.recipes || []; var body = function () { var b = $('xvSheetBody'); if (b) b.innerHTML = xvSheetHTML(XV.sheet === 'rcp' ? 'rcp' : 'more'); };
     if (p[1] === 'save') {
       if (S.recipes.length >= 12) { toast('12 recettes maximum : supprime-en une.'); return; }
       var c = revCfg(), o = {}, inp = $('xvRcpName'); RCP_KEYS.forEach(function (k) { o[k] = Array.isArray(c[k]) ? c[k].slice() : c[k]; });
@@ -34856,7 +34857,7 @@ AIによる自動翻訳の精度は、この数年で飛躍的に高まった。
   });
 
   /* ===== v353 : installer l'application + mises à jour automatiques ===== */
-  var APP_V = 'v1095', pwaEv = null, pwaChecked = 0;
+  var APP_V = 'v1096', pwaEv = null, pwaChecked = 0;
   function pwaStandalone() { try { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (e) { return false; } }
   function pwaIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
   function pwaSync() { var b = document.querySelector('.pwalink'); if (b) b.hidden = pwaStandalone(); }
