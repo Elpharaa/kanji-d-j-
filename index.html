@@ -31481,6 +31481,22 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
     }
     return null;
   }
+  /* mots qui ont exactement le même sens en français (ex. 細い et 終わり = « fin ») : en FR → JP, on accepte chacun d'eux */
+  /* registre : on précise « poli » ou « neutre » quand la phrase française ne le dit pas (わかりました ≠ わかった) */
+  function regHint(w) {
+    var fr = String(w.sens || ''), kn = String(w.lecture || w.disp || ''), th = (QVW[w.key] && QVW[w.key].th) || '';
+    if (/poli|familier|humble|respectueu|formel|neutre/i.test(fr)) return '';
+    if (/(ます|ました|ません|ませんでした|です|でした|ですか|ください|ございます|なさい)$/.test(kn)) return 'poli';
+    if (/salut|politesse|expr/.test(th)) return 'neutre';
+    return '';
+  }
+  var SIB_IDX = null;
+  function sibsOf(w) {
+    if (!SIB_IDX) { SIB_IDX = {}; QV.forEach(function (t) { if (t.virt) return; t.w.forEach(function (x) { var k = frNorm(x.fr); (SIB_IDX[k] = SIB_IDX[k] || []).push(x); }); }); }
+    var l = SIB_IDX[frNorm(w.sens)] || [], seen = {}, out = [];
+    l.forEach(function (x) { if (x.jp === w.mot || seen[x.jp]) return; seen[x.jp] = 1; out.push(x); });
+    return out;
+  }
   function revQ(w, c) {
     if (w && w.kana) return revKanaQ(w, c);
     var sent = (c.ctx === 'sent' || c.ctx === 'full') ? exOf(w.mot) : null, mcq = c.mode === 'qcm', q;
@@ -31497,10 +31513,13 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
     if (c.dir === 'fr2jp') {
       q = buildQ(w, 'rev', 'input');
       q.prompt = 'Comment dit-on ceci en japonais ?'; q.hint = 'Écris le mot en japonais (kana, romaji ou kanji)'; q.ph = 'ex. nihon';
-      q.check = function (v) { return checkReading(v, w) || toHira(normJP(v)) === toHira(normJP(w.mot)); };
+      var sib = sibsOf(w);
+      q.check = function (v) { return checkReading(v, w) || toHira(normJP(v)) === toHira(normJP(w.mot)) || sib.some(function (x) { return checkReading(v, { lecture: x.kana, disp: x.kana }) || toHira(normJP(v)) === toHira(normJP(x.jp)); }); };
       q.correct = w.mot + (w.disp && w.disp !== w.mot ? ' (' + w.disp + ')' : '');
+      if (sib.length) q.extra = 'Plusieurs mots veulent dire « ' + w.sens + ' » : ' + sib.slice(0, 4).map(function (x) { return x.jp + (x.kana !== x.jp ? ' (' + x.kana + ')' : ''); }).join(', ') + '. Chacun est accepté.';
       if (sent && sent.fr) { q.big = sent.fr; q.bigCls = ' sent'; q.bigHTML = frMark(sent.fr, w.sens) || undefined; q.sub = ''; q.subHTML = undefined; q.card = sent.full + ' · ' + q.card; q.prompt = 'Écris en japonais le mot surligné'; q.hint = q.prompt; }
       if (mcq) { q.fmt = 'mcq'; q.correct = w.mot; q.options = takeOptions(w.mot, [fakes(w), shuffle(trapWords(w, 8)).map(function (x) { return x.mot; })]); q.type = 'ortho'; q.big = (sent && sent.fr) ? sent.fr : w.sens; if (sent && sent.fr) { q.bigHTML = frMark(sent.fr, w.sens) || undefined; q.sub = ''; q.subHTML = undefined; q.card = sent.full + ' · ' + q.card; q.prompt = 'Écris en japonais le mot surligné'; } }
+      if (!(sent && sent.fr)) { var rg = regHint(w); if (rg) q.big = String(q.big) + ' (' + rg + ')'; }
     } else {
       q = buildQ(w, c.dir === 'read' ? 'lecture' : 'sens', mcq ? 'mcq' : 'input');
       if (sent) {
@@ -34907,7 +34926,7 @@ AIによる自動翻訳の精度は、この数年で飛躍的に高まった。
   });
 
   /* ===== v353 : installer l'application + mises à jour automatiques ===== */
-  var APP_V = 'v1103', pwaEv = null, pwaChecked = 0;
+  var APP_V = 'v1105', pwaEv = null, pwaChecked = 0;
   function pwaStandalone() { try { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (e) { return false; } }
   function pwaIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
   function pwaSync() { var b = document.querySelector('.pwalink'); if (b) b.hidden = pwaStandalone(); }
