@@ -26493,7 +26493,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
     try {
       if (!q || !q.w || !aidPref('sp')) return;
       var jpShown = !q.prod && q.type !== 'ortho' && q.type !== 'rev';
-      if (when === 'show' && !jpShown) return;
+      if (when === 'show') return;                  // le son ne se joue qu'au moment de la réponse
       var t = q.sayJa || q.w.lecture || q.w.disp;
       if (t) setTimeout(function () { aidSpeak(t, 0.9); }, when === 'show' ? 250 : 120);
     } catch (e) {}
@@ -26525,7 +26525,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
   function aidSettings() {
     var h = $('aidPrefs'); if (!h) return;
     function row(k, label, hint) { return '<label class="aidrow"><input type="checkbox" class="aidchk" data-aidk="' + k + '"' + (aidPref(k) ? ' checked' : '') + '><span><b>' + label + '</b><small>' + hint + '</small></span></label>'; }
-    h.innerHTML = '<hr class="sethr">' + row('au', 'Bouton audio', 'Écouter la prononciation d\'un mot (voix du téléphone).') + row('ex', 'Phrases d\'exemple', 'Bouton pour afficher une phrase avec le mot.') + row('sp', 'Audio à chaque mot', 'Prononce chaque mot quand il apparaît et quand tu le valides, pour mémoriser avec l\'oreille.');
+    h.innerHTML = '<hr class="sethr">' + row('au', 'Bouton audio', 'Écouter la prononciation d\'un mot (voix du téléphone).') + row('ex', 'Phrases d\'exemple', 'Bouton pour afficher une phrase avec le mot.') + row('sp', 'Audio à chaque mot', 'Prononce le mot au moment de la réponse, pour mémoriser avec l\'oreille.');
   }
   document.addEventListener('change', function (e) {
     var c = e.target; if (!c || !c.classList || !c.classList.contains('aidchk') || !S) return;
@@ -31980,7 +31980,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
       h += revSec('', 'Le mot dans une phrase ?', revChips('ctx', c.ctx, [['word', 'Mot seul'], ['sent', 'Mot dans une phrase'], ['full', 'Phrase entière']], 'c3'), c.ctx !== 'word' ? revWithSent(pool).length + ' mot(s) sur ' + pool.length + ' ont une phrase ; les autres sont posés seuls.' + (c.ctx === 'full' ? ' « Phrase entière » : en mode Carte, tu traduis toute la phrase.' : '') : '');
       return h;
     }
-    h += revSec('', 'Son', revChips('snd', aidPref('sp') ? 1 : 0, [[1, '🔊<small>Avec le son</small>'], [0, '🔇<small>Sans le son</small>']], 'c2 tall'), 'Prononcer chaque mot quand il apparaît et quand tu le valides.');
+    h += revSec('', 'Son', revChips('snd', aidPref('sp') ? 1 : 0, [[1, '🔊<small>Avec le son</small>'], [0, '🔇<small>Sans le son</small>']], 'c2 tall'), 'Le mot est prononcé au moment de la réponse. Touche la réponse pour le réécouter.');
     h += xvRecipeHTML();
     h += revSec('', 'Chrono par question', revChips('timer', c.timer, [[0, 'Aucun'], [30, '30 s'], [15, '15 s'], [8, '8 s']], 'c4'));
     if (!kj) h += '<button type="button" class="btn" style="width:100%;margin-top:6px" data-xv="mast">🎯 Maîtrise de la sélection</button>';
@@ -34932,7 +34932,7 @@ AIによる自動翻訳の精度は、この数年で飛躍的に高まった。
   });
 
   /* ===== v353 : installer l'application + mises à jour automatiques ===== */
-  var APP_V = 'v1107', pwaEv = null, pwaChecked = 0;
+  var APP_V = 'v1108', pwaEv = null, pwaChecked = 0;
   function pwaStandalone() { try { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (e) { return false; } }
   function pwaIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
   function pwaSync() { var b = document.querySelector('.pwalink'); if (b) b.hidden = pwaStandalone(); }
