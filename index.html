@@ -31388,7 +31388,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
     if (c.what !== 'kanji' || c.src === 'due' || c.src === 'kana') c.what = 'vocab';
     c.kx = (c.kx || []).filter(function (x) { return x === 'dk' || x === 'cb'; });
     c.kt = (c.kt || []).filter(function (x) { return ['sens', 'lect', 'cle'].indexOf(x) >= 0; }); if (!c.kt.length) c.kt = ['sens'];
-    if (['fr2jp', 'jp2fr', 'read'].indexOf(c.dir) < 0) c.dir = 'jp2fr';
+    if (['fr2jp', 'jp2fr', 'read', 'mix'].indexOf(c.dir) < 0) c.dir = 'jp2fr';
     if (['type', 'flash', 'qcm', 'draw'].indexOf(c.mode) < 0) c.mode = 'type';
     if ((c.ctx !== 'sent' && c.ctx !== 'full') || c.src === 'kana' || c.what === 'kanji') c.ctx = 'word';
     c.wks = (c.wks || []).filter(function (w) { return lvWeeks().indexOf(w) >= 0; });
@@ -31437,7 +31437,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
     return weekWords(c.wks.length >= 2 ? c.wks : c.wks.length === 1 ? c.wks[0] : 'all');
   }
   function revWithSent(pool) { return pool.filter(function (w) { var e = exOf(w.mot); return e && e.full && e.full.indexOf(w.mot) >= 0; }); }
-  var REV_DIRN = { fr2jp: '🇫🇷 → 🇯🇵', jp2fr: '🇯🇵 → 🇫🇷', read: 'Lecture' }, REV_MODEN = { type: 'Clavier', flash: 'Flashcards', qcm: 'QCM', draw: 'Tracé' };
+  var REV_DIRN = { fr2jp: '🇫🇷 → 🇯🇵', jp2fr: '🇯🇵 → 🇫🇷', read: 'Lecture', mix: 'Sens + lecture' }, REV_MODEN = { type: 'Clavier', flash: 'Flashcards', qcm: 'QCM', draw: 'Tracé' };
   function revSrcName(c) {
     if (c.src === 'due') return 'À revoir';
     if (c.src === 'kana') return c.kn === 'h' ? 'Hiragana' : c.kn === 'k' ? 'Katakana' : 'Kana';
@@ -31525,7 +31525,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
       if (mcq) { q.fmt = 'mcq'; q.correct = w.mot; q.options = takeOptions(w.mot, [fakes(w), shuffle(trapWords(w, 8)).map(function (x) { return x.mot; })]); q.type = 'ortho'; q.big = (sent && sent.fr) ? sent.fr : w.sens; if (sent && sent.fr) { q.bigHTML = frMark(sent.fr, w.sens) || undefined; q.sub = ''; q.subHTML = undefined; q.card = sent.full + ' · ' + q.card; q.prompt = 'Écris en japonais le mot surligné'; } }
       if (!(sent && sent.fr)) { var rg = regHint(w); if (rg) q.big = String(q.big) + ' (' + rg + ')'; }
     } else {
-      q = buildQ(w, c.dir === 'read' ? 'lecture' : 'sens', mcq ? 'mcq' : 'input');
+      q = buildQ(w, c.dir === 'read' ? 'lecture' : (c.dir === 'mix' && Math.random() < 0.5) ? 'lecture' : 'sens', mcq ? 'mcq' : 'input');
       if (sent) {
         q.big = sent.full; q.bigCls = ' sent'; q.bigHTML = aidMark(sent.full, w.mot);
         q.prompt = q.type === 'sens' ? 'Que signifie le mot en surbrillance ?' : 'Comment se lit le mot en surbrillance ?'; q.hint = q.prompt;
@@ -31561,7 +31561,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
       h += revSec(num(), 'Que travailler ?', '<div class="rvseg c3">' + kt('sens', '意<small>Le sens</small>') + kt('lect', '音<small>Les lectures</small>') + kt('cle', '部<small>Les clés</small>') + '</div>', 'Coche ce que tu veux : les questions se mélangent.');
       h += revSec(num(), 'Comment répondre ?', revChips('mode', c.mode === 'qcm' ? 'qcm' : 'type', [['type', '⌨️<br>Clavier'], ['qcm', '🔘<br>QCM à 4']], 'c2') + '<p class="rvnote">Les clés se répondent toujours en QCM.</p>');
     } else {
-      h += revSec(num(), 'Dans quel sens ?', revChips('dir', c.dir, [['fr2jp', '<span class="fl2">🇫🇷 → 🇯🇵</span><small>je cherche le japonais</small>'], ['jp2fr', '<span class="fl2">🇯🇵 → 🇫🇷</span><small>je cherche le sens</small>'], ['read', '読<small>je lis seulement</small>']], 'c3 tall'));
+      h += revSec(num(), 'Dans quel sens ?', revChips('dir', c.dir, [['fr2jp', '<span class="fl2">🇫🇷 → 🇯🇵</span><small>je trouve le japonais</small>'], ['jp2fr', '<span class="fl2">🇯🇵 → 🇫🇷</span><small>je trouve le sens</small>'], ['read', '読<small>je trouve la lecture</small>'], ['mix', '🔀<small>sens + lecture mélangés</small>']], 'c2 tall'));
       h += revSec(num(), 'Comment répondre ?', revChips('mode', c.mode, [['type', '⌨️<br>Clavier'], ['qcm', '🔘<br>QCM à 4'], ['flash', '🃏<br>Flashcard'], ['draw', '✍️<br>Au doigt']], 'c4'));
       if (!simple) {
         var ns = c.ctx !== 'word' ? revWithSent(pool).length : 0;
@@ -31586,6 +31586,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
     else if (a === 'wk') { var c = revCfg(), v = +b.getAttribute('data-v'), i = c.wks.indexOf(v); if (i >= 0) c.wks.splice(i, 1); else c.wks.push(v); revSave({ wks: c.wks }); revRender(); }
     else if (a === 'set') {
       var k = b.getAttribute('data-k'), v2 = b.getAttribute('data-v');
+      if (k === 'snd') { aidSet('sp', +v2 === 1); var sb = $('xvSheetBody'); if (sb && XV.sheet) sb.innerHTML = xvSheetHTML(XV.sheet); if (+v2 !== 1 && window.speechSynthesis) { try { speechSynthesis.cancel(); } catch (e) {} } return; }
       if (k === 'lv') { setCursus(v2); revSave({ wks: [] }); }
       else { if (['n', 'timer', 'maxErr', 'furi'].indexOf(k) >= 0) v2 = +v2; var o = {}; o[k] = v2; revSave(o); }
       revRender();
@@ -31975,10 +31976,11 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
         return revSec('', 'Que travailler ?', '<div class="rvseg c3">' + kt('sens', '意<small>Le sens</small>') + kt('lect', '音<small>Les lectures</small>') + kt('cle', '部<small>Les clés</small>') + '</div>', 'Coche ce que tu veux : les questions se mélangent.');
       }
       if (c.src === 'kana') return revSec('', 'Dans quel sens ?', revChips('dir', c.dir === 'fr2jp' ? 'fr2jp' : 'jp2fr', [['jp2fr', 'あ → a<small>je lis le kana</small>'], ['fr2jp', 'a → あ<small>j\'écris le kana</small>']], 'c2'));
-      h += revSec('', 'Dans quel sens ?', revChips('dir', c.dir, [['fr2jp', '<span class="fl2">🇫🇷 → 🇯🇵</span><small>je cherche le japonais</small>'], ['jp2fr', '<span class="fl2">🇯🇵 → 🇫🇷</span><small>je cherche le sens</small>'], ['read', '読<small>je lis seulement</small>']], 'c3 tall'));
+      h += revSec('', 'Dans quel sens ?', revChips('dir', c.dir, [['fr2jp', '<span class="fl2">🇫🇷 → 🇯🇵</span><small>je trouve le japonais</small>'], ['jp2fr', '<span class="fl2">🇯🇵 → 🇫🇷</span><small>je trouve le sens</small>'], ['read', '読<small>je trouve la lecture</small>'], ['mix', '🔀<small>sens + lecture mélangés</small>']], 'c2 tall'));
       h += revSec('', 'Le mot dans une phrase ?', revChips('ctx', c.ctx, [['word', 'Mot seul'], ['sent', 'Mot dans une phrase'], ['full', 'Phrase entière']], 'c3'), c.ctx !== 'word' ? revWithSent(pool).length + ' mot(s) sur ' + pool.length + ' ont une phrase ; les autres sont posés seuls.' + (c.ctx === 'full' ? ' « Phrase entière » : en mode Carte, tu traduis toute la phrase.' : '') : '');
       return h;
     }
+    h += revSec('', 'Son', revChips('snd', aidPref('sp') ? 1 : 0, [[1, '🔊<small>Avec le son</small>'], [0, '🔇<small>Sans le son</small>']], 'c2 tall'), 'Prononcer chaque mot quand il apparaît et quand tu le valides.');
     h += xvRecipeHTML();
     h += revSec('', 'Chrono par question', revChips('timer', c.timer, [[0, 'Aucun'], [30, '30 s'], [15, '15 s'], [8, '8 s']], 'c4'));
     if (!kj) h += '<button type="button" class="btn" style="width:100%;margin-top:6px" data-xv="mast">🎯 Maîtrise de la sélection</button>';
@@ -34930,7 +34932,7 @@ AIによる自動翻訳の精度は、この数年で飛躍的に高まった。
   });
 
   /* ===== v353 : installer l'application + mises à jour automatiques ===== */
-  var APP_V = 'v1106', pwaEv = null, pwaChecked = 0;
+  var APP_V = 'v1107', pwaEv = null, pwaChecked = 0;
   function pwaStandalone() { try { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (e) { return false; } }
   function pwaIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
   function pwaSync() { var b = document.querySelector('.pwalink'); if (b) b.hidden = pwaStandalone(); }
