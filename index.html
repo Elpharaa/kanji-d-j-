@@ -7100,10 +7100,19 @@ body.xvmode #vSession .sbar{display:none}
 .pfbtn[data-pf="vit"],.pfbtn[data-pf="badges"],.pfbtn[data-go="prog"]{display:none !important}
 #xvPop{position:fixed;left:50%;bottom:120px;transform:translateX(-50%);z-index:60;pointer-events:none;background:rgba(35,26,54,.88);color:#fff7e0;padding:8px 16px;border-radius:99px;font-weight:700;font-size:.95rem;box-shadow:0 4px 14px rgba(0,0,0,.25);animation:xvpop 2.2s ease both}
 @keyframes xvpop{0%{opacity:0;transform:translate(-50%,10px) scale(.92)}14%{opacity:1;transform:translate(-50%,0) scale(1)}78%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,-8px)}}
-#xvFlames{position:fixed;left:0;right:0;bottom:0;height:60vh;pointer-events:none;z-index:60;overflow:hidden}
-#xvFlames i{position:absolute;bottom:-30px;font-style:normal;opacity:0;filter:drop-shadow(0 0 6px rgba(255,150,40,.55));animation:xvfl 1.9s ease-out forwards}
-@keyframes xvfl{0%{opacity:0;transform:translateY(0) scale(.6)}15%{opacity:.95}70%{opacity:.8}100%{opacity:0;transform:translateY(-52vh) translateX(var(--dx,0px)) scale(1.1)}}
-@media (prefers-reduced-motion:reduce){#xvFlames{display:none}}
+body.xvmode #stage{position:relative}
+#xvFlame{position:absolute;left:0;right:0;top:-34px;height:34px;display:flex;justify-content:center;align-items:flex-end;gap:2px;pointer-events:none;z-index:4;transition:opacity .4s}
+#xvFlame i{font-style:normal;line-height:1;display:block;transform-origin:50% 100%;animation:xvflk 1.6s ease-in-out infinite;filter:drop-shadow(0 0 4px rgba(255,140,30,.45))}
+#xvFlame i:nth-child(2){animation-delay:-.5s}#xvFlame i:nth-child(3){animation-delay:-1s}
+#xvFlame small{align-self:center;margin-left:4px;font:700 .72rem/1 var(--ui,inherit);color:#8a3b12;opacity:.8}
+#xvFlame.l1 i{font-size:17px;opacity:.8}
+#xvFlame.l2 i{font-size:21px;filter:drop-shadow(0 0 6px rgba(255,130,20,.6))}
+#xvFlame.l3 i{font-size:25px;filter:drop-shadow(0 0 9px rgba(255,110,10,.75))}
+#xvFlame.l3 i:not(:first-child){font-size:17px}
+#xvFlame.l4 i{font-size:29px;filter:drop-shadow(0 0 12px rgba(255,90,0,.9))}
+#xvFlame.l4 i:not(:first-child){font-size:20px}
+@keyframes xvflk{0%,100%{transform:scale(1,1) rotate(-2deg)}25%{transform:scale(.94,1.07) rotate(2deg)}50%{transform:scale(1.04,.96) rotate(-1deg)}75%{transform:scale(.96,1.05) rotate(2deg)}}
+@media (prefers-reduced-motion:reduce){#xvFlame i{animation:none}}
 @media (prefers-reduced-motion:reduce){#xvPop{animation:none}}.xvq{flex:1;border:2px solid var(--gold,#c9a24a);background:#fff8e6;border-radius:12px;padding:9px 6px;font:inherit;font-weight:700;font-size:.86rem;color:#4a2a3a;cursor:pointer}.xvq.on{background:#b3245c;color:#fff;border-color:#b3245c}
 @media (min-width:900px){body.xvmode #xvBar .xvquick{grid-column:3;grid-row:1;flex-direction:column;align-self:start;justify-self:start;margin:0;width:190px}body.xvmode #xvBar .xvq{flex:none;padding:11px 8px}}
 .xvpill{flex:1;min-width:0;background:#fffaf0;border:1.5px solid var(--line);border-radius:12px;padding:8px 10px;font-weight:700;font-size:.82rem;color:var(--fg);text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
@@ -15926,14 +15935,21 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
     if (full && (u === full || nu === nr(full))) return true;                                    // toute la définition recopiée
     return lst.some(function (a) { var na = nr(a); return a === u || na === nu || (a.length >= 5 && a.charAt(0) === u.charAt(0) && lev(a, u) <= (a.length >= 10 ? 2 : 1)); });
   }
+  /* autres lectures valides d'un même mot (何 = なに ou なん, 今日 = きょう ou こんにち…) : on les accepte aussi */
+  var READ_ALT = null, READ_ALT_X = { '何': ['なに', 'なん'] };
+  function readAlts(w) {
+    if (!READ_ALT) { READ_ALT = {}; try { QV.forEach(function (t) { if (t.virt) return; t.w.forEach(function (x) { if (x.jp !== x.kana && /[\u3400-\u9fff]/.test(x.jp)) (READ_ALT[x.jp] = READ_ALT[x.jp] || []).push(x.kana); }); }); } catch (e) {} }
+    return (READ_ALT[w.mot] || []).concat(READ_ALT_X[w.mot] || []);
+  }
   function checkReading(input, w) {
     var inp = String(input).normalize('NFKC').replace(/[\u200b-\u200d\ufeff\s]+/g, '');
+    var alts = readAlts(w);
     if (/[\u3040-\u30ff]/.test(inp)) {                    // réponse en kana : on compare les kana tels quels (りょり ≠ りょうり)
       var kf = function (x) { return toHira(String(x || '').normalize('NFKC').replace(/[\u200b-\u200d\ufeff\s・.]+/g, '')); };
-      return !!kf(inp) && (kf(inp) === kf(w.lecture) || (!!w.disp && kf(inp) === kf(w.disp)));
+      return !!kf(inp) && (kf(inp) === kf(w.lecture) || (!!w.disp && kf(inp) === kf(w.disp)) || alts.some(function (a) { return kf(inp) === kf(a); }));
     }
     var u = normRomaji(toRomaji(inp));
-    return !!u && (u === normRomaji(toRomaji(w.lecture)) || (w.disp && u === normRomaji(toRomaji(w.disp))));
+    return !!u && (u === normRomaji(toRomaji(w.lecture)) || (w.disp && u === normRomaji(toRomaji(w.disp))) || alts.some(function (a) { return u === normRomaji(toRomaji(a)); }));
   }
 
   /* =====================================================================
@@ -31538,7 +31554,6 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
         q.prompt = q.type === 'sens' ? 'Que signifie le mot en surbrillance ?' : 'Comment se lit le mot en surbrillance ?'; q.hint = q.prompt;
       }
     }
-    if (c.dir !== 'fr2jp' && q.type === 'lecture' && !q.sub && !q.subHTML) q.sub = w.sens;   // on donne le sens en petit : certains mots (行う) ne se devinent pas sans
     q.miss = w.mot + ' (' + w.disp + ') : ' + w.sens;
     return q;
   }
@@ -31876,16 +31891,19 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
       : '<div class="result"><div class="sprbig win" aria-hidden="true">札</div><h3>Aucun contenu dans cette sélection</h3><p>' + (c.mode === 'draw' ? 'Le tracé sert aux mots qui ont des <b>kanji</b>. Pour t\'entraîner sur les kana, choisis la source Kana.' : 'Choisis un autre semestre, une autre semaine ou un autre niveau.') + '</p><button class="btn primary" type="button" data-xv="sheet:content">Choisir le contenu</button></div>';
     xvBarSync();
   }
-  /* 5 bonnes réponses d'affilée (puis 10, 15…) : petites flammes légères qui montent, sans rien bloquer */
-  function xvFlames() {
+  /* petite flamme discrète au-dessus de la question : elle apparaît avec la série de bonnes réponses et s'intensifie */
+  function xvFlameSync() {
     try {
-      var old = document.getElementById('xvFlames'); if (old) old.remove();
-      var d = document.createElement('div'), h = '', i; d.id = 'xvFlames';
-      for (i = 0; i < 18; i++) h += '<i style="left:' + (4 + Math.random() * 92).toFixed(1) + '%;font-size:' + (14 + Math.random() * 16).toFixed(0) + 'px;animation-delay:' + (Math.random() * 0.7).toFixed(2) + 's;--dx:' + (Math.round(Math.random() * 40 - 20)) + 'px">🔥</i>';
-      d.innerHTML = h; d.setAttribute('aria-hidden', 'true'); document.body.appendChild(d);
-      setTimeout(function () { if (d.parentNode) d.remove(); }, 2900);
+      var st = $('stage'), f = document.getElementById('xvFlame'), n = (xvLiveOn() && XV.streak) || 0;
+      if (!st || n < 2) { if (f) f.remove(); return; }
+      var lv = n >= 20 ? 4 : n >= 10 ? 3 : n >= 5 ? 2 : 1, cnt = lv >= 4 ? 3 : lv >= 3 ? 2 : 1;
+      if (!f) { f = document.createElement('div'); f.id = 'xvFlame'; f.setAttribute('aria-hidden', 'true'); st.insertBefore(f, st.firstChild); }
+      else if (f.parentNode !== st) st.insertBefore(f, st.firstChild);
+      var cls = 'l' + lv, sig = lv + ':' + cnt + ':' + n;
+      if (f.getAttribute('data-sig') !== sig) { f.className = cls; f.setAttribute('data-sig', sig); f.innerHTML = new Array(cnt + 1).join('<i>🔥</i>') + '<small>' + n + '</small>'; }
     } catch (e) {}
   }
+  (function () { var st = document.getElementById('stage'); if (st && window.MutationObserver) new MutationObserver(function () { if (!document.getElementById('xvFlame') && XV && XV.streak >= 2) xvFlameSync(); }).observe(st, { childList: true }); })();
   function xvTick(ok, q, it) {
     XV.n++; XV.dueC = null;
     if (ok) { XV.ok++; XV.streak++; } else {
@@ -31895,7 +31913,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
       if (w && XV.miss.indexOf(w) < 0) XV.miss.push(w);
     }
     if (ok) xvPop();
-    if (ok && XV.streak > 0 && XV.streak % 5 === 0) xvFlames();
+    xvFlameSync();
     xvBarSync();
   }
   function xvPop() {                               // à chaque bonne réponse : une info à tour de rôle (série, reste à maîtriser…), discrète
@@ -34952,7 +34970,7 @@ AIによる自動翻訳の精度は、この数年で飛躍的に高まった。
   });
 
   /* ===== v353 : installer l'application + mises à jour automatiques ===== */
-  var APP_V = 'v1113', pwaEv = null, pwaChecked = 0;
+  var APP_V = 'v1116', pwaEv = null, pwaChecked = 0;
   function pwaStandalone() { try { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (e) { return false; } }
   function pwaIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
   function pwaSync() { var b = document.querySelector('.pwalink'); if (b) b.hidden = pwaStandalone(); }
