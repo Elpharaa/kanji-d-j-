@@ -7156,7 +7156,7 @@ button.xvans{display:block;width:100%;background:none;border:0;font:inherit;curs
 .xvrcp{display:flex;gap:6px;margin:6px 0;align-items:stretch}
 .xvrcp .xvrl{flex:1;display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:left}
 .xvrcp .xvrl small{opacity:.75}.xvrcp .xvrd{flex:none;padding:0 12px}
-.xvrcp input{flex:1;min-width:0;font:inherit;padding:10px;border-radius:12px;border:2px solid var(--line,#d9c7a6)}
+.xvrcp input{flex:1 1 0;width:0;min-width:0;font:inherit;padding:10px;border-radius:12px;border:2px solid var(--line,#d9c7a6)}
 .lvtw{display:inline-block;margin:6px 0;font-size:2.6rem;font-weight:800;color:#fff}
 
 .xvmast{margin-left:auto;font:inherit;font-weight:700;font-size:.82rem;color:#7a1f48;background:#fbe6ee;border:2px solid #e3a9bf;border-radius:999px;padding:4px 12px;cursor:pointer}
@@ -7202,6 +7202,7 @@ body.xvmode #fb .aids{display:flex;gap:6px;justify-content:center;margin-top:6px
 body.xvmode #fb .aidbtn{padding:6px 10px;font-size:.78rem;min-height:0;flex:1}
 body.xvmode #vSession>.row:last-of-type,body.xvmode #vSession .row:has(>#next){position:sticky;bottom:84px;z-index:5;margin:8px -4px 0;padding:8px 4px 6px;background:linear-gradient(to top,var(--bg,#fbeeee) 70%,transparent)}
 body.xvmode #next{width:100%;padding:13px}
+.xvvol{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:8px;margin:10px 0 2px;max-width:100%}.xvvol span{grid-column:1/-1;font-size:.85rem;opacity:.85}.xvvol input[type=range]{min-width:0;width:100%;accent-color:#b0345a}.xvvol output{min-width:40px;text-align:right;font-weight:700;font-size:.85rem}.xvvol .btn{white-space:nowrap;padding:6px 10px}
 body.xvmode #vSession .row:has(>#next[hidden]){display:none !important}
 body.xvmode #vSession:has(#fb:not([hidden])) .langrow,body.xvmode #vSession:has(#fb:not([hidden])) #form label{display:none}
 body.xvmode #vSession:has(#fb:not([hidden])) #stage .qcard{padding:6px 12px}
@@ -26493,6 +26494,17 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
      AIDES FACULTATIVES : audio (synthèse vocale du téléphone) et phrases d'exemple
      ===================================================================== */
   function aidPref(k) { var a = (S && S.aid) || {}; return k === 'auto' ? a.sp !== 0 : a[k] !== 0; }
+  function aidVol() { var v = S && S.aid && S.aid.vol; return typeof v === 'number' && v >= 0.1 && v <= 1 ? v : 1; }
+  function aidVolHTML(id) { var v = Math.round(aidVol() * 100); return '<div class="xvvol"><span>Volume de la voix</span><input type="range" id="' + id + '" class="aidvol" min="10" max="100" step="10" value="' + v + '" aria-label="Volume de la voix"><output>' + v + ' %</output><button type="button" class="btn sm" data-xv="voltest">Écouter</button></div>'; }
+  document.addEventListener('input', function (e) {
+    var t = e.target; if (!t || !t.classList || !t.classList.contains('aidvol') || !S) return;
+    S.aid = S.aid || {}; S.aid.vol = Math.max(0.1, Math.min(1, +t.value / 100));
+    var o = t.parentNode.querySelector('output'); if (o) o.textContent = t.value + ' %';
+  });
+  document.addEventListener('change', function (e) {
+    var t = e.target; if (!t || !t.classList || !t.classList.contains('aidvol') || !S) return;
+    persist(); aidSpeak('こんにちは', 0.9);
+  });
   function aidSet(k, v) { S.aid = S.aid || {}; S.aid[k] = v ? 1 : 0; persist(); }
   function exOf(mot) {
     var s = (typeof SENT !== 'undefined' && SENT[mot]) || null, e = (typeof EXS !== 'undefined' && EXS[mot]) || null;
@@ -26506,7 +26518,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
     if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') { toast('L\'audio n\'est pas disponible sur cet appareil'); return; }
     try {
       var syn = window.speechSynthesis; syn.cancel();
-      var u = new SpeechSynthesisUtterance(text); u.lang = 'ja-JP'; u.rate = rate || 0.85;
+      var u = new SpeechSynthesisUtterance(text); u.lang = 'ja-JP'; u.rate = rate || 0.85; u.volume = aidVol();
       var vs = syn.getVoices() || [];
       if (!aidVoice) aidVoice = vs.filter(function (v) { return /^ja/i.test(v.lang); })[0] || null;
       if (aidVoice) u.voice = aidVoice;
@@ -26554,7 +26566,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
   function aidSettings() {
     var h = $('aidPrefs'); if (!h) return;
     function row(k, label, hint) { return '<label class="aidrow"><input type="checkbox" class="aidchk" data-aidk="' + k + '"' + (aidPref(k) ? ' checked' : '') + '><span><b>' + label + '</b><small>' + hint + '</small></span></label>'; }
-    h.innerHTML = '<hr class="sethr">' + row('au', 'Bouton audio', 'Écouter la prononciation d\'un mot (voix du téléphone).') + row('ex', 'Phrases d\'exemple', 'Bouton pour afficher une phrase avec le mot.') + row('sp', 'Audio à chaque mot', 'Prononce le mot au moment de la réponse, pour mémoriser avec l\'oreille.');
+    h.innerHTML = '<hr class="sethr">' + row('au', 'Bouton audio', 'Écouter la prononciation d\'un mot (voix du téléphone).') + row('ex', 'Phrases d\'exemple', 'Bouton pour afficher une phrase avec le mot.') + row('sp', 'Audio à chaque mot', 'Prononce le mot au moment de la réponse, pour mémoriser avec l\'oreille.') + aidVolHTML('aidVolS');
   }
   document.addEventListener('change', function (e) {
     var c = e.target; if (!c || !c.classList || !c.classList.contains('aidchk') || !S) return;
@@ -32036,7 +32048,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
       h += revSec('', 'Le mot dans une phrase ?', revChips('ctx', c.ctx, [['word', 'Mot seul'], ['sent', 'Mot dans une phrase'], ['full', 'Phrase entière']], 'c3'), c.ctx !== 'word' ? revWithSent(pool).length + ' mot(s) sur ' + pool.length + ' ont une phrase ; les autres sont posés seuls.' + (c.ctx === 'full' ? ' « Phrase entière » : en mode Carte, tu traduis toute la phrase.' : '') : '');
       return h;
     }
-    h += revSec('', 'Son', revChips('snd', aidPref('sp') ? 1 : 0, [[1, '🔊<small>Avec le son</small>'], [0, '🔇<small>Sans le son</small>']], 'c2 tall'), 'Le mot est prononcé au moment de la réponse. Touche la réponse pour le réécouter.');
+    h += revSec('', 'Son', revChips('snd', aidPref('sp') ? 1 : 0, [[1, '🔊<small>Avec le son</small>'], [0, '🔇<small>Sans le son</small>']], 'c2 tall') + aidVolHTML('xvVol'), 'Le mot est prononcé au moment de la réponse. Touche la réponse pour le réécouter.');
     h += xvRecipeHTML();
     h += revSec('', 'Chrono par question', revChips('timer', c.timer, [[0, 'Aucun'], [30, '30 s'], [15, '15 s'], [8, '8 s']], 'c4'));
     if (!kj) h += '<button type="button" class="btn" style="width:100%;margin-top:6px" data-xv="mast">🎯 Maîtrise de la sélection</button>';
@@ -32084,6 +32096,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
     else if (a.indexOf('sheet:') === 0) xvSheet(a.slice(6));
     else if (a === 'end') xvEnd();
     else if (a === 'cont') closeModal();
+    else if (a === 'voltest') aidSpeak('こんにちは', 0.9);
     else if (a === 'mast') openModal('Maîtrise de la sélection', xvMasterModal());
     else if (a === 'fresh') { revSave({ src: 'cours' }); XV.only = null; xvBuild(); }
     else if (a === 'redoK') { revSave({ what: 'kanji', src: revCfg().src === 'kana' || revCfg().src === 'due' ? 'cours' : revCfg().src }); XV.onlyK = XV.missK.slice(); XV.missK = []; XV.n = 0; XV.ok = 0; XV.streak = 0; closeModal(); xvBuild(); }
@@ -34989,7 +35002,7 @@ AIによる自動翻訳の精度は、この数年で飛躍的に高まった。
   });
 
   /* ===== v353 : installer l'application + mises à jour automatiques ===== */
-  var APP_V = 'v1121', pwaEv = null, pwaChecked = 0;
+  var APP_V = 'v1123', pwaEv = null, pwaChecked = 0;
   function pwaStandalone() { try { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (e) { return false; } }
   function pwaIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
   function pwaSync() { var b = document.querySelector('.pwalink'); if (b) b.hidden = pwaStandalone(); }
