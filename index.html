@@ -7100,6 +7100,10 @@ body.xvmode #vSession .sbar{display:none}
 .pfbtn[data-pf="vit"],.pfbtn[data-pf="badges"],.pfbtn[data-go="prog"]{display:none !important}
 #xvPop{position:fixed;left:50%;bottom:120px;transform:translateX(-50%);z-index:60;pointer-events:none;background:rgba(35,26,54,.88);color:#fff7e0;padding:8px 16px;border-radius:99px;font-weight:700;font-size:.95rem;box-shadow:0 4px 14px rgba(0,0,0,.25);animation:xvpop 2.2s ease both}
 @keyframes xvpop{0%{opacity:0;transform:translate(-50%,10px) scale(.92)}14%{opacity:1;transform:translate(-50%,0) scale(1)}78%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,-8px)}}
+#xvFlames{position:fixed;left:0;right:0;bottom:0;height:60vh;pointer-events:none;z-index:60;overflow:hidden}
+#xvFlames i{position:absolute;bottom:-30px;font-style:normal;opacity:0;filter:drop-shadow(0 0 6px rgba(255,150,40,.55));animation:xvfl 1.9s ease-out forwards}
+@keyframes xvfl{0%{opacity:0;transform:translateY(0) scale(.6)}15%{opacity:.95}70%{opacity:.8}100%{opacity:0;transform:translateY(-52vh) translateX(var(--dx,0px)) scale(1.1)}}
+@media (prefers-reduced-motion:reduce){#xvFlames{display:none}}
 @media (prefers-reduced-motion:reduce){#xvPop{animation:none}}.xvq{flex:1;border:2px solid var(--gold,#c9a24a);background:#fff8e6;border-radius:12px;padding:9px 6px;font:inherit;font-weight:700;font-size:.86rem;color:#4a2a3a;cursor:pointer}.xvq.on{background:#b3245c;color:#fff;border-color:#b3245c}
 @media (min-width:900px){body.xvmode #xvBar .xvquick{grid-column:3;grid-row:1;flex-direction:column;align-self:start;justify-self:start;margin:0;width:190px}body.xvmode #xvBar .xvq{flex:none;padding:11px 8px}}
 .xvpill{flex:1;min-width:0;background:#fffaf0;border:1.5px solid var(--line);border-radius:12px;padding:8px 10px;font-weight:700;font-size:.82rem;color:var(--fg);text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
@@ -31871,6 +31875,16 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
       : '<div class="result"><div class="sprbig win" aria-hidden="true">札</div><h3>Aucun contenu dans cette sélection</h3><p>' + (c.mode === 'draw' ? 'Le tracé sert aux mots qui ont des <b>kanji</b>. Pour t\'entraîner sur les kana, choisis la source Kana.' : 'Choisis un autre semestre, une autre semaine ou un autre niveau.') + '</p><button class="btn primary" type="button" data-xv="sheet:content">Choisir le contenu</button></div>';
     xvBarSync();
   }
+  /* 5 bonnes réponses d'affilée (puis 10, 15…) : petites flammes légères qui montent, sans rien bloquer */
+  function xvFlames() {
+    try {
+      var old = document.getElementById('xvFlames'); if (old) old.remove();
+      var d = document.createElement('div'), h = '', i; d.id = 'xvFlames';
+      for (i = 0; i < 18; i++) h += '<i style="left:' + (4 + Math.random() * 92).toFixed(1) + '%;font-size:' + (14 + Math.random() * 16).toFixed(0) + 'px;animation-delay:' + (Math.random() * 0.7).toFixed(2) + 's;--dx:' + (Math.round(Math.random() * 40 - 20)) + 'px">🔥</i>';
+      d.innerHTML = h; d.setAttribute('aria-hidden', 'true'); document.body.appendChild(d);
+      setTimeout(function () { if (d.parentNode) d.remove(); }, 2900);
+    } catch (e) {}
+  }
   function xvTick(ok, q, it) {
     XV.n++; XV.dueC = null;
     if (ok) { XV.ok++; XV.streak++; } else {
@@ -31880,6 +31894,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
       if (w && XV.miss.indexOf(w) < 0) XV.miss.push(w);
     }
     if (ok) xvPop();
+    if (ok && XV.streak > 0 && XV.streak % 5 === 0) xvFlames();
     xvBarSync();
   }
   function xvPop() {                               // à chaque bonne réponse : une info à tour de rôle (série, reste à maîtriser…), discrète
@@ -34936,7 +34951,7 @@ AIによる自動翻訳の精度は、この数年で飛躍的に高まった。
   });
 
   /* ===== v353 : installer l'application + mises à jour automatiques ===== */
-  var APP_V = 'v1111', pwaEv = null, pwaChecked = 0;
+  var APP_V = 'v1112', pwaEv = null, pwaChecked = 0;
   function pwaStandalone() { try { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (e) { return false; } }
   function pwaIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
   function pwaSync() { var b = document.querySelector('.pwalink'); if (b) b.hidden = pwaStandalone(); }
