@@ -34763,6 +34763,7 @@ AIによる自動翻訳の精度は、この数年で飛躍的に高まった。
   var EV_MON = [['狸', 'Tanuki farceur'], ['傘', 'Karakasa curieux'], ['狐', 'Kitsune espiègle'], ['蛙', 'Kappa tout petit'], ['灯', 'Chōchin joueur']];
   var evSince = 0, evOpen = false;
   function evMaybe() {
+    try { if (localStorage.getItem('kd_events') !== '1') return; } catch (e) { return; }   // rencontres coupées en attendant de les repenser (kd_events=1 pour les réactiver)
     if (!S || evOpen || document.getElementById('evBox')) return; evSince++;
     var d = dayKey(), e = S.ev && S.ev.d === d ? S.ev : (S.ev = { d: d, n: 0 });
     if (e.n >= 3 || evSince < 12 || Math.random() > 0.07) return;
@@ -34935,7 +34936,7 @@ AIによる自動翻訳の精度は、この数年で飛躍的に高まった。
   });
 
   /* ===== v353 : installer l'application + mises à jour automatiques ===== */
-  var APP_V = 'v1110', pwaEv = null, pwaChecked = 0;
+  var APP_V = 'v1111', pwaEv = null, pwaChecked = 0;
   function pwaStandalone() { try { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (e) { return false; } }
   function pwaIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
   function pwaSync() { var b = document.querySelector('.pwalink'); if (b) b.hidden = pwaStandalone(); }
