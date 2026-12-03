@@ -7204,7 +7204,7 @@ body.xvmode #fb .aidbtn{padding:6px 10px;font-size:.78rem;min-height:0;flex:1}
 body.xvmode #vSession>.row:last-of-type,body.xvmode #vSession .row:has(>#next){position:sticky;bottom:84px;z-index:5;margin:8px -4px 0;padding:8px 4px 6px;background:linear-gradient(to top,var(--bg,#fbeeee) 70%,transparent)}
 body.xvmode #next{width:100%;padding:13px}
 #vSettings.setsimple .setacc:not([data-simple]),#vSettings.setsimple #pomponLink,#vSettings.setsimple #rpgAcc,#vSettings.setsimple #adminAcc{display:none !important}
-#setMode .rvchip small{display:block;font-size:.68rem;opacity:.75}
+#setMode .rvchip small,#setJl .rvchip small{display:block;font-size:.68rem;opacity:.75}
 .xvvol{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:8px;margin:10px 0 2px;max-width:100%}.xvvol span{grid-column:1/-1;font-size:.85rem;opacity:.85}.xvvol input[type=range]{min-width:0;width:100%;accent-color:#b0345a}.xvvol output{min-width:40px;text-align:right;font-weight:700;font-size:.85rem}.xvvol .btn{white-space:nowrap;padding:6px 10px}
 body.xvmode #vSession .row:has(>#next[hidden]){display:none !important}
 body.xvmode #vSession:has(#fb:not([hidden])) .langrow,body.xvmode #vSession:has(#fb:not([hidden])) #form label{display:none}
@@ -7573,6 +7573,8 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
     <details class="acc setacc" id="setLvl" data-simple="1" open><summary><span class="aico" aria-hidden="true">級</span>Mon niveau</summary><div class="accbody">
       <p>Niveau actuel : <b id="setLvlName"></b></p>
       <button type="button" class="btn primary" id="btnSetLvl">Changer de niveau ou de parcours</button>
+      <p class="small muted" style="margin:12px 0 4px"><b>Niveau JLPT</b> <span class="muted">(vocabulaire et kanjis des exercices)</span></p>
+      <div class="rvseg c3" id="setJl" role="group" aria-label="Niveau JLPT"></div>
     </div></details>
     <details class="acc setacc" id="setSon" data-simple="1" open><summary><span class="aico" aria-hidden="true">音</span>Son</summary><div class="accbody">
       <p>Bruitages et petits sons des menus : <b id="sfxState">activés</b></p>
@@ -27056,7 +27058,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
   });
   document.addEventListener('change', function (e) { if (e.target && e.target.id === 'sceneFx') { try { localStorage.setItem('kd_fx', e.target.checked ? '1' : '0'); } catch (er) {} if (window.kdScene) window.kdScene.refresh(); } });
   function renderSettings() {
-    uiSync(); try { var ln = $('setLvlName'); if (ln) var cu = CURSUS[curLv()]; ln.textContent = cu.name + ' · ' + cu.sem; } catch (e) {} sceneSync();
+    uiSync(); try { var ln = $('setLvlName'); if (ln) var cu = CURSUS[curLv()]; ln.textContent = cu.name + ' · ' + cu.sem; setJlSync(); } catch (e) {} sceneSync();
     $('contentInfo').textContent = [1,2,3,4,5,7,8,9,10,11].map(function (n) { return 'Semaine ' + n + ' : ' + weekKanjis(n).length + ' kanjis, ' + weekWords(n).length + ' mots'; }).join('. ') + '. Tirés des polycopiés « Lexique et idéogrammes ».';
     if (typeof aidSettings === 'function') aidSettings();
     if ($('optRomaji')) $('optRomaji').checked = romOn();
@@ -31854,6 +31856,11 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
   }
   function uiSimple() { try { return localStorage.getItem('kd_ui') !== 'full'; } catch (e) { return true; } }
   document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('#btnSetLvl')) lvPickOpen(function () { renderSettings(); }); });
+  function setJlSync() {
+    var h = $('setJl'); if (!h || !S) return; var cur = S.flJl || '';
+    h.innerHTML = [['', 'Mes cours']].concat(JL_LV.filter(function (l) { return l[0] !== 'q'; }).map(function (l) { return [l[0], l[0].toUpperCase() + '<small>' + l[1].split(' · ')[1] + '</small>']; })).map(function (l) { return '<button type="button" class="rvchip' + (cur === l[0] ? ' on' : '') + '" data-setjl="' + l[0] + '" aria-pressed="' + (cur === l[0]) + '">' + esc(l[1]) + '</button>'; }).join('');
+  }
+  document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('#setJl [data-setjl]'); if (!b || !S) return; S.flJl = b.getAttribute('data-setjl'); S.flTh = ''; S.kSel = []; S.kSelJ = []; persist(); setJlSync(); toast(S.flJl ? 'Niveau JLPT : ' + S.flJl.toUpperCase() : 'Retour à mes cours'); });
   function uiSync() { var v = $('vSettings'); if (v) v.classList.toggle('setsimple', uiSimple()); [].forEach.call(document.querySelectorAll('#setMode [data-ui]'), function (b) { var on = (b.getAttribute('data-ui') === 'simple') === uiSimple(); b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }); }
   document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('#setMode [data-ui]'); if (!b) return; try { localStorage.setItem('kd_ui', b.getAttribute('data-ui')); } catch (x) {} uiSync(); });
   function xvHome() {                                  // accueil de Réviser : un gros bouton, puis la personnalisation
@@ -35019,7 +35026,7 @@ AIによる自動翻訳の精度は、この数年で飛躍的に高まった。
   });
 
   /* ===== v353 : installer l'application + mises à jour automatiques ===== */
-  var APP_V = 'v1128', pwaEv = null, pwaChecked = 0;
+  var APP_V = 'v1129', pwaEv = null, pwaChecked = 0;
   function pwaStandalone() { try { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (e) { return false; } }
   function pwaIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
   function pwaSync() { var b = document.querySelector('.pwalink'); if (b) b.hidden = pwaStandalone(); }
