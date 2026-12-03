@@ -7187,7 +7187,8 @@ button.xvans{display:block;width:100%;background:none;border:0;font:inherit;curs
 .xvgq{margin:6px 0;text-align:center;font-size:.85rem;opacity:.75}
 .xvgr{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:8px}
 .xvg{display:flex;flex-direction:column;align-items:center;padding:8px 2px;font-size:.82rem;line-height:1.15}.xvg small{font-size:.6rem;opacity:.75}
-.xvg{color:#2c2452}.xvg.sug{background:#fbe6ee;border-color:#b2285b}.xvg.bad{background:#fdeceb;border-color:#d97a72}
+.xvg{color:#2c2452}.xvg.sug{background:#fff6dc;border-color:#c9a14a;box-shadow:0 0 0 2px rgba(201,161,74,.4)}
+.xvcard .xvgr{width:100%}.xvcard>.btn:not(.primary){width:auto;padding:8px 18px;font-size:.95rem}
 
 /* v1067 : Réviser compact — rien ne recouvre l'exercice, « Suivant » toujours à portée de pouce */
 body.xvmode header.bar,body.xvmode #userbox,body.xvmode .sitefoot{display:none !important}
@@ -7284,8 +7285,8 @@ body.xvmode .wrrev{padding:6px 14px;font-size:.8rem;margin:0}
   body.xvmode .qcard.xvflip{min-height:250px;display:flex;flex-direction:column;justify-content:center;align-items:center}
   body.xvmode .qcard.xvflip .kanji.sm{font-size:3.4rem !important}
   body.xvmode .xvcard{width:100%;gap:12px;margin:10px 0 0}
-  body.xvmode .xvcard .xvgr{grid-template-columns:repeat(4,1fr);gap:10px}
-  body.xvmode .xvcard .xvg{padding:16px 6px;font-size:1.1rem}body.xvmode .xvcard .xvg small{font-size:.72rem}
+  body.xvmode .xvcard .xvgr{grid-template-columns:repeat(4,1fr);gap:8px}
+  body.xvmode .xvcard .xvg{padding:12px 4px;font-size:1rem}body.xvmode .xvcard .xvg small{font-size:.72rem}
   body.xvmode .xvcard .xvgq{font-size:1rem;margin:0}
   body.xvmode .xvcard>#xvFlip.primary{width:100%;padding:18px;font-size:1.15rem}
 }
@@ -31997,7 +31998,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
         card.innerHTML = shown ? '<p class="prompt">Réponse</p><div class="kanji sm">' + esc(q.correct) + '</div>' + (q.card && String(q.card).indexOf(q.correct) < 0 ? '<p class="sub">' + esc(q.card) + '</p>' : '') : front;
       }
       box.innerHTML = shown
-        ? '<p class="xvgq">Quand la revoir ?</p><div class="xvgr">' + FS_LADDER.slice(1).map(function (L, i) { var n = i + 1; return '<button type="button" class="btn xvg' + (n === sug ? ' sug' : '') + (n === 1 ? ' bad' : '') + '" data-lv="' + n + '"><b>' + L.label + '</b>' + (n === 1 ? '<small>à revoir</small>' : n === sug ? '<small>conseillé</small>' : '') + '</button>'; }).join('') + '</div><button class="btn" type="button" id="xvFlip">↺ Retourner la carte</button>'
+        ? '<p class="xvgq">Quand la revoir ?</p><div class="xvgr">' + FS_LADDER.slice(1).map(function (L, i) { var n = i + 1; return '<button type="button" class="btn xvg' + (n === sug ? ' sug' : '') + '" data-lv="' + n + '"><b>' + L.label + '</b></button>'; }).join('') + '</div><button class="btn" type="button" id="xvFlip">↺ Retourner la carte</button>'
         : '<p class="xvgq">Touche la carte pour la retourner</p><button class="btn primary" type="button" id="xvFlip">Retourner la carte</button>';
       $('xvFlip').onclick = function () { shown = !shown; draw(); };
       [].forEach.call(box.querySelectorAll('[data-lv]'), function (bt) { bt.onclick = function () { var L = +bt.getAttribute('data-lv'); q.setLv = L; box.remove(); onAnswer(L > 1, false); }; });
@@ -35002,7 +35003,7 @@ AIによる自動翻訳の精度は、この数年で飛躍的に高まった。
   });
 
   /* ===== v353 : installer l'application + mises à jour automatiques ===== */
-  var APP_V = 'v1123', pwaEv = null, pwaChecked = 0;
+  var APP_V = 'v1126', pwaEv = null, pwaChecked = 0;
   function pwaStandalone() { try { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (e) { return false; } }
   function pwaIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
   function pwaSync() { var b = document.querySelector('.pwalink'); if (b) b.hidden = pwaStandalone(); }
@@ -37523,9 +37524,27 @@ var PAR="";
         '<div class="kdpkw" id="kdPkw"><div class="kdph bot">' + packSVG() + '</div><div class="kdph top" id="kdTop">' + packSVG() + '</div><div class="kdline" id="kdLine"><u id="kdFill"></u><i id="kdSpark">✂</i></div></div>' +
         '<div class="kdcutbtns"><button type="button" class="btn primary" data-card="kdauto">Ouvrir</button><button type="button" class="btn" data-card="kdskip">Passer</button></div></div>';
     }
+    /* classement du classeur : par numéro, par rareté, ou filtré sur une rareté (plus de catégories) */
+    function colSortList() {
+      var f = String(cardFilter), idx = function (c) { return CARD_ORD.indexOf(c[3]); }, no = function (c) { return CARDS.indexOf(c); };
+      var l = CARDS.slice();
+      if (f.indexOf('f:') === 0) l = l.filter(function (c) { return c[3] === f.slice(2); });
+      else if (f === 'rar') l.sort(function (a, b) { return idx(b) - idx(a) || no(a) - no(b); });
+      else if (f === 'com') l.sort(function (a, b) { return idx(a) - idx(b) || no(a) - no(b); });
+      else if (f === 'own') l.sort(function (a, b) { return (cardS().owned[b[0]] ? 1 : 0) - (cardS().owned[a[0]] ? 1 : 0) || no(a) - no(b); });
+      return l;
+    }
+    function colOpts() {
+      var o = [['all', 'Par numéro'], ['rar', 'Les plus rares d\'abord'], ['com', 'Les plus communes d\'abord'], ['own', 'Mes cartes d\'abord']], k, h = '<optgroup label="Trier">';
+      o.forEach(function (x) { h += '<option value="' + x[0] + '"' + (x[0] === cardFilter ? ' selected' : '') + '>' + x[1] + '</option>'; });
+      h += '</optgroup><optgroup label="Voir une rareté">';
+      'mleruc'.split('').forEach(function (k) { h += '<option value="f:' + k + '"' + (('f:' + k) === cardFilter ? ' selected' : '') + '>' + CARD_RAR[k].n + '</option>'; });
+      return h + '</optgroup>';
+    }
+    function colTitle() { var f = String(cardFilter); return f.indexOf('f:') === 0 ? CARD_RAR[f.slice(2)].n : f === 'rar' ? 'Des plus rares aux plus communes' : f === 'com' ? 'Des plus communes aux plus rares' : f === 'own' ? 'Mes cartes d\'abord' : 'Toutes les cartes'; }
     function colHTML() {
-      var X = cardS(), kinds = ['all', 'prof', 'fac', 'jp', 'hist', 'obj', 'cuis', 'trad', 'art', 'sport', 'lieu', 'nat', 'kami', 'folk', 'ville', 'pop', 'star', 'lang', 'jeu'], names = { lang: 'Langue japonaise', jeu: 'Jeux traditionnels', ville: 'Villes du Japon', pop: 'Culture pop', star: 'Stars et personnages', all: 'Toutes les catégories', prof: 'Professeurs', fac: 'Vie de la fac', jp: 'Japon', hist: 'Histoire', obj: 'Objets', cuis: 'Cuisine', trad: 'Traditions', art: 'Arts', sport: 'Budō et sport', lieu: 'Lieux', nat: 'Nature et fêtes', kami: 'Kami (dieux)', folk: 'Folklore' };
-      var list = CARDS.filter(function (c) { return cardFilter === 'all' || c[1] === cardFilter; }), pages = Math.max(1, Math.ceil(list.length / PER));
+      var X = cardS();
+      var list = colSortList(), pages = Math.max(1, Math.ceil(list.length / PER));
       cardPage = clamp(cardPage, 0, pages - 1);
       var own = list.filter(function (c) { return X.owned[c[0]]; }).length, slice = list.slice(cardPage * PER, cardPage * PER + PER), cells = '', i, dots = '';
       slice.forEach(function (c) {
@@ -37536,8 +37555,8 @@ var PAR="";
       for (i = 0; i < pages; i++) dots += '<i class="' + (i === cardPage ? 'on' : '') + '"></i>';
       var t = cardTurn; cardTurn = 0;
       return '<div class="lootpanel cdpanel kdcolp"><button type="button" class="btn primary cdbuybig" data-card="main">🛒 Acheter des boosters</button><h3 class="lootttlh" style="margin-top:8px">Mon classeur · ' + cardCount() + '/' + CARDS.length + '</h3>' +
-        '<select id="cdFilter" class="cdsel" aria-label="Filtrer par catégorie">' + kinds.map(function (k) { return '<option value="' + k + '"' + (k === cardFilter ? ' selected' : '') + '>' + names[k] + '</option>'; }).join('') + '</select>' +
-        '<div class="kdbind"><i class="kdrings"></i><div class="kdpg" id="kdPg" data-t="' + t + '"><div class="kdpgh"><b>' + esc(names[cardFilter]) + '</b><span>' + own + ' / ' + list.length + '</span></div><div class="cdgrid kdpgrid">' + cells + '</div></div></div>' +
+        '<select id="cdFilter" class="cdsel" aria-label="Classer les cartes">' + colOpts() + '</select>' +
+        '<div class="kdbind"><i class="kdrings"></i><div class="kdpg" id="kdPg" data-t="' + t + '"><div class="kdpgh"><b>' + esc(colTitle()) + '</b><span>' + own + ' / ' + list.length + '</span></div><div class="cdgrid kdpgrid">' + cells + '</div></div></div>' +
         '<div class="kdnav"><button type="button" class="btn" data-card="pg:-1"' + (cardPage <= 0 ? ' disabled' : '') + ' aria-label="Page précédente">‹</button><span class="kddots">' + (pages > 1 && pages <= 9 ? dots : '') + '</span><b class="kdpn">Page ' + (cardPage + 1) + ' / ' + pages + '</b><button type="button" class="btn" data-card="pg:1"' + (cardPage >= pages - 1 ? ' disabled' : '') + ' aria-label="Page suivante">›</button></div></div>';
     }
     cardPanel = function () {
@@ -38296,7 +38315,7 @@ var PAR="";
         return '<button type="button" class="cdslotm' + (id === sel ? ' pick' : '') + '" data-card="' + pre + id + '" aria-label="' + esc(nm(id)) + '">' + cdCard(id, { mini: true, count: pre === 'trg:' }) + (pre === 'trw:' && nOf(id) ? '<span class="cdprice own">Possédée</span>' : '') + '</button>';
       }).join('') + '</div><div class="kdnav"><button type="button" class="btn" data-card="trpg:-1"' + (TRC.page <= 0 ? ' disabled' : '') + '>‹</button><b class="kdpn">Page ' + (TRC.page + 1) + ' / ' + pages + '</b><button type="button" class="btn" data-card="trpg:1"' + (TRC.page >= pages - 1 ? ' disabled' : '') + '>›</button></div>';
     }
-    function kindSel() { return '<select id="trKind" class="cdsel" aria-label="Catégorie">' + Object.keys(KN).map(function (k) { return '<option value="' + k + '"' + (k === TRC.kind ? ' selected' : '') + '>' + KN[k] + '</option>'; }).join('') + '</select>'; }
+    function kindSel() { return '<select id="trKind" class="cdsel" aria-label="Rareté"><option value="all">Toutes les raretés</option>' + 'mleruc'.split('').map(function (k) { return '<option value="' + k + '"' + (k === TRC.kind ? ' selected' : '') + '>' + CARD_RAR[k].n + '</option>'; }).join('') + '</select>'; }
     function trNewHTML() {
       var fr = (typeof frFriends === 'function') ? frFriends() : [], st = TRC.step;
       var h = '<div class="lootpanel cdpanel kdtrade">' + back('trade', 'Mes échanges') + '<h3 class="lootttlh" style="margin-top:8px">Nouvel échange</h3><div class="kdsteps">' +
@@ -38306,11 +38325,11 @@ var PAR="";
         return h + '<div class="kdfl">' + fr.map(function (r) { return '<button type="button" class="kdfr' + (r.other === TRC.to ? ' pick' : '') + '" data-card="trf:' + r.other + '">' + avOf(r.other) + '<b>' + esc(who(r.other)) + '</b></button>'; }).join('') + '</div></div>';
       }
       if (st === 2) {
-        var mine = Object.keys(owned()).filter(function (id) { return CARD_BY[id] && owned()[id] > 0 && (TRC.kind === 'all' || CARD_BY[id][1] === TRC.kind); }).sort(function (a, b) { return ordIdx(b) - ordIdx(a); });
+        var mine = Object.keys(owned()).filter(function (id) { return CARD_BY[id] && owned()[id] > 0 && (TRC.kind === 'all' || CARD_BY[id][3] === TRC.kind); }).sort(function (a, b) { return ordIdx(b) - ordIdx(a); });
         return h + '<p class="small muted">Choisis la carte que tu donnes à <b>' + esc(who(TRC.to)) + '</b>.</p>' + kindSel() + (mine.length ? pickGrid(mine, TRC.give, 'trg:') : '<p class="small muted">Aucune carte dans cette catégorie.</p>') + '</div>';
       }
       if (st === 3) {
-        var all = CARDS.filter(function (c) { return TRC.kind === 'all' || c[1] === TRC.kind; }).map(function (c) { return c[0]; });
+        var all = CARDS.filter(function (c) { return TRC.kind === 'all' || c[3] === TRC.kind; }).map(function (c) { return c[0]; });
         return h + '<p class="small muted">Choisis la carte que tu veux recevoir.</p>' + kindSel() + pickGrid(all, TRC.want, 'trw:') + '</div>';
       }
       return h + '<div class="kdtrc big"><div><small>Tu donnes</small>' + cdCard(TRC.give, { mini: true }) + '</div><i>⇄</i><div><small>Tu veux</small>' + cdCard(TRC.want, { mini: true }) + '</div></div>' +
