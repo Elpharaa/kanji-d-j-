@@ -7191,6 +7191,7 @@ body.xvmode #fb .aids{display:flex;gap:6px;justify-content:center;margin-top:6px
 body.xvmode #fb .aidbtn{padding:6px 10px;font-size:.78rem;min-height:0;flex:1}
 body.xvmode #vSession>.row:last-of-type,body.xvmode #vSession .row:has(>#next){position:sticky;bottom:84px;z-index:5;margin:8px -4px 0;padding:8px 4px 6px;background:linear-gradient(to top,var(--bg,#fbeeee) 70%,transparent)}
 body.xvmode #next{width:100%;padding:13px}
+body.xvmode #vSession .row:has(>#next[hidden]){display:none !important}
 body.xvmode #vSession:has(#fb:not([hidden])) .langrow,body.xvmode #vSession:has(#fb:not([hidden])) #form label{display:none}
 body.xvmode #vSession:has(#fb:not([hidden])) #stage .qcard{padding:6px 12px}
 body.xvmode #vSession:has(#fb:not([hidden])) #stage .qcard .kanji{font-size:1.9rem !important;line-height:1.3}
@@ -31429,13 +31430,15 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
   function revPool(c) {
     if (c.src === 'kana') return revKanaPool(c.kn, c.kx);
     if (c.src === 'due') return dueWords(false, c.dir === 'fr2jp' || c.mode === 'draw', c.mode === 'draw');
-    if (c.src === 'jlpt') return jlFlashWords(c.jl);
+    if (c.src === 'jlpt') return revReadF(c, jlFlashWords(c.jl));
     if (c.what === 'kanji') {
       if (c.src === 'jlpt') { var sj = S.flJl, st = S.flTh; S.flJl = c.jl; S.flTh = ''; var jl = jlKanjiList(); S.flJl = sj; S.flTh = st; return jl; }
       return weekKanjis(c.wks.length >= 2 ? c.wks : c.wks.length === 1 ? c.wks[0] : 'all');
     }
-    return weekWords(c.wks.length >= 2 ? c.wks : c.wks.length === 1 ? c.wks[0] : 'all');
+    return revReadF(c, weekWords(c.wks.length >= 2 ? c.wks : c.wks.length === 1 ? c.wks[0] : 'all'));
   }
+  /* « je trouve la lecture » : seuls les mots avec kanji ont une lecture à chercher (un mot déjà en kana n'en a pas) */
+  function revReadF(c, list) { if (c.dir !== 'read') return list; var f = list.filter(function (w) { return w && w.mot && hasKanji(w.mot); }); return f.length ? f : list; }
   function revWithSent(pool) { return pool.filter(function (w) { var e = exOf(w.mot); return e && e.full && e.full.indexOf(w.mot) >= 0; }); }
   var REV_DIRN = { fr2jp: '🇫🇷 → 🇯🇵', jp2fr: '🇯🇵 → 🇫🇷', read: 'Lecture', mix: 'Sens + lecture' }, REV_MODEN = { type: 'Clavier', flash: 'Flashcards', qcm: 'QCM', draw: 'Tracé' };
   function revSrcName(c) {
@@ -34932,7 +34935,7 @@ AIによる自動翻訳の精度は、この数年で飛躍的に高まった。
   });
 
   /* ===== v353 : installer l'application + mises à jour automatiques ===== */
-  var APP_V = 'v1108', pwaEv = null, pwaChecked = 0;
+  var APP_V = 'v1110', pwaEv = null, pwaChecked = 0;
   function pwaStandalone() { try { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (e) { return false; } }
   function pwaIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
   function pwaSync() { var b = document.querySelector('.pwalink'); if (b) b.hidden = pwaStandalone(); }
@@ -36196,6 +36199,7 @@ var FRSP={"課長|La recommandation de la part de mon patron a fait toute la dif
 document.addEventListener('click', function (ev) {
   var el = ev.target.closest ? ev.target.closest('#stage .kanji, .qcard .kanji, .knqcard .kanji') : null;
   if (!el || el.closest('.choices,.choice,button,a')) return;
+  if (sess && sess.q && sess.answered === false && !el.closest('.fb')) return;   // pas de fiche (donc pas de réponse) avant d'avoir répondu
   var c = el.cloneNode(true); Array.prototype.forEach.call(c.querySelectorAll('rt,rp'), function (n) { n.remove(); });
   var tok = (c.textContent || '').replace(/\s+/g, '').trim(); if (!tok || !/[㐀-鿿ぁ-んァ-ヶ]/.test(tok)) return;
   try { var e = wlookup(tok); if (e || /[㐀-鿿]/.test(tok)) { ev.preventDefault(); wcOpen(tok); } } catch (er) {}
