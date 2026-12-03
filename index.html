@@ -31538,6 +31538,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
         q.prompt = q.type === 'sens' ? 'Que signifie le mot en surbrillance ?' : 'Comment se lit le mot en surbrillance ?'; q.hint = q.prompt;
       }
     }
+    if (c.dir !== 'fr2jp' && q.type === 'lecture' && !q.sub && !q.subHTML) q.sub = w.sens;   // on donne le sens en petit : certains mots (行う) ne se devinent pas sans
     q.miss = w.mot + ' (' + w.disp + ') : ' + w.sens;
     return q;
   }
@@ -34951,7 +34952,7 @@ AIによる自動翻訳の精度は、この数年で飛躍的に高まった。
   });
 
   /* ===== v353 : installer l'application + mises à jour automatiques ===== */
-  var APP_V = 'v1112', pwaEv = null, pwaChecked = 0;
+  var APP_V = 'v1113', pwaEv = null, pwaChecked = 0;
   function pwaStandalone() { try { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (e) { return false; } }
   function pwaIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
   function pwaSync() { var b = document.querySelector('.pwalink'); if (b) b.hidden = pwaStandalone(); }
