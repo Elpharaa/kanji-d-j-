@@ -7101,17 +7101,14 @@ body.xvmode #vSession .sbar{display:none}
 #xvPop{position:fixed;left:50%;bottom:120px;transform:translateX(-50%);z-index:60;pointer-events:none;background:rgba(35,26,54,.88);color:#fff7e0;padding:8px 16px;border-radius:99px;font-weight:700;font-size:.95rem;box-shadow:0 4px 14px rgba(0,0,0,.25);animation:xvpop 2.2s ease both}
 @keyframes xvpop{0%{opacity:0;transform:translate(-50%,10px) scale(.92)}14%{opacity:1;transform:translate(-50%,0) scale(1)}78%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,-8px)}}
 body.xvmode #stage{position:relative}
-#xvFlame{position:absolute;left:0;right:0;top:-34px;height:34px;display:flex;justify-content:center;align-items:flex-end;gap:2px;pointer-events:none;z-index:4;transition:opacity .4s}
-#xvFlame i{font-style:normal;line-height:1;display:block;transform-origin:50% 100%;animation:xvflk 1.6s ease-in-out infinite;filter:drop-shadow(0 0 4px rgba(255,140,30,.45))}
-#xvFlame i:nth-child(2){animation-delay:-.5s}#xvFlame i:nth-child(3){animation-delay:-1s}
-#xvFlame small{align-self:center;margin-left:4px;font:700 .72rem/1 var(--ui,inherit);color:#8a3b12;opacity:.8}
-#xvFlame.l1 i{font-size:17px;opacity:.8}
-#xvFlame.l2 i{font-size:21px;filter:drop-shadow(0 0 6px rgba(255,130,20,.6))}
-#xvFlame.l3 i{font-size:25px;filter:drop-shadow(0 0 9px rgba(255,110,10,.75))}
-#xvFlame.l3 i:not(:first-child){font-size:17px}
-#xvFlame.l4 i{font-size:29px;filter:drop-shadow(0 0 12px rgba(255,90,0,.9))}
-#xvFlame.l4 i:not(:first-child){font-size:20px}
-@keyframes xvflk{0%,100%{transform:scale(1,1) rotate(-2deg)}25%{transform:scale(.94,1.07) rotate(2deg)}50%{transform:scale(1.04,.96) rotate(-1deg)}75%{transform:scale(.96,1.05) rotate(2deg)}}
+#xvFlame{position:absolute;pointer-events:none;z-index:4;border-radius:22px;transition:box-shadow .5s}
+#xvFlame i{position:absolute;font-style:normal;line-height:1;transform-origin:50% 100%;animation:xvflk 1.5s ease-in-out infinite;filter:drop-shadow(0 0 5px rgba(255,130,20,.6))}
+#xvFlame.l1{box-shadow:0 0 14px 1px rgba(255,150,40,.28)}
+#xvFlame.l2{box-shadow:0 0 22px 3px rgba(255,130,30,.4)}
+#xvFlame.l3{box-shadow:0 0 32px 6px rgba(255,110,20,.52)}
+#xvFlame.l4{box-shadow:0 0 44px 10px rgba(255,90,10,.65)}
+#xvFlame small{position:absolute;right:10px;top:-22px;font:700 .72rem/1 var(--ui,inherit);color:#ffd9a6;text-shadow:0 1px 2px rgba(0,0,0,.4)}
+@keyframes xvflk{0%,100%{transform:rotate(var(--r,0deg)) scale(1,1)}25%{transform:rotate(calc(var(--r,0deg) + 4deg)) scale(.92,1.1)}50%{transform:rotate(calc(var(--r,0deg) - 3deg)) scale(1.06,.94)}75%{transform:rotate(calc(var(--r,0deg) + 2deg)) scale(.95,1.07)}}
 @media (prefers-reduced-motion:reduce){#xvFlame i{animation:none}}
 @media (prefers-reduced-motion:reduce){#xvPop{animation:none}}.xvq{flex:1;border:2px solid var(--gold,#c9a24a);background:#fff8e6;border-radius:12px;padding:9px 6px;font:inherit;font-weight:700;font-size:.86rem;color:#4a2a3a;cursor:pointer}.xvq.on{background:#b3245c;color:#fff;border-color:#b3245c}
 @media (min-width:900px){body.xvmode #xvBar .xvquick{grid-column:3;grid-row:1;flex-direction:column;align-self:start;justify-self:start;margin:0;width:190px}body.xvmode #xvBar .xvq{flex:none;padding:11px 8px}}
@@ -16272,6 +16269,16 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
     var on = q.kind === 'on';
     return '<span class="kindchip ' + q.kind + '"><b aria-hidden="true">' + (on ? '音' : '訓') + '</b><span><strong>' + (on ? 'Lecture ON (音読み)' : 'Lecture KUN (訓読み)') + '</strong><small>' + (on ? 'lecture chinoise · se note en katakana' : 'lecture japonaise · se note en hiragana') + '</small></span></span>';
   }
+  /* libellé au-dessus du champ de réponse : dans l'exo vivant, combien de mots (ou kanjis) il reste à travailler */
+  function ansLabel() {
+    try {
+      if (typeof xvLiveOn === 'function' && xvLiveOn() && typeof xvMaster === 'function') {
+        var m = xvMaster(), kj = revCfg().what === 'kanji', u = kj ? 'kanji' : 'mot';
+        if (m && m.total) return m.left ? '<b>' + m.left + '</b> ' + u + (m.left > 1 ? 's' : '') + ' restent à travailler' : '🏆 Tout est maîtrisé dans la sélection';
+      }
+    } catch (e) {}
+    return 'Ta réponse (hiragana, katakana ou romaji)';
+  }
   function renderQ(q, onAnswer) {
     var host = $('stage'), done = false, h = '';
     h += '<p class="prompt">' + esc(q.fmt === 'input' ? (q.hint || q.prompt) : q.prompt) + '</p>';
@@ -16290,7 +16297,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
         return '<button class="choice" type="button" data-i="' + i + '"><span class="key">' + (i + 1) + '</span><span>' + esc(o) + (romOn() && kanaOnly(o) && q.type !== 'ortho' ? ' <small class="rom">' + esc(romOf(o)) + '</small>' : '') + '</span></button>';
       }).join('') + '</div>';
     } else {
-      h += '<div class="langrow">' + (q.kind ? kindChip(q) : '') + langChip(q) + '</div><form class="answer" id="form" autocomplete="off"><label class="prompt" for="ans" style="text-align:left">Ta réponse (hiragana, katakana ou romaji)</label>' +
+      h += '<div class="langrow">' + (q.kind ? kindChip(q) : '') + langChip(q) + '</div><form class="answer" id="form" autocomplete="off"><label class="prompt" for="ans" style="text-align:left">' + ansLabel() + '</label>' +
         '<input type="text" id="ans"' + (q.type === 'sens' ? '' : ' data-ime="1"') + ' autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="' + esc(q.ph) + '">' +
         '<button class="btn primary" type="submit">Valider</button></form>';
     }
@@ -31891,16 +31898,28 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
       : '<div class="result"><div class="sprbig win" aria-hidden="true">札</div><h3>Aucun contenu dans cette sélection</h3><p>' + (c.mode === 'draw' ? 'Le tracé sert aux mots qui ont des <b>kanji</b>. Pour t\'entraîner sur les kana, choisis la source Kana.' : 'Choisis un autre semestre, une autre semaine ou un autre niveau.') + '</p><button class="btn primary" type="button" data-xv="sheet:content">Choisir le contenu</button></div>';
     xvBarSync();
   }
-  /* petite flamme discrète au-dessus de la question : elle apparaît avec la série de bonnes réponses et s'intensifie */
+  /* flammes autour du cadre de la question : elles apparaissent avec la série de bonnes réponses et s'intensifient */
   function xvFlameSync() {
     try {
-      var st = $('stage'), f = document.getElementById('xvFlame'), n = (xvLiveOn() && XV.streak) || 0;
-      if (!st || n < 2) { if (f) f.remove(); return; }
-      var lv = n >= 20 ? 4 : n >= 10 ? 3 : n >= 5 ? 2 : 1, cnt = lv >= 4 ? 3 : lv >= 3 ? 2 : 1;
-      if (!f) { f = document.createElement('div'); f.id = 'xvFlame'; f.setAttribute('aria-hidden', 'true'); st.insertBefore(f, st.firstChild); }
-      else if (f.parentNode !== st) st.insertBefore(f, st.firstChild);
-      var cls = 'l' + lv, sig = lv + ':' + cnt + ':' + n;
-      if (f.getAttribute('data-sig') !== sig) { f.className = cls; f.setAttribute('data-sig', sig); f.innerHTML = new Array(cnt + 1).join('<i>🔥</i>') + '<small>' + n + '</small>'; }
+      var st = $('stage'), f = document.getElementById('xvFlame'), n = (xvLiveOn() && XV.streak) || 0, card = st && st.querySelector('.qcard, .knqcard');
+      if (!st || !card || n < 2) { if (f) f.remove(); return; }
+      var lv = n >= 20 ? 4 : n >= 10 ? 3 : n >= 5 ? 2 : 1;
+      if (!f) { f = document.createElement('div'); f.id = 'xvFlame'; f.setAttribute('aria-hidden', 'true'); }
+      if (f.parentNode !== st) st.insertBefore(f, st.firstChild);
+      var sr = st.getBoundingClientRect(), cr = card.getBoundingClientRect();
+      f.style.left = (cr.left - sr.left) + 'px'; f.style.top = (cr.top - sr.top) + 'px'; f.style.width = cr.width + 'px'; f.style.height = cr.height + 'px';
+      var sig = lv + ':' + n + ':' + Math.round(cr.width) + 'x' + Math.round(cr.height);
+      if (f.getAttribute('data-sig') === sig) return;
+      f.setAttribute('data-sig', sig); f.className = 'l' + lv;
+      var nTop = [4, 6, 9, 12][lv - 1], nSide = [0, 2, 3, 4][lv - 1], sz = [16, 20, 24, 28][lv - 1], h = '', i, r = Math.random;
+      for (i = 0; i < nTop; i++) h += '<i style="left:' + ((i + 0.5) / nTop * 100 - 3).toFixed(1) + '%;bottom:calc(100% - ' + (4 + r() * 4).toFixed(0) + 'px);font-size:' + (sz * (0.75 + r() * 0.5)).toFixed(0) + 'px;--r:' + Math.round(r() * 14 - 7) + 'deg;animation-delay:-' + (r() * 1.5).toFixed(2) + 's">🔥</i>';
+      for (i = 0; i < nSide; i++) {
+        var y = ((i + 0.7) / nSide * 78 + 8).toFixed(0) + '%', fs = (sz * (0.7 + r() * 0.3)).toFixed(0) + 'px';
+        h += '<i style="left:-' + (sz * 0.55).toFixed(0) + 'px;top:' + y + ';font-size:' + fs + ';--r:-70deg;animation-delay:-' + (r() * 1.5).toFixed(2) + 's">🔥</i>';
+        h += '<i style="right:-' + (sz * 0.55).toFixed(0) + 'px;top:' + y + ';font-size:' + fs + ';--r:70deg;animation-delay:-' + (r() * 1.5).toFixed(2) + 's">🔥</i>';
+      }
+      if (lv >= 4) for (i = 0; i < 5; i++) h += '<i style="left:' + (10 + i * 20) + '%;top:calc(100% - 6px);font-size:' + (sz * 0.7).toFixed(0) + 'px;--r:180deg;animation-delay:-' + (r() * 1.5).toFixed(2) + 's">🔥</i>';
+      f.innerHTML = h + '<small>🔥 ' + n + '</small>';
     } catch (e) {}
   }
   (function () { var st = document.getElementById('stage'); if (st && window.MutationObserver) new MutationObserver(function () { if (!document.getElementById('xvFlame') && XV && XV.streak >= 2) xvFlameSync(); }).observe(st, { childList: true }); })();
@@ -31912,7 +31931,6 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
       var w = q && q.w ? q.w : (it && it.kind === 'word' ? (XV.curW || null) : null);
       if (w && XV.miss.indexOf(w) < 0) XV.miss.push(w);
     }
-    if (ok) xvPop();
     xvFlameSync();
     xvBarSync();
   }
@@ -34970,7 +34988,7 @@ AIによる自動翻訳の精度は、この数年で飛躍的に高まった。
   });
 
   /* ===== v353 : installer l'application + mises à jour automatiques ===== */
-  var APP_V = 'v1116', pwaEv = null, pwaChecked = 0;
+  var APP_V = 'v1118', pwaEv = null, pwaChecked = 0;
   function pwaStandalone() { try { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (e) { return false; } }
   function pwaIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
   function pwaSync() { var b = document.querySelector('.pwalink'); if (b) b.hidden = pwaStandalone(); }
