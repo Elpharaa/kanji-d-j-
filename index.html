@@ -7224,7 +7224,7 @@ body.xvmode #vSession:has(#fb:not([hidden])) #stage form.answer input{padding:8p
 body.xvmode #vSession:has(#fb:not([hidden])) .xvmodes{display:none}
 body.xvmode #vSession{padding-bottom:96px}
 
-body.xvmode #fb .aids{flex-wrap:nowrap}body.xvmode #fb .aidbtn{white-space:nowrap;padding:6px 4px;font-size:.72rem}
+body.xvmode #fb .aids{flex-wrap:wrap}body.xvmode #fb .aidbtn{white-space:nowrap;padding:6px 4px;font-size:.72rem}
 body.xvmode #fb .fbans{font:800 1.9rem/1.2 var(--font-brush,serif);text-align:center;margin:4px 0 6px;word-break:break-word}
 body.xvmode #fb .fbans ruby rt{font-size:.5em}
 .fbsay{cursor:pointer}.fbsay::after{content:' 🔊';font-size:.5em;opacity:.65;vertical-align:middle}
@@ -17003,7 +17003,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
     persist(); try { if (typeof renderBadges === 'function') renderBadges(); } catch (e) {}
   }
   var TRASH_SVG = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px;margin-right:4px"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg>';
-  function trashBtnHTML(w) { var on = !!(S.trash && S.trash[w.mot]); return '<button type="button" class="aidbtn trashbtn' + (on ? ' on' : '') + '" data-trash="' + esc(w.mot) + '" aria-pressed="' + on + '">' + TRASH_SVG + (on ? 'Dans la poubelle · Annuler' : 'Ne plus réviser ce mot') + '</button>'; }
+  function trashBtnHTML(w) { var on = !!(S.trash && S.trash[w.mot]); return '<button type="button" class="aidbtn trashbtn' + (on ? ' on' : '') + '" data-trash="' + esc(w.mot) + '" aria-pressed="' + on + '" title="' + (on ? 'Remettre ce mot dans les révisions' : 'Ne plus réviser ce mot (récupérable dans Réglages)') + '">' + TRASH_SVG + (on ? 'Récupérer ce mot' : 'Poubelle') + '</button>'; }
   function jlFlashWords0(lv) {
     if (JLFW[lv]) return JLFW[lv]; var o = [];
     QV.forEach(function (t) { if (t.virt || t.lv !== lv || t.id.indexOf('kg_') === 0) return; t.w.forEach(function (w) { o.push(jlAdapt(w)); }); });
@@ -35107,7 +35107,7 @@ AIによる自動翻訳の精度は、この数年で飛躍的に高まった。
   });
 
   /* ===== v353 : installer l'application + mises à jour automatiques ===== */
-  var APP_V = 'v1131', pwaEv = null, pwaChecked = 0;
+  var APP_V = 'v1132', pwaEv = null, pwaChecked = 0;
   function pwaStandalone() { try { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (e) { return false; } }
   function pwaIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
   function pwaSync() { var b = document.querySelector('.pwalink'); if (b) b.hidden = pwaStandalone(); }
