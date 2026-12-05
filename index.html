@@ -7211,6 +7211,7 @@ body.xvmode #fb .aids{display:flex;gap:6px;justify-content:center;margin-top:6px
 body.xvmode #fb .aidbtn{padding:6px 10px;font-size:.78rem;min-height:0;flex:1}
 body.xvmode #vSession>.row:last-of-type,body.xvmode #vSession .row:has(>#next){position:sticky;bottom:84px;z-index:5;margin:8px -4px 0;padding:8px 4px 6px;background:linear-gradient(to top,var(--bg,#fbeeee) 70%,transparent)}
 body.xvmode #next{width:100%;padding:13px}
+.trashlist{max-height:46vh;overflow-y:auto;display:grid;gap:6px}.trashrow{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:6px 8px;border-radius:10px;background:var(--surface);border:1px solid var(--line)}.trashrow .jp{font-size:1.1rem}.trashrow .btn{padding:6px 10px;font-size:.8rem}.trashbtn.on{opacity:.75}
 .fbsent{margin-top:8px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.55);border:1px solid var(--line);display:grid;gap:2px;font-size:.92rem;line-height:1.4}.fbsent .jp{font-size:1.02rem}.fbsfr{color:var(--muted);font-style:italic}
 #vSettings.setsimple .setacc:not([data-simple]),#vSettings.setsimple #pomponLink,#vSettings.setsimple #rpgAcc,#vSettings.setsimple #adminAcc{display:none !important}
 #setMode .rvchip small,#setJl .rvchip small{display:block;font-size:.68rem;opacity:.75}
@@ -7585,6 +7586,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
       <p class="small muted" style="margin:12px 0 4px"><b>Niveau JLPT</b> <span class="muted">(vocabulaire et kanjis des exercices)</span></p>
       <div class="rvseg c3" id="setJl" role="group" aria-label="Niveau JLPT"></div>
     </div></details>
+    <details class="acc setacc" id="setTrash" data-simple="1"><summary><span class="aico" aria-hidden="true">廃</span>Poubelle<span id="setTrashN" class="muted"></span></summary><div class="accbody"><div id="setTrashBody"></div></div></details>
     <details class="acc setacc" id="setSon" data-simple="1" open><summary><span class="aico" aria-hidden="true">音</span>Son</summary><div class="accbody">
       <p>Bruitages et petits sons des menus : <b id="sfxState">activés</b></p>
       <label class="seenopt"><input type="checkbox" id="optHov" checked><span>Petits sons quand on <b>survole</b> un bouton <small>(souris)</small></span></label>
@@ -13877,7 +13879,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
   Object.keys(COMP).forEach(function (c) { COMP[c][1] = toKata(COMP[c][1]); COMP[c][2] = toHira(COMP[c][2]); });
   // Mots d'une semaine (1, 2) ou de toutes (« all »)
   var _wwC = {}, _wwN = -1, _wkC = {}, _wkN = -1, _lwC = {}, _lwN = -1;
-  function weekWords(wk) { if (_wwN !== WORDS.length) { _wwC = {}; _wwN = WORDS.length; } var key = wk === 'all' ? 'all|' + curLv() : JSON.stringify(wk); return (_wwC[key] || (_wwC[key] = weekWords0(wk))).slice(); }
+  function weekWords(wk) { if (_wwN !== WORDS.length) { _wwC = {}; _wwN = WORDS.length; } var key = wk === 'all' ? 'all|' + curLv() : JSON.stringify(wk); return trashOut((_wwC[key] || (_wwC[key] = weekWords0(wk))).slice()); }
   function weekWords0(wk) { return wk === 'all' ? WORDS.filter(function (w) { return wkLevel(w.wk) === curLv(); }) : WORDS.filter(function (w) { return Array.isArray(wk) ? wk.indexOf(w.wk) >= 0 : w.wk === wk; }); }
   function weekKanjis(wk) { if (_wkN !== KANJI_DATA.length) { _wkC = {}; _wkN = KANJI_DATA.length; } var key = wk === 'all' ? 'all|' + curLv() : JSON.stringify(wk); return (_wkC[key] || (_wkC[key] = weekKanjis0(wk))).slice(); }
   function weekKanjis0(wk) { return wk === 'all' ? KANJI_DATA.filter(function (k) { return wkLevel(k.wk) === curLv(); }) : KANJI_DATA.filter(function (k) { return Array.isArray(wk) ? wk.indexOf(k.wk) >= 0 : k.wk === wk; }); }
@@ -16423,7 +16425,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
       ? '<b>Bonne réponse !' + (r.bonus ? ' Combo !' : '') + '</b>' + (sess && sess.live ? '<div class="fbans' + (q.w ? ' fbsay' : '') + '">' + esc(q.correct) + '</div>' : '')
       : (sess && sess.live ? '<b>Raté — la réponse :</b><div class="fbans' + (q.w ? ' fbsay' : '') + '">' + esc(q.correct) + '</div>' : '<b>Raté. Réponse : ' + esc(q.correct) + '</b>')) + esc(q.card + tag) + (romOn() && q.w && q.w.lecture ? ' · ' + esc(romOf(q.w.lecture)) : '') + (q.extra ? '<br>' + esc(q.extra) : '') + (q.sentFr ? '<div class="fbsent"><span class="jp">' + esc(q.sentJa || '') + '</span><span class="fbsfr">' + esc(q.sentFr) + '</span></div>' : '') + (note ? fbNote(note, q, ok) : '') + (q.w ? aidsHTML(q.w) : '') + '';
     try { fb.insertAdjacentHTML('beforeend', errFbHTML(q.key)); } catch (e) {}
-    if (sess && sess.live) { try { var ad = fb.querySelector('.aids'); if (!ad) { ad = document.createElement('div'); ad.className = 'aids'; fb.appendChild(ad); } ad.insertAdjacentHTML('afterbegin', '<button type="button" class="aidbtn" data-furx="1" aria-pressed="' + (S.furiSess ? 'true' : 'false') + '">あ Furigana ' + (S.furiSess ? 'activés' : 'masqués') + '</button>'); if (S.furiSess) furRun(); } catch (e) {} }
+    if (sess && sess.live) { try { var ad = fb.querySelector('.aids'); if (!ad) { ad = document.createElement('div'); ad.className = 'aids'; fb.appendChild(ad); } ad.insertAdjacentHTML('afterbegin', '<button type="button" class="aidbtn" data-furx="1" aria-pressed="' + (S.furiSess ? 'true' : 'false') + '">あ Furigana ' + (S.furiSess ? 'activés' : 'masqués') + '</button>'); if (q.w && q.w.mot) ad.insertAdjacentHTML('beforeend', trashBtnHTML(q.w)); if (S.furiSess) furRun(); } catch (e) {} }
     fb.hidden = false;
     sfx(ok ? 'ok' : 'bad');
     autoSay(q, 'valid');
@@ -16992,16 +16994,27 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
   function jlAdapt(w) {
     return JLA[w.key] || (JLA[w.key] = { key: w.key, mot: w.jp, lecture: w.kana, disp: w.kana, sens: w.fr, type: '', alt: '', owner: '', wk: 0, kanjis: Array.from(w.jp).filter(isKanji), jl: w.key.split(':')[0] });
   }
-  function jlFlashWords(lv) {
+  /* Poubelle : mots écartés des révisions (récupérables dans Réglages ou depuis la correction) */
+  function trashN() { return S && S.trash ? Object.keys(S.trash).length : 0; }
+  function trashOut(list) { if (!trashN()) return list; var t = S.trash; return list.filter(function (w) { return !(w && w.mot && t[w.mot]); }); }
+  function trashSet(w, on) {
+    if (!w || !w.mot) return; S.trash = S.trash || {};
+    if (on) S.trash[w.mot] = { l: w.lecture || '', s: String(w.sens || '').slice(0, 60), t: Date.now() }; else delete S.trash[w.mot];
+    persist(); try { if (typeof renderBadges === 'function') renderBadges(); } catch (e) {}
+  }
+  var TRASH_SVG = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px;margin-right:4px"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg>';
+  function trashBtnHTML(w) { var on = !!(S.trash && S.trash[w.mot]); return '<button type="button" class="aidbtn trashbtn' + (on ? ' on' : '') + '" data-trash="' + esc(w.mot) + '" aria-pressed="' + on + '">' + TRASH_SVG + (on ? 'Dans la poubelle · Annuler' : 'Ne plus réviser ce mot') + '</button>'; }
+  function jlFlashWords0(lv) {
     if (JLFW[lv]) return JLFW[lv]; var o = [];
     QV.forEach(function (t) { if (t.virt || t.lv !== lv || t.id.indexOf('kg_') === 0) return; t.w.forEach(function (w) { o.push(jlAdapt(w)); }); });
     return (JLFW[lv] = o);
   }
+  function jlFlashWords(lv) { return trashOut(jlFlashWords0(lv)); }
   // Mots JLPT / vie quotidienne déjà travaillés (pour « à revoir » et le carnet d'erreurs)
   function jlTouched() {
     var seen = {}, out = [];
     [S.srs, S.stats, S.qv, S.err].forEach(function (m) { Object.keys(m || {}).forEach(function (k) { if (!seen[k] && QVW[k]) { seen[k] = 1; out.push(jlAdapt(QVW[k])); } }); });
-    return out;
+    return trashOut(out);
   }
   function flDeck(newMax) {
     var now = Date.now(), pool = playPool(true); S.srs = S.srs || {};
@@ -27113,7 +27126,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
   });
   document.addEventListener('change', function (e) { if (e.target && e.target.id === 'sceneFx') { try { localStorage.setItem('kd_fx', e.target.checked ? '1' : '0'); } catch (er) {} if (window.kdScene) window.kdScene.refresh(); } });
   function renderSettings() {
-    uiSync(); try { var ln = $('setLvlName'); if (ln) var cu = CURSUS[curLv()]; ln.textContent = cu.name + ' · ' + cu.sem; setJlSync(); } catch (e) {} sceneSync();
+    uiSync(); trashRender(); try { var ln = $('setLvlName'); if (ln) var cu = CURSUS[curLv()]; ln.textContent = cu.name + ' · ' + cu.sem; setJlSync(); } catch (e) {} sceneSync();
     $('contentInfo').textContent = [1,2,3,4,5,7,8,9,10,11].map(function (n) { return 'Semaine ' + n + ' : ' + weekKanjis(n).length + ' kanjis, ' + weekWords(n).length + ' mots'; }).join('. ') + '. Tirés des polycopiés « Lexique et idéogrammes ».';
     if (typeof aidSettings === 'function') aidSettings();
     if ($('optRomaji')) $('optRomaji').checked = romOn();
@@ -31918,6 +31931,18 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
   }
   document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('#setJl [data-setjl]'); if (!b || !S) return; S.flJl = b.getAttribute('data-setjl'); S.flTh = ''; S.kSel = []; S.kSelJ = []; persist(); setJlSync(); toast(S.flJl ? 'Niveau JLPT : ' + S.flJl.toUpperCase() : 'Retour à mes cours'); });
   function uiSync() { var v = $('vSettings'); if (v) v.classList.toggle('setsimple', uiSimple()); [].forEach.call(document.querySelectorAll('#setMode [data-ui]'), function (b) { var on = (b.getAttribute('data-ui') === 'simple') === uiSimple(); b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }); }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-trash]'); if (b && S) {
+      var mot = b.getAttribute('data-trash'), on = !(S.trash && S.trash[mot]), w = { mot: mot, lecture: '', sens: '' };
+      try { var cw = sess && sess.q && sess.q.w; if (cw && cw.mot === mot) w = cw; } catch (x) {}
+      trashSet(w, on); b.outerHTML = trashBtnHTML(w); toast(on ? 'Mot mis à la poubelle : récupérable dans Réglages' : 'Mot récupéré'); return;
+    }
+    b = e.target.closest && e.target.closest('[data-untrash]'); if (b && S) { var m2 = b.getAttribute('data-untrash'); if (m2 === '*') S.trash = {}; else if (S.trash) delete S.trash[m2]; persist(); trashRender(); toast(m2 === '*' ? 'Tous les mots récupérés' : 'Mot récupéré'); }
+  });
+  function trashRender() {
+    var h = $('setTrashBody'); if (!h || !S) return; var k = Object.keys(S.trash || {}).sort(function (a, b) { return S.trash[b].t - S.trash[a].t; }), c = $('setTrashN'); if (c) c.textContent = k.length ? ' (' + k.length + ')' : '';
+    h.innerHTML = k.length ? '<div class="trashlist">' + k.slice(0, 300).map(function (m) { var t = S.trash[m]; return '<div class="trashrow"><span class="jp">' + esc(m) + '</span><span class="muted small">' + esc((t.l ? t.l + ' · ' : '') + (t.s || '')) + '</span><button type="button" class="btn" data-untrash="' + esc(m) + '">Récupérer</button></div>'; }).join('') + '</div><button type="button" class="btn" data-untrash="*" style="width:100%;margin-top:8px">Tout récupérer</button>' : '<p class="muted small">La poubelle est vide. Dans la correction d\'un exercice, « Ne plus réviser ce mot » y envoie un mot : il n\'est plus proposé, et tu peux le récupérer ici.</p>';
+  }
   document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('#setMode [data-ui]'); if (!b) return; try { localStorage.setItem('kd_ui', b.getAttribute('data-ui')); } catch (x) {} uiSync(); });
   function xvHome() {                                  // accueil de Réviser : un gros bouton, puis la personnalisation
     cleanupSession(); XV.n = 0; XV.ok = 0; XV.streak = 0; XV.miss = []; XV.missK = [];
@@ -35082,7 +35107,7 @@ AIによる自動翻訳の精度は、この数年で飛躍的に高まった。
   });
 
   /* ===== v353 : installer l'application + mises à jour automatiques ===== */
-  var APP_V = 'v1130', pwaEv = null, pwaChecked = 0;
+  var APP_V = 'v1131', pwaEv = null, pwaChecked = 0;
   function pwaStandalone() { try { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (e) { return false; } }
   function pwaIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
   function pwaSync() { var b = document.querySelector('.pwalink'); if (b) b.hidden = pwaStandalone(); }
