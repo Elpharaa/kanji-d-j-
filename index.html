@@ -7271,6 +7271,22 @@ body.bgdark :is(.hubother,.hintro,.hintro *,.hsub){color:#fff4ea !important;text
 #vProfil .pfduo i{font-size:1.4rem}
 .pfall{width:auto !important;margin:0 !important;padding:4px 12px !important;font-size:.8rem !important;min-height:0 !important}
 .pfnh{align-items:center}
+/* v1159 : bouton Réviser façon jeu (relief, reflet, rebond) */
+@keyframes hgBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes hgGlint{0%,50%{left:6%;opacity:0}60%{opacity:.9}95%{opacity:.9}100%{left:76%;opacity:0}}
+@keyframes hgTwinkle{0%,100%{opacity:0;transform:scale(.3) rotate(0)}50%{opacity:1;transform:scale(1) rotate(45deg)}}
+.hubgo{position:relative;overflow:visible !important;isolation:isolate;border:0 !important;border-radius:30px !important;padding:20px 22px 24px !important;gap:16px !important;color:#fff !important;font-weight:900 !important;font-size:2rem !important;letter-spacing:.03em;
+ background:linear-gradient(180deg,#ff8aa0 0%,#ff4d6d 38%,#e0224f 62%,#c2153f 100%) !important;
+ box-shadow:0 8px 0 #8d0f33,0 8px 0 3px #e8c46a,0 18px 26px rgba(141,15,51,.38),inset 0 3px 0 rgba(255,255,255,.55),inset 0 -6px 12px rgba(120,0,30,.35) !important;
+ text-shadow:0 3px 0 #9a1238,0 0 10px rgba(255,255,255,.25);animation:hgBob 2.6s ease-in-out infinite !important;transition:none}
+.hubgo::before{content:"";position:absolute;left:14px;right:14px;top:6px;height:46%;border-radius:24px 24px 60% 60%/24px 24px 40% 40%;background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,0));pointer-events:none;z-index:-1}
+.hubgo::after{content:"" !important;display:block !important;position:absolute;top:8px;bottom:12px;left:6%;width:16%;border-radius:20px;transform:skewX(-22deg);opacity:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.5),transparent);animation:hgGlint 3.4s ease-in-out infinite !important;pointer-events:none;overflow:hidden;z-index:-1}
+.hubgo i{background:radial-gradient(circle at 35% 30%,#fff3b8,#f2c24b 60%,#c98a1c) !important;color:#c2153f !important;box-shadow:0 3px 0 #9a6a10,inset 0 2px 0 rgba(255,255,255,.7) !important;text-shadow:none;width:58px !important;height:58px !important;font-size:1.9rem !important}
+.hubgo em{color:#fff !important;font-size:2.2rem !important;text-shadow:0 3px 0 #9a1238}
+.hubgo:active{animation:none !important;transform:translateY(6px);box-shadow:0 2px 0 #8d0f33,0 2px 0 3px #e8c46a,0 6px 10px rgba(141,15,51,.35),inset 0 3px 0 rgba(255,255,255,.4) !important}
+#hubGo .sp{position:absolute;width:14px;height:14px;background:#fff;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);animation:hgTwinkle 2.2s ease-in-out infinite;pointer-events:none}
+#hubGo .sp.a{top:-8px;right:34px}#hubGo .sp.b{top:10px;left:-6px;animation-delay:.7s;width:11px;height:11px}#hubGo .sp.c{bottom:-2px;right:-4px;animation-delay:1.4s;width:12px;height:12px}
+@media (prefers-reduced-motion:reduce){.hubgo,.hubgo::after,#hubGo .sp{animation:none !important}}
 /* v1140 : profil sur un seul écran */
 #vProfil #pfGrid,#vProfil #tipProfil,#vProfil #pKatBonus,#vProfil .hrow:has(#hearts),#vProfil .passacc,#vProfil #passPanel{display:none !important}
 #vProfil .player{padding:12px 14px;gap:10px 14px}
@@ -35410,7 +35426,7 @@ AIによる自動翻訳の精度は、この数年で飛躍的に高まった。
   });
 
   /* ===== v353 : installer l'application + mises à jour automatiques ===== */
-  var APP_V = 'v1158', pwaEv = null, pwaChecked = 0;
+  var APP_V = 'v1159', pwaEv = null, pwaChecked = 0;
   function pwaStandalone() { try { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (e) { return false; } }
   function pwaIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
   function pwaSync() { var b = document.querySelector('.pwalink'); if (b) b.hidden = pwaStandalone(); }
@@ -38108,7 +38124,7 @@ var PAR="";
         var more = document.getElementById('hubOther');
         if (!more && document.getElementById('hubCar')) { more = document.createElement('button'); more.type = 'button'; more.id = 'hubOther'; more.className = 'hubother'; more.textContent = 'Autres sections'; document.getElementById('hubCar').parentNode.insertBefore(more, document.getElementById('hubCar')); more.addEventListener('click', function () { var c = document.getElementById('hubCar'); openModal('Autres sections', c ? c.innerHTML : '', 'moremodal'); }); }
         var host = document.getElementById('kdFact'), strk = document.getElementById('kdStrk'), go = document.getElementById('hubGo');
-        if (!go && strk) { go = document.createElement('button'); go.type = 'button'; go.id = 'hubGo'; go.className = 'hubgo'; go.setAttribute('data-go', 'live'); go.innerHTML = '<i aria-hidden="true">練</i><span>Réviser</span><em aria-hidden="true">›</em>'; strk.parentNode.insertBefore(go, strk.nextSibling); }
+        if (!go && strk) { go = document.createElement('button'); go.type = 'button'; go.id = 'hubGo'; go.className = 'hubgo'; go.setAttribute('data-go', 'live'); go.innerHTML = '<i aria-hidden="true">練</i><span>Réviser</span><em aria-hidden="true">›</em><s class="sp a" aria-hidden="true"></s><s class="sp b" aria-hidden="true"></s><s class="sp c" aria-hidden="true"></s>'; strk.parentNode.insertBefore(go, strk.nextSibling); }
         if (!host) { host = document.createElement('div'); host.id = 'kdFact'; var anc = document.getElementById('hubGo'); if (anc && anc.parentNode) anc.parentNode.insertBefore(host, anc); else if (strk && strk.parentNode) strk.parentNode.insertBefore(host, strk.nextSibling); else hub.insertBefore(host, hub.firstChild); }
         if (!host.firstChild) load(draw);
       } catch (e) {}
