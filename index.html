@@ -7353,11 +7353,16 @@ body.rvasopen{overflow:hidden}
 .rvlr.now{border-left-color:#c9a24a;opacity:.85}.rvlge{opacity:.7;margin:8px 4px}
 .rvch{white-space:normal;width:fit-content;max-width:92%;box-sizing:border-box}
 body.rvsess header.bar,body.rvsess #userbox,body.rvsess #combo,body.rvsess #stageInfo,body.rvsess #testLv,body.rvsess #testEnc{display:none !important}
-#rvPet{position:fixed;right:8px;top:calc(env(safe-area-inset-top,0px) + 6px);width:84px;z-index:60;pointer-events:none;opacity:0;transform:translateY(-16px);transition:opacity .3s,transform .3s}
+body.rvsess .sbar{position:relative;background:none !important;border:0 !important;box-shadow:none !important}
+#rvPet{position:absolute;right:6px;top:-12px;width:64px;z-index:60;pointer-events:none;opacity:0;transform:translateY(-16px);transition:opacity .3s,transform .3s}
 #rvPet.on{opacity:1;transform:none}
 #rvPet.hop{animation:rvHop .55s ease-out}
 #rvPet.sad{animation:rvSad .5s ease-in-out}
 @keyframes rvSad{0%,100%{transform:translateX(0)}20%{transform:translateX(-5px) rotate(-3deg)}50%{transform:translateX(5px) rotate(3deg)}80%{transform:translateX(-3px)}}
+body.rvsess #vSession .qcard{touch-action:none;cursor:grab;user-select:none}
+#rvBin{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);transform:translate(-50%,120px);display:flex;align-items:center;gap:10px;padding:12px 22px;border-radius:99px;background:#2c2030;color:#fdf3e6;border:3px solid #c9a24a;font-weight:700;z-index:99990;opacity:0;pointer-events:none;transition:transform .25s,opacity .25s,background .2s}
+#rvBin.on{opacity:1;transform:translate(-50%,0)}#rvBin.hot{background:#e0224f;transform:translate(-50%,-6px) scale(1.08)}
+.rvGhost{position:fixed;left:0;top:0;z-index:99991;pointer-events:none;padding:10px 18px;border-radius:12px;background:#fffdf8;border:3px solid #c9a24a;color:#2c2030;font:700 1.6rem/1 "Noto Serif JP",serif;box-shadow:0 8px 18px rgba(0,0,0,.3);transform:translate(-100px,-100px)}
 /* v1172 : fil de conversation façon SMS, bulles de BD */
 .rvtop{margin:0 0 4px}.rvcatw{width:112px}
 .rvbody{align-items:stretch;gap:14px;padding:10px 6px 18px}
@@ -35527,7 +35532,7 @@ AIによる自動翻訳の精度は、この数年で飛躍的に高まった。
   });
 
   /* ===== v353 : installer l'application + mises à jour automatiques ===== */
-  var APP_V = 'v1177', pwaEv = null, pwaChecked = 0;
+  var APP_V = 'v1178', pwaEv = null, pwaChecked = 0;
   function pwaStandalone() { try { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (e) { return false; } }
   function pwaIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
   function pwaSync() { var b = document.querySelector('.pwalink'); if (b) b.hidden = pwaStandalone(); }
@@ -38326,8 +38331,37 @@ var PAR="";
     }
     function close() { clearInterval(typeT); if (root && root.parentNode) root.parentNode.removeChild(root); root = null; document.body.classList.remove('rvasopen'); }
     (function () {
+      var bin = null, drag = null, ghost = null;
+      function ensureBin() { if (bin) return bin; bin = document.createElement('div'); bin.id = 'rvBin'; bin.setAttribute('aria-hidden', 'true'); bin.innerHTML = '<svg viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg><span>Ne plus revoir ce mot</span>'; document.body.appendChild(bin); return bin; }
+      function curW() { try { return sess && sess.kind === 'round' && sess.game === 'rev' && sess.q && sess.q.w && sess.q.w.mot ? sess.q.w : null; } catch (e) { return null; } }
+      function over(e) { if (!bin) return false; var r = bin.getBoundingClientRect(); return e.clientX > r.left - 14 && e.clientX < r.right + 14 && e.clientY > r.top - 14 && e.clientY < r.bottom + 14; }
+      function endDrag() { if (ghost && ghost.parentNode) ghost.parentNode.removeChild(ghost); ghost = null; if (bin) { bin.classList.remove('on', 'hot'); } if (drag && drag.card) drag.card.style.opacity = ''; drag = null; }
+      document.addEventListener('pointerdown', function (e) {
+        var card = e.target.closest && e.target.closest('#vSession .qcard'); if (!card || !document.body.classList.contains('rvsess')) return;
+        var w = curW(); if (!w) return; drag = { x: e.clientX, y: e.clientY, card: card, w: w, on: false };
+      });
+      document.addEventListener('pointermove', function (e) {
+        if (!drag) return;
+        if (!drag.on) {
+          if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 10) return;
+          drag.on = true; ghost = document.createElement('div'); ghost.className = 'rvGhost'; ghost.textContent = drag.w.mot; document.body.appendChild(ghost); ensureBin().classList.add('on'); drag.card.style.opacity = '.35';
+        }
+        ghost.style.transform = 'translate(' + (e.clientX - 40) + 'px,' + (e.clientY - 30) + 'px)'; bin.classList.toggle('hot', over(e)); e.preventDefault();
+      }, { passive: false });
+      document.addEventListener('pointerup', function (e) {
+        if (!drag) return;
+        if (drag.on && over(e)) {
+          var w = drag.w; endDrag();
+          try { trashSet(w, true); sfx('coin'); toast('Mot mis à la poubelle : récupérable dans Réglages'); if (sess && sess.pool) sess.pool = trashOut(sess.pool); sess.answered = false; nextRound(); } catch (er) {}
+          return;
+        }
+        endDrag();
+      });
+      document.addEventListener('pointercancel', endDrag);
+    })();
+    (function () {
       var pet = null;
-      function ensure() { if (pet) return pet; pet = document.createElement('div'); pet.id = 'rvPet'; pet.setAttribute('aria-hidden', 'true'); pet.innerHTML = CAT; document.body.appendChild(pet); return pet; }
+      function ensure() { if (pet) return pet; pet = document.createElement('div'); pet.id = 'rvPet'; pet.setAttribute('aria-hidden', 'true'); pet.innerHTML = CAT; var qb = $('btnQuit'); (qb && qb.parentNode ? qb.parentNode : document.body).appendChild(pet); return pet; }
       function want() { var v = $('vSession'); return !!(v && !v.hidden && typeof sess !== 'undefined' && sess && !sess.live && (sess.game === 'rev' || sess.revc || sess.kind === 'flash')); }
       setInterval(function () { var w = want(); document.body.classList.toggle('rvsess', w); if (!w && !pet) return; ensure().classList.toggle('on', w); }, 400);
       function react(c, ms) { if (!pet || !pet.classList.contains('on')) return; var sv = pet.querySelector('.rvcat'); pet.classList.remove('hop', 'sad'); void pet.offsetWidth; pet.classList.add(c); if (c === 'hop' && sv) { sv.classList.add('happy'); setTimeout(function () { sv.classList.remove('happy'); }, ms || 900); } }
