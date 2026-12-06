@@ -35371,7 +35371,7 @@ AIによる自動翻訳の精度は、この数年で飛躍的に高まった。
   });
 
   /* ===== v353 : installer l'application + mises à jour automatiques ===== */
-  var APP_V = 'v1142', pwaEv = null, pwaChecked = 0;
+  var APP_V = 'v1143', pwaEv = null, pwaChecked = 0;
   function pwaStandalone() { try { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (e) { return false; } }
   function pwaIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
   function pwaSync() { var b = document.querySelector('.pwalink'); if (b) b.hidden = pwaStandalone(); }
@@ -37610,7 +37610,7 @@ var PAR="";
 
     /* ---- dock d'icônes rondes ---- */
     var ITEMS = [
-      ['live', '練', 'Réviser', 'data-go="live"'], ['hub', '探', 'Explorer', 'data-go="hub"'], ['profil', '我', 'Profil', 'data-go="profil"'],
+      ['hub', '家', 'Accueil', 'data-go="hub"'], ['profil', '我', 'Profil', 'data-go="profil"'],
       ['hist', '史', 'Histoire', 'data-khist="1"'], ['geo', '地', 'Géo', 'data-go="geo"'],
       ['set', '設', 'Réglages', 'data-go="settings"']
     ];
