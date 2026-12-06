@@ -7229,7 +7229,7 @@ body.xvmode #next{width:100%;padding:13px}
 #vHub #hubCar{display:none !important}
 .moremodal .hubl{display:grid;gap:8px}.moremodal .hubli{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;border:1.5px solid var(--gold);background:var(--surface);font:inherit;color:inherit;text-align:left;width:100%}
 .moremodal .hubli small{display:none}.moremodal .hubk{font-size:1.3rem;color:#b02358}
-#hubDate{width:max-content;max-width:calc(100% - 28px);text-align:center;margin:16px auto 0;padding:7px 20px;border-radius:99px;border:2px solid var(--gold);background:linear-gradient(#fffdf8,#fdeee4);font:700 1.2rem var(--font-brush,serif);color:#5a3a2a;box-shadow:0 3px 8px rgba(0,0,0,.15)}
+#hubDate{position:fixed;top:calc(env(safe-area-inset-top,0px) + 14px);left:50%;transform:translateX(-50%);z-index:20;width:max-content;max-width:calc(100% - 28px);text-align:center;margin:0;padding:7px 20px;border-radius:99px;border:2px solid var(--gold);background:linear-gradient(#fffdf8,#fdeee4);font:700 1.2rem var(--font-brush,serif);color:#5a3a2a;box-shadow:0 3px 8px rgba(0,0,0,.15)}
 #hubDate::first-letter{text-transform:uppercase}
 .hubother{display:block;margin:6px auto 0;background:none;border:0;font:inherit;font-size:.85rem;color:#7a5a8a;text-decoration:underline;padding:8px}
 /* v1143 : réglages rangés par importance, plus de case vide */
@@ -7247,6 +7247,30 @@ body.xvmode #next{width:100%;padding:13px}
 .hubgo i{font-size:2.2rem !important}
 @media (prefers-reduced-motion:reduce){.hubgo,.hubgo::after{animation:none}}
 body:has(#vHub:not([hidden])) header.status,body:has(#vHub:not([hidden])) .status{display:none !important}
+/* v1150 : fond sombre -> textes posés sur le fond en clair */
+body.bgdark :is(.hubother,.hintro,.hintro *,.hsub){color:#fff4ea !important;text-shadow:0 1px 4px rgba(0,0,0,.75)}
+#hubOther{display:none !important}
+.pfduo{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 0}
+.pfduo button{display:flex;align-items:center;justify-content:center;gap:10px;padding:10px;border-radius:14px;border:1.5px solid var(--gold);background:var(--surface);font:inherit;font-weight:700;color:inherit}
+.pfduo i{font-style:normal;font-size:1.3rem;color:#b02358}
+/* v1151 : bouton Réviser sobre, aux couleurs du dojo */
+.hubgo{animation:none !important;background:#c8373f !important;border:2px solid #e8c46a !important;box-shadow:0 5px 0 #8a2230,0 10px 18px rgba(138,34,48,.25) !important;color:#fff4e2 !important;font-size:1.6rem !important;letter-spacing:.04em}
+.hubgo::after{display:none !important}
+.hubgo i{display:grid !important;place-items:center;width:54px;height:54px;border-radius:50%;background:#fff4e2;color:#c8373f;font-size:1.7rem !important;box-shadow:0 0 0 2px #e8c46a}
+.hubgo em{color:#e8c46a}
+/* v1151 : dictionnaire allégé */
+#vHome .dcbook .dckick,#vHome .dcbook .dcpills,#vHome .dcbook .dcorn,#vHome .dcbook .dcwod,#vHome .dcbook .dcrec,#vHome .dcbook .dcbs,#vHome .dcbook .kxtrow{display:none !important}
+#vHome .dcbook .dchead{min-height:0}
+#vHome .dcbook .dcmode button{font-size:.76rem;line-height:1.15;padding:4px 2px}
+#vHome .dcbook .dcard{min-height:0}
+#vHome .dcbook .dcck{transform:scale(.88)}
+#vHome .dcbook .slsort{display:none !important}
+#vHome .dcbook .jxbtn{padding:8px 12px;font-size:.85rem}#vHome .dcbook .jxbtn small{display:none}
+#vProfil .pfduo{grid-template-columns:repeat(3,1fr);margin-top:10px}
+#vProfil .pfduo button{flex-direction:column;gap:2px;padding:8px 4px;font-size:.85rem}
+#vProfil .pfduo i{font-size:1.4rem}
+.pfall{width:auto !important;margin:0 !important;padding:4px 12px !important;font-size:.8rem !important;min-height:0 !important}
+.pfnh{align-items:center}
 /* v1140 : profil sur un seul écran */
 #vProfil #pfGrid,#vProfil #tipProfil,#vProfil #pKatBonus,#vProfil .hrow:has(#hearts),#vProfil .passacc,#vProfil #passPanel{display:none !important}
 #vProfil .player{padding:12px 14px;gap:10px 14px}
@@ -7499,7 +7523,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
     </div>
     <div class="logrow"><button type="button" class="btn primary logbtn editbtn" id="btnEditProf">✎ Modifier mon profil</button><button type="button" class="btn logbtn" id="btnInvite">✉ Inviter un ami</button><button type="button" class="btn logbtn" id="btnLogout2">⎋ Se déconnecter</button></div>
     <div class="panel pfnext" id="pfNext"></div>
-    <button type="button" class="pfrank" id="pfRank" data-go="board"><i aria-hidden="true">順</i><span><b>Classement</b><small id="pfRankTx">Ta place parmi les élèves du dōjō</small></span><em aria-hidden="true">›</em></button>
+    <div class="pfduo"><button type="button" id="pfRank" data-go="board"><i aria-hidden="true">順</i>Classement</button><button type="button" data-cdalbum="1"><i aria-hidden="true">札</i>Cartes</button><button type="button" data-bazar="1"><i aria-hidden="true">店</i>Boutique</button></div>
     <div class="pfgrid" id="pfGrid" role="group" aria-label="Mon profil">
       <button type="button" class="pfbtn" data-pf="cust" aria-pressed="false" hidden style="display:none !important"><i aria-hidden="true">飾</i><span>Personnaliser</span></button>
       <button type="button" class="pfbtn" data-pf="vit" aria-pressed="false"><i aria-hidden="true">札</i><span>Vitrine</span></button>
@@ -15835,10 +15859,10 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
   function renderPfNext() {
     var h = $('pfNext'); if (!h) return;
     var got = BADGES.filter(function (b) { return S.badges[b.id]; }), last = got.sort(function (a, b) { return S.badges[b.id] - S.badges[a.id]; })[0];
-    h.innerHTML = '<div class="pfnh"><b>Prochains badges</b><span class="muted small">' + Object.keys(S.badges || {}).filter(function (k) { return BADGES.some(function (b) { return b.id === k; }); }).length + ' / ' + BADGES.length + '</span></div>' +
+    h.innerHTML = '<div class="pfnh"><b>Prochains badges</b><button type="button" class="btn pfall" data-allbadges="1">Tous (' + Object.keys(S.badges || {}).filter(function (k) { return BADGES.some(function (b) { return b.id === k; }); }).length + '/' + BADGES.length + ')</button></div>' +
       badgeNext(2).map(function (x) { return '<div class="pfnb"><span class="g" aria-hidden="true">' + x.b.g + '</span><span class="pfnt"><b>' + esc(x.b.name) + '</b><small>' + esc(x.b.desc) + '</small><i class="bprog" aria-hidden="true"><u style="width:' + Math.max(3, Math.round(x.r * 100)) + '%"></u></i></span><em>' + x.p[0] + '/' + x.p[1] + '</em></div>'; }).join('') +
       (last ? '<p class="pfnl small muted">Dernier badge : <b>' + esc(last.name) + '</b></p>' : '') +
-      '<button type="button" class="btn pfall" data-allbadges="1">Tous les badges</button>';
+      '';
   }
   function allBadgesHTML() {
     var used = {}, h = '';
@@ -35386,7 +35410,7 @@ AIによる自動翻訳の精度は、この数年で飛躍的に高まった。
   });
 
   /* ===== v353 : installer l'application + mises à jour automatiques ===== */
-  var APP_V = 'v1149', pwaEv = null, pwaChecked = 0;
+  var APP_V = 'v1154', pwaEv = null, pwaChecked = 0;
   function pwaStandalone() { try { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (e) { return false; } }
   function pwaIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
   function pwaSync() { var b = document.querySelector('.pwalink'); if (b) b.hidden = pwaStandalone(); }
@@ -38037,6 +38061,23 @@ var PAR="";
     }, true);
   })();
 
+  /* ===== v1150 : fond sombre (nuit) -> textes posés directement sur le fond en clair ===== */
+  (function () {
+    var last = '', cv = document.createElement('canvas'), cx = cv.getContext && cv.getContext('2d');
+    function lumOfImg(im) { try { cv.width = cv.height = 8; cx.drawImage(im, 0, 0, 8, 8); var d = cx.getImageData(0, 0, 8, 8).data, t = 0, i; for (i = 0; i < d.length; i += 4) t += (0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2]) / 255; return t / 64; } catch (e) { return null; } }
+    function lumOfCol(c) { var m = /#([0-9a-f]{6})/i.exec(c || ''); if (!m) return null; var n = parseInt(m[1], 16); return (0.2126 * (n >> 16) + 0.7152 * ((n >> 8) & 255) + 0.0722 * (n & 255)) / 255; }
+    function probe() {
+      try {
+        var bg = document.getElementById('animebg'); if (!bg) return;
+        var im = bg.querySelector('img.bgimg[src]'), l = null, sig;
+        if (bg.classList.contains('hasimg') && im && im.complete && im.naturalWidth) { sig = 'i' + im.getAttribute('src').length + im.getAttribute('src').slice(-20); if (sig === last) return; l = lumOfImg(im); }
+        else { var st = bg.querySelectorAll('svg.skyW stop, svg.sky stop'), a = [], i; for (i = 0; i < st.length && a.length < 4; i++) { var v = lumOfCol(st[i].getAttribute('stop-color') || st[i].style.stopColor); if (v !== null) a.push(v); } sig = 's' + a.join(','); if (sig === last) return; if (a.length) l = a.reduce(function (x, y) { return x + y; }, 0) / a.length; }
+        last = sig; if (l !== null) document.body.classList.toggle('bgdark', l < 0.42);
+      } catch (e) {}
+    }
+    setInterval(probe, 2500); setTimeout(probe, 400);
+  })();
+
   /* ===== v795 : « Saviez-vous ? » sur l'accueil (un fait par jour, data/faits.json) ===== */
   (function () {
     var FACTS = null, TRY = false, idx = -1, CATS = { histoire: 'Histoire', culture: 'Culture', nature: 'Nature', 'langue': 'Langue', 'société': 'Société', cuisine: 'Cuisine', tech: 'Technologie', actu: 'Actualité' };
@@ -38050,10 +38091,17 @@ var PAR="";
       var host = document.getElementById('kdFact'), f = FACTS && FACTS[idx]; if (!host || !f) return;
       host.innerHTML = '<div class="kdfact"><b class="kdfk" aria-hidden="true">' + esc(f.k) + '</b><div class="kdfb"><div class="kdfh"><span>Saviez-vous ?</span><em class="kdfc">' + esc(CATS[f.c] || f.c) + '</em></div><p>' + esc(f.t.replace(/^Actu · /, '')) + '</p></div><button type="button" class="kdfn" data-kdfact="1" aria-label="Un autre fait">↻</button></div>';
     }
+    function dcTabs() {
+      try {
+        var bar = document.querySelector('#vHome .dcmode'); if (!bar || bar.querySelector('[data-hubkana]')) return;
+        bar.insertAdjacentHTML('beforeend', '<button type="button" role="tab" data-hubkana="1">あ Kana</button><button type="button" role="tab" data-mast="1">済 Maîtrisés</button>');
+      } catch (e) {}
+    }
+    setInterval(dcTabs, 700);
     function ensure() {
       try {
         var hub = document.getElementById('vHub'); if (!hub || hub.hidden || !user) return;
-        var dt = document.getElementById('hubDate'), td = new Date().toLocaleDateString('ja-JP', { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' });
+        var dt = document.getElementById('hubDate'), nd = new Date(), td = nd.getFullYear() + '年' + (nd.getMonth() + 1) + '月' + nd.getDate() + '日 · ' + nd.toLocaleDateString('ja-JP', { weekday: 'long' });
         if (!dt && document.getElementById('kdStrk')) { dt = document.createElement('div'); dt.id = 'hubDate'; document.getElementById('kdStrk').parentNode.insertBefore(dt, document.getElementById('kdStrk')); }
         if (dt && dt.textContent !== td) dt.textContent = td;
         var more = document.getElementById('hubOther');
