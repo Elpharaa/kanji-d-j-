@@ -35495,7 +35495,7 @@ AIによる自動翻訳の精度は、この数年で飛躍的に高まった。
   });
 
   /* ===== v353 : installer l'application + mises à jour automatiques ===== */
-  var APP_V = 'v1170', pwaEv = null, pwaChecked = 0;
+  var APP_V = 'v1171', pwaEv = null, pwaChecked = 0;
   function pwaStandalone() { try { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (e) { return false; } }
   function pwaIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
   function pwaSync() { var b = document.querySelector('.pwalink'); if (b) b.hidden = pwaStandalone(); }
@@ -37813,7 +37813,7 @@ var PAR="";
   var _fri0 = frIncoming; frIncoming = function () { return _fri0().filter(function (r) { return !FRXF.blocks[r.other]; }); };
   var _frs0 = frStart; frStart = function () { FRXF.loaded = false; return _frs0.apply(this, arguments); };
   var _gr0 = goRaw; goRaw = function (tab) { if (tab === 'friends') { if (frxOn() && !FR.loaded) frLoad(); renderFriends(); show('vFriends'); return; } return _gr0.apply(this, arguments); };
-  var _grHome = goRaw; goRaw = function (tab) { var r0 = _grHome.apply(this, arguments); if (tab === 'home') setTimeout(function () { try { if (!$('vHome').hidden && !djSub && !(sess && sess.live)) goRaw('hub'); } catch (e) {} }, 160); return r0; };
+  var _grHome = goRaw; goRaw = function (tab) { if (tab === 'home' && (djSub === 'rv' || !djSub) && $('vSession') && !$('vSession').hidden && !(sess && sess.live)) { djSub = ''; tab = 'hub'; } var r0 = _grHome.call(this, tab); if (tab === 'home') setTimeout(function () { try { if (!$('vHome').hidden && !djSub && !(sess && sess.live)) goRaw('hub'); } catch (e) {} }, 160); return r0; };
   var _gr1 = goRaw; goRaw = function (tab) { if (tab === 'live') { xvOpen(); return; } if (sess && sess.live) { cleanupSession(); } return _gr1.apply(this, arguments); };
   function frxRow(r, opts) {
     var id = r.other, nm = frNm(id), av = (FR.names[id] && FR.names[id].avatar) || presAv[id], on = null;
