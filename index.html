@@ -16389,7 +16389,9 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
   }
   function applyResult(ok, q, costHeart) {
     var st = stat(q.key), before = level(), gained = 0, bonus = false;
-    if (ok) {
+    if (q.flashNeutral) {
+      /* flashcard « 2 min » : simple révision, pas une faute (ni erreur, ni cœur, ni série perdue) */
+    } else if (ok) {
       gained = st.run >= MASTER_RUN * 2 ? 2 : (q.fmt === 'input' ? 7 : 4);   // saisie clavier : plus de XP qu'un QCM ; mot déjà très bien su : peu de XP
       var wasM = st.run >= MASTER_RUN; st.ok++; runUp(st); sess.combo++; S.correct++;
       if (typeof coopHit === 'function') coopHit(!wasM && st.run >= MASTER_RUN);
@@ -16400,7 +16402,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
       st.ko++; st.run = 0; sess.combo = 0; errLog(q.key);
       if (costHeart) loseHeart();
     }
-    skillNote(st, skOf(q), ok);
+    if (!q.flashNeutral) skillNote(st, skOf(q), ok);
     if (!(ok && q.fmt === 'mcq')) srsUpdate(q.key + srsSfx(q), ok);   // un QCM réussi ne valide pas un mot (on peut deviner) ; un QCM raté renvoie à 2 min
     if (q.setLv) srsForce(q, q.setLv);
     streakTick(1);   // |p = écrire le japonais (FR → JP), sinon comprendre (JP → FR)
@@ -16422,8 +16424,8 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
     var fb = $('fb'), tag = q.tag ? ' (' + q.tag + ')' : '';
     fb.className = 'fb ' + (ok ? 'good' : 'bad');
     fb.innerHTML = (ok
-      ? '<b>Bonne réponse !' + (r.bonus ? ' Combo !' : '') + '</b>' + (sess && sess.live ? '<div class="fbans' + (q.w ? ' fbsay' : '') + '">' + esc(q.correct) + '</div>' : '')
-      : (sess && sess.live ? '<b>Raté — la réponse :</b><div class="fbans' + (q.w ? ' fbsay' : '') + '">' + esc(q.correct) + '</div>' : '<b>Raté. Réponse : ' + esc(q.correct) + '</b>')) + esc(q.card + tag) + (romOn() && q.w && q.w.lecture ? ' · ' + esc(romOf(q.w.lecture)) : '') + (q.extra ? '<br>' + esc(q.extra) : '') + (q.sentFr ? '<div class="fbsent"><span class="jp">' + esc(q.sentJa || '') + '</span><span class="fbsfr">' + esc(q.sentFr) + '</span></div>' : '') + (note ? fbNote(note, q, ok) : '') + (q.w ? aidsHTML(q.w) : '') + '';
+      ? '<b>' + (q.setLv ? 'C\'est noté' : 'Bonne réponse !') + (r.bonus ? ' Combo !' : '') + '</b>' + (sess && sess.live ? '<div class="fbans' + (q.w ? ' fbsay' : '') + '">' + esc(q.correct) + '</div>' : '')
+      : (sess && sess.live ? '<b>Raté — la réponse :</b><div class="fbans' + (q.w ? ' fbsay' : '') + '">' + esc(q.correct) + '</div>' : '<b>Raté. Réponse : ' + esc(q.correct) + '</b>')) + esc(q.card + tag) + (romOn() && q.w && q.w.lecture ? ' · ' + esc(romOf(q.w.lecture)) : '') + (q.extra ? '<br>' + esc(q.extra) : '') + (q.sentFr ? '<div class="fbsent"><span class="jp">' + esc(q.sentJa || '') + '</span><span class="fbsfr">' + esc(q.sentFr) + '</span></div>' : '') + (note ? fbNote(note, q, ok && !q.flashNeutral) : '') + (q.w ? aidsHTML(q.w) : '') + '';
     try { fb.insertAdjacentHTML('beforeend', errFbHTML(q.key)); } catch (e) {}
     if (sess && sess.live) { try { var ad = fb.querySelector('.aids'); if (!ad) { ad = document.createElement('div'); ad.className = 'aids'; fb.appendChild(ad); } ad.insertAdjacentHTML('afterbegin', '<button type="button" class="aidbtn" data-furx="1" aria-pressed="' + (S.furiSess ? 'true' : 'false') + '">あ Furigana ' + (S.furiSess ? 'activés' : 'masqués') + '</button>'); if (q.w && q.w.mot) ad.insertAdjacentHTML('beforeend', trashBtnHTML(q.w)); if (S.furiSess) furRun(); } catch (e) {} }
     fb.hidden = false;
@@ -16846,13 +16848,13 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
     if (!sess || sess.kind !== 'round' || sess.answered) return;
     var spent = sess.qStart ? Date.now() - sess.qStart : (sess.cfg.qLimit || 0);
     sess.answered = true; sess.qStart = 0;
-    if (sess.live) xvTick(ok, q);
+    if (sess.live && !q.flashNeutral) xvTick(ok, q);
     var cfg = sess.cfg, r = applyResult(ok, q, !!cfg.hearts), note = '';
     if (cfg.rot && q.key) { S.qrot = S.qrot || {}; S.qrot[q.key] = { t: q.type === 'rev' ? 'lecture' : q.type, ok: !!ok }; }
     if (cfg.weekly && ok) { var got = 10 + Math.max(0, Math.round(5 * (1 - spent / cfg.qLimit))); sess.pts += got; note = '+' + got + ' pts'; }
     try { var sw = srsWhen(q, ok); if (sw) note = (note ? note + ' · ' : '') + sw; } catch (e) {}
     sess.qn++; if (!ok && q.w) { sess.missW = sess.missW || []; if (sess.missW.indexOf(q.w) < 0) sess.missW.push(q.w); }
-    if (ok) sess.right++; else if (q.miss && sess.missed.indexOf(q.miss) < 0) sess.missed.push(q.miss);
+    if (q.flashNeutral) { /* révision : ni juste ni faux */ } else if (ok) sess.right++; else if (q.miss && sess.missed.indexOf(q.miss) < 0) sess.missed.push(q.miss);
     if (!ok && cfg.penalty) { sess.clockEnd -= cfg.penalty; note = '−' + (cfg.penalty / 1000) + ' s'; }
     if (timedOut) note = 'Temps écoulé. ' + note;
     sess.over = (!!cfg.hearts && S.hearts <= 0 && !ok) || !!(cfg.maxErr && !ok && (sess.errs = (sess.errs || 0) + 1) >= cfg.maxErr);
@@ -27126,7 +27128,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
   });
   document.addEventListener('change', function (e) { if (e.target && e.target.id === 'sceneFx') { try { localStorage.setItem('kd_fx', e.target.checked ? '1' : '0'); } catch (er) {} if (window.kdScene) window.kdScene.refresh(); } });
   function renderSettings() {
-    uiSync(); trashRender(); try { var ln = $('setLvlName'); if (ln) var cu = CURSUS[curLv()]; ln.textContent = cu.name + ' · ' + cu.sem; setJlSync(); } catch (e) {} sceneSync();
+    uiSync(); trashRender(); try { var ln = $('setLvlName'); if (ln) { var cu = CURSUS[curLv()]; ln.textContent = cu.name + ' · ' + cu.sem; } setJlSync(); } catch (e) {} sceneSync();
     $('contentInfo').textContent = [1,2,3,4,5,7,8,9,10,11].map(function (n) { return 'Semaine ' + n + ' : ' + weekKanjis(n).length + ' kanjis, ' + weekWords(n).length + ' mots'; }).join('. ') + '. Tirés des polycopiés « Lexique et idéogrammes ».';
     if (typeof aidSettings === 'function') aidSettings();
     if ($('optRomaji')) $('optRomaji').checked = romOn();
@@ -32103,7 +32105,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
         ? '<p class="xvgq">Quand la revoir ?</p><div class="xvgr">' + FS_LADDER.slice(1).map(function (L, i) { var n = i + 1; return '<button type="button" class="btn xvg' + (n === sug ? ' sug' : '') + '" data-lv="' + n + '"><b>' + L.label + '</b></button>'; }).join('') + '</div><button class="btn" type="button" id="xvFlip">↺ Retourner la carte</button>'
         : '<p class="xvgq">Touche la carte pour la retourner</p><button class="btn primary" type="button" id="xvFlip">Retourner la carte</button>';
       $('xvFlip').onclick = function () { shown = !shown; draw(); };
-      [].forEach.call(box.querySelectorAll('[data-lv]'), function (bt) { bt.onclick = function () { var L = +bt.getAttribute('data-lv'); q.setLv = L; box.remove(); onAnswer(L > 1, false); }; });
+      [].forEach.call(box.querySelectorAll('[data-lv]'), function (bt) { bt.onclick = function () { var L = +bt.getAttribute('data-lv'); q.setLv = L; q.flashNeutral = (L === 1); box.remove(); onAnswer(true, false); }; });
     }
     if (card) card.onclick = function () { shown = !shown; draw(); };
     draw();
@@ -35107,7 +35109,7 @@ AIによる自動翻訳の精度は、この数年で飛躍的に高まった。
   });
 
   /* ===== v353 : installer l'application + mises à jour automatiques ===== */
-  var APP_V = 'v1132', pwaEv = null, pwaChecked = 0;
+  var APP_V = 'v1133', pwaEv = null, pwaChecked = 0;
   function pwaStandalone() { try { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (e) { return false; } }
   function pwaIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
   function pwaSync() { var b = document.querySelector('.pwalink'); if (b) b.hidden = pwaStandalone(); }
