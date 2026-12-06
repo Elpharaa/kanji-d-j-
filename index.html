@@ -7211,6 +7211,7 @@ body.xvmode #fb .aids{display:flex;gap:6px;justify-content:center;margin-top:6px
 body.xvmode #fb .aidbtn{padding:6px 10px;font-size:.78rem;min-height:0;flex:1}
 body.xvmode #vSession>.row:last-of-type,body.xvmode #vSession .row:has(>#next){position:sticky;bottom:84px;z-index:5;margin:8px -4px 0;padding:8px 4px 6px;background:linear-gradient(to top,var(--bg,#fbeeee) 70%,transparent)}
 body.xvmode #next{width:100%;padding:13px}
+.wrord{margin-top:10px}.wrord .swhost:empty{display:none}.wrordb{font-size:.85rem;padding:8px 12px}.wrordk{font-size:1.25rem;min-width:48px;padding:6px 10px}
 .trashlist{max-height:46vh;overflow-y:auto;display:grid;gap:6px}.trashrow{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:6px 8px;border-radius:10px;background:var(--surface);border:1px solid var(--line)}.trashrow .jp{font-size:1.1rem}.trashrow .btn{padding:6px 10px;font-size:.8rem}.trashbtn.on{opacity:.75}
 .fbsent{margin-top:8px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.55);border:1px solid var(--line);display:grid;gap:2px;font-size:.92rem;line-height:1.4}.fbsent .jp{font-size:1.02rem}.fbsfr{color:var(--muted);font-style:italic}
 #vSettings.setsimple .setacc:not([data-simple]),#vSettings.setsimple #pomponLink,#vSettings.setsimple #rpgAcc,#vSettings.setsimple #adminAcc{display:none !important}
@@ -22579,6 +22580,17 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
     streakTick(1); checkBadges(); persist(); renderBars();
     if (level() > before) { toast('Niveau ' + level() + ' !'); passNote(); confetti(); }
   }
+  /* ordre des traits dans le mode Tracé : animation du kanji, sous la zone de tracé (dévoile la réponse : sans points) */
+  function wrOrdBtns(it) {
+    var cs = Array.from(it.mot || '').filter(function (c, i, a) { return typeof STROKES === 'object' && STROKES[c] && a.indexOf(c) === i; }); if (!cs.length) return '';
+    return '<div class="wrord" id="wrOrd"><div class="swmulti" style="justify-content:center;align-items:center">' + (cs.length > 1 ? '<span class="small muted">Ordre des traits :</span>' + cs.map(function (c) { return '<button type="button" class="btn wrordb wrordk" data-w="ord:' + esc(c) + '" aria-label="Ordre des traits de ' + esc(c) + '">' + esc(c) + '</button>'; }).join('') : '<button type="button" class="btn wrordb" data-w="ord:' + esc(cs[0]) + '">Ordre des traits</button>') + '</div><div class="swhost" id="wrSwHost"></div></div>';
+  }
+  function wrOrder(ch) {
+    var host = $('wrSwHost'); if (!host) return;
+    if (host.firstChild && host._sw && host._sw.ch === ch) { host.innerHTML = ''; host._sw = null; return; }
+    if (!sess.answered) { wrReveal(); var m = $('wrMsg'); if (m) m.innerHTML += '<br><small>Réponse dévoilée pour montrer l\'ordre : pas de points pour ce mot.</small>'; }
+    var sw = swBuild(host, ch); swPlay(sw); try { host.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e) {}
+  }
   function wrNext() {
     if (!sess || sess.kind !== 'write') return;
     if (sess.live && sess.i >= 0) { xvBuild(); return; }
@@ -22592,7 +22604,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
       '<div class="wrpad" id="wrPad" style="width:' + pw + 'px;height:' + cs + 'px"><canvas id="wrBg"></canvas><canvas id="wrCv" aria-label="Zone de tracé"></canvas></div>' +
       '<p class="wrmsg" id="wrMsg" role="status">Trace au doigt, dans les cases. La forme compte, pas l\'ordre des traits.</p>' +
       '<div class="row wrbtns" id="wrBtns"><button class="btn" type="button" data-w="undo">↶ Trait</button><button class="btn" type="button" data-w="clear">Effacer</button><button class="btn primary" type="button" data-w="check">Vérifier</button></div>' +
-      '<button class="btn wrrev" type="button" data-w="reveal" id="wrRev">Voir la réponse</button><div class="wrgr" id="wrGr"></div></div>';
+      '<button class="btn wrrev" type="button" data-w="reveal" id="wrRev">Voir la réponse</button>' + wrOrdBtns(it) + '<div class="wrgr" id="wrGr"></div></div>';
     wrSetup(); wrDrawBg(false);
   }
   function wrDpr() { return Math.min(2.5, window.devicePixelRatio || 1); }
@@ -22684,6 +22696,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
     var b = e.target.closest ? e.target.closest('[data-w]') : null;
     if (!b || !sess || sess.kind !== 'write') return;
     var a = b.getAttribute('data-w');
+    if (a.indexOf('ord:') === 0) { wrOrder(a.slice(4)); return; }
     if (a === 'undo') { if (!sess.answered || sess.revealed) { sess.strokes.pop(); wrRedraw(); } }
     else if (a === 'clear') { if (!sess.answered || sess.revealed) { sess.strokes = []; wrRedraw(); wrDrawBg(!!sess.revealed); } }
     else if (a === 'check') wrCheck();
@@ -22697,7 +22710,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
     sprint: { say: ['Sprint éclair : tu as 70 secondes pour répondre à un maximum de questions.', 'Chaque question est un QCM à 4 choix : le sens d\'un mot, sa lecture ou sa bonne écriture. Touche la bonne réponse et la suivante arrive aussitôt.', 'Une erreur te retire 5 secondes. Ton score est le nombre de bonnes réponses : 3 étoiles dès 18, 2 dès 12, 1 dès 6.'], tip: 'Un doute ? Élimine les choix impossibles puis tente ta chance : une erreur ne coûte que 5 secondes.' },
     lecture: { say: ['Lecture exacte : je te montre un mot en japonais, sans aucune aide.', 'Tape sa lecture au clavier, en hiragana, en katakana ou en romaji (par exemple « nihon »). Tu as 30 secondes par mot, 10 mots en tout.', 'À la fin : 3 étoiles dès 9 bonnes réponses, 2 dès 7, 1 dès 5. Les mots ratés sont listés pour que tu les retravailles.'], tip: 'Un mot ON s\'écrit en katakana, un mot KUN en hiragana.' },
     trad: { say: ['Du français au japonais : je te donne le sens d\'un mot en français.', 'À toi de taper la lecture du mot japonais correspondant, en hiragana, en katakana ou en romaji. Tu as 30 secondes par mot, 10 mots en tout.', 'À la fin : 3 étoiles dès 9 bonnes réponses, 2 dès 7, 1 dès 5, avec la liste de tes erreurs.'], tip: 'Imagine le kanji dans ta tête avant de taper la lecture.' },
-    write: { say: ['Écriture libre : je te donne la lecture d\'un mot ou d\'un kanji, et tu le dessines au doigt dans les cases. Une série compte 8 tracés.', 'Quand ton tracé ressemble assez au modèle, il est validé tout seul (tu peux aussi toucher « Vérifier »). Seule la forme compte, pas l\'ordre des traits. Si tu bloques, « Voir la réponse » montre le modèle à recopier.', 'Après chaque tracé, tu choisis quand le revoir : 10 minutes, 1 jour, 3 jours, 1 semaine ou 1 mois (je te conseille un délai en doré). Les tracés à revoir passent en premier la fois suivante.'], tip: 'Trace avec assurance : la forme générale compte plus que la précision.' },
+    write: { say: ['Écriture libre : je te donne la lecture d\'un mot ou d\'un kanji, et tu le dessines au doigt dans les cases. Une série compte 8 tracés.', 'Quand ton tracé ressemble assez au modèle, il est validé tout seul (tu peux aussi toucher « Vérifier »). Seule la forme compte, pas l\'ordre des traits (tu peux le voir avec « Ordre des traits »). Si tu bloques, « Voir la réponse » montre le modèle à recopier.', 'Après chaque tracé, tu choisis quand le revoir : 10 minutes, 1 jour, 3 jours, 1 semaine ou 1 mois (je te conseille un délai en doré). Les tracés à revoir passent en premier la fois suivante.'], tip: 'Trace avec assurance : la forme générale compte plus que la précision.' },
     pairs: { say: ['Paires chrono : 6 mots japonais et 6 sens en français sont mélangés sur l\'écran.', 'Touche un mot, puis son sens, pour former une paire. Il y a 6 paires à trouver en 105 secondes maximum.', 'Chaque erreur ajoute 4 secondes à ton temps. 3 étoiles sous 45 secondes, 2 sous 70.'], tip: 'Commence par les paires dont tu es sûr : il en reste moins à deviner à la fin.' },
     exam: { say: ['Examen blanc : 20 questions mélangées sur la semaine choisie, pour te mesurer honnêtement.', 'Certaines sont des QCM (sens, écriture), d\'autres sont à taper au clavier (lecture). Tu as 25 secondes par question.', 'À la fin, tu as une note sur 20 et la liste des mots à retravailler.'], tip: 'Ne reste pas bloqué : une question sautée coûte moins cher que trois secondes de trop.' },
     fish: { say: ['Pêche au kana : mon ami le pêcheur lance sa ligne au pied du mont Fuji. Quand un poisson mord, le mot à remonter s\'affiche.', 'Pour le ramener, reconstitue sa lecture : touche les kana dans le bon ordre, depuis le seau d\'appâts. Chaque bonne touche remonte le poisson. Attention, il y a des faux kana !', 'Une mauvaise touche fait perdre 2,5 secondes et tend la ligne. Si le temps est écoulé, le poisson s\'échappe. Plus ta série est longue, plus les poissons sont gros : sardine, daurade, thon… et la carpe dorée !'], tip: 'Les mots en on\'yomi s\'écrivent en katakana, les mots en kun\'yomi en hiragana : les tuiles suivent la même règle.' },
@@ -35109,7 +35122,7 @@ AIによる自動翻訳の精度は、この数年で飛躍的に高まった。
   });
 
   /* ===== v353 : installer l'application + mises à jour automatiques ===== */
-  var APP_V = 'v1133', pwaEv = null, pwaChecked = 0;
+  var APP_V = 'v1134', pwaEv = null, pwaChecked = 0;
   function pwaStandalone() { try { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (e) { return false; } }
   function pwaIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
   function pwaSync() { var b = document.querySelector('.pwalink'); if (b) b.hidden = pwaStandalone(); }
