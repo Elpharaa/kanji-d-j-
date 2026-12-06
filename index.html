@@ -7327,8 +7327,12 @@ body.rvasopen{overflow:hidden}
 .rvch:nth-child(2){animation-delay:.06s}.rvch:nth-child(3){animation-delay:.12s}.rvch:nth-child(4){animation-delay:.18s}.rvch:nth-child(5){animation-delay:.24s}.rvch:nth-child(n+6){animation-delay:.3s}
 .rvch:active{transform:translateY(2px) scale(.98);box-shadow:0 1px 0 #d9b873}
 .rvch.rec{background:#ffe1ea;border-color:#e0224f;box-shadow:0 3px 0 #f0a3b6}
-/* v1163 */.rvme{margin-top:auto;align-self:flex-end;width:56px;height:56px;border-radius:50%;overflow:hidden;border:3px solid #c9a24a;background:#fff6dc;box-shadow:0 3px 0 #d9b873;flex:none;display:flex;align-items:center;justify-content:center;animation:rvPop .4s .3s both}
-.rvme>*{width:100%!important;height:100%!important;border-radius:50%;font-size:1.5rem}
+/* v1163 */.rvme{margin-top:6px;align-self:flex-end;width:132px;height:132px;border-radius:50%;overflow:hidden;border:3px solid #c9a24a;background:#fff6dc;box-shadow:0 3px 0 #d9b873;flex:none;display:flex;align-items:center;justify-content:center;animation:rvPop .4s .3s both}
+.rvme>*{width:100%!important;height:100%!important;border-radius:50%;font-size:3.6rem}
+.rvbody{scrollbar-width:none}.rvbody::-webkit-scrollbar{display:none}
+.rvwkh{align-self:flex-end;font-size:.85rem;font-weight:700;color:#7a5a6a;margin:4px 6px 0}
+.rvgrid{align-self:flex-end;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;max-width:100%}
+.rvch.rvwk{min-width:52px;padding:10px 0;text-align:center;border-radius:22px 22px 6px 22px}
 @keyframes rvPop{from{opacity:0;transform:translateY(10px) scale(.85)}to{opacity:1;transform:none}}
 .rvgo{margin-top:8px;padding:20px;border-radius:26px;border:0;font:inherit;font-weight:900;font-size:1.7rem;color:#fff;background:linear-gradient(180deg,#ff8aa0,#ff4d6d 40%,#e0224f 65%,#c2153f);box-shadow:0 7px 0 #8d0f33,0 7px 0 3px #e8c46a,inset 0 3px 0 rgba(255,255,255,.5);text-shadow:0 3px 0 #9a1238;animation:hgBob 2.4s ease-in-out infinite}
 .rvgo:active{animation:none;transform:translateY(5px);box-shadow:0 2px 0 #8d0f33,0 2px 0 3px #e8c46a}
@@ -35473,7 +35477,7 @@ AIによる自動翻訳の精度は、この数年で飛躍的に高まった。
   });
 
   /* ===== v353 : installer l'application + mises à jour automatiques ===== */
-  var APP_V = 'v1165', pwaEv = null, pwaChecked = 0;
+  var APP_V = 'v1166', pwaEv = null, pwaChecked = 0;
   function pwaStandalone() { try { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (e) { return false; } }
   function pwaIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
   function pwaSync() { var b = document.querySelector('.pwalink'); if (b) b.hidden = pwaStandalone(); }
@@ -38189,9 +38193,9 @@ var PAR="";
         sm.forEach(function (id) { b.push(choice('s:' + id, CURSUS[id].sem, '')); });
       } else if (A.step === 'part') {
         if (A.src === 'cours') {
-          m = 'Parfait ! Quelle partie du semestre ?';
+          m = 'Parfait ! Tout le semestre, ou une semaine en particulier ?';
           b.push(choice('p:all', 'Tout le semestre', ''));
-          safe(function () { return lvWeeks(A.lv); }, []).forEach(function (wk) { b.push(choice('p:' + wk, 'Semaine ' + wkNum(wk), '')); });
+          var wg = ''; safe(function () { return lvWeeks(A.lv); }, []).forEach(function (wk) { wg += '<button type="button" class="rvch rvwk" data-as="p:' + wk + '">' + wkNum(wk) + '</button>'; }); b.push('<div class="rvwkh">Semaine</div><div class="rvgrid">' + wg + '</div>');
         } else if (A.src === 'jlpt') {
           m = 'Quel niveau veux-tu viser ?';
           JL_LV.filter(function (l) { return l[0] !== 'q'; }).forEach(function (l) { b.push(choice('p:' + l[0], l[0].toUpperCase(), '')); });
