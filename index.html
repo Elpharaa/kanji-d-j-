@@ -7223,15 +7223,29 @@ body.xvmode #next{width:100%;padding:13px}
 #vHub .hubli small{display:none !important}
 #vHub .hubli .hubk{width:38px !important;height:38px !important;font-size:1.25rem !important}
 #vHub .kdfact{margin:6px 14px;padding:9px 12px}
-#vHub .kdfact p{font-size:.82rem;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+#vHub .kdfact p{font-size:.88rem;line-height:1.4}
 .hubgo{margin:10px 14px;padding:16px 18px}
 #vHub{padding-bottom:calc(var(--dockh) + 10px)}
 #vHub #hubCar{display:none !important}
 .moremodal .hubl{display:grid;gap:8px}.moremodal .hubli{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;border:1.5px solid var(--gold);background:var(--surface);font:inherit;color:inherit;text-align:left;width:100%}
 .moremodal .hubli small{display:none}.moremodal .hubk{font-size:1.3rem;color:#b02358}
-#hubDate{text-align:center;margin:18px 14px 0;font:700 1.3rem var(--font-brush,serif);color:#5a3a2a}
+#hubDate{width:max-content;max-width:calc(100% - 28px);text-align:center;margin:16px auto 0;padding:7px 20px;border-radius:99px;border:2px solid var(--gold);background:linear-gradient(#fffdf8,#fdeee4);font:700 1.2rem var(--font-brush,serif);color:#5a3a2a;box-shadow:0 3px 8px rgba(0,0,0,.15)}
 #hubDate::first-letter{text-transform:uppercase}
 .hubother{display:block;margin:6px auto 0;background:none;border:0;font:inherit;font-size:.85rem;color:#7a5a8a;text-decoration:underline;padding:8px}
+/* v1143 : réglages rangés par importance, plus de case vide */
+#vSettings{display:flex;flex-direction:column}
+#vSettings > *{order:50}
+#vSettings > #setLvl{order:1}#vSettings > #setSon{order:2}#vSettings > #setLook{order:3}#vSettings > #setCont{order:4}
+#vSettings > #sec_setInvite{order:5}#vSettings > #sec_pushBox{order:6}#vSettings > #sec_pubBox{order:7}#vSettings > #setTrash{order:8}
+#vSettings > #codeHost{order:9}#vSettings > #setMode{order:10}#vSettings > #pomponLink{order:11}
+#vSettings > #rpgAcc,#vSettings > #adminAcc{order:90}
+#vSettings > .setlink,#vSettings > .panel:empty,#vSettings > #codeHost:empty{display:none !important}
+@keyframes hubgoPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.03)}}
+@keyframes hubgoShine{0%{left:-60%}60%,100%{left:130%}}
+.hubgo{position:relative;overflow:hidden;font-size:1.7rem !important;padding:22px 18px !important;background:linear-gradient(180deg,#ff6d94,#d62e68 55%,#b01f55) !important;animation:hubgoPulse 2.4s ease-in-out infinite;box-shadow:0 6px 0 #7d1538,0 12px 26px rgba(214,46,104,.45),inset 0 2px 0 rgba(255,255,255,.4) !important}
+.hubgo::after{content:"";position:absolute;top:0;bottom:0;width:35%;left:-60%;transform:skewX(-20deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.45),transparent);animation:hubgoShine 3.2s ease-in-out infinite}
+.hubgo i{font-size:2.2rem !important}
+@media (prefers-reduced-motion:reduce){.hubgo,.hubgo::after{animation:none}}
 /* v1140 : profil sur un seul écran */
 #vProfil #pfGrid,#vProfil #tipProfil,#vProfil #pKatBonus,#vProfil .hrow:has(#hearts),#vProfil .passacc,#vProfil #passPanel{display:none !important}
 #vProfil .player{padding:12px 14px;gap:10px 14px}
@@ -7644,7 +7658,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
       <div class="rvseg c3" id="setJl" role="group" aria-label="Niveau JLPT"></div>
     </div></details>
     <details class="acc setacc" id="setTrash" data-simple="1"><summary><span class="aico" aria-hidden="true">廃</span>Poubelle<span id="setTrashN" class="muted"></span></summary><div class="accbody"><div id="setTrashBody"></div></div></details>
-    <details class="acc setacc" id="setSon" data-simple="1" open><summary><span class="aico" aria-hidden="true">音</span>Son</summary><div class="accbody">
+    <details class="acc setacc" id="setSon" data-simple="1"><summary><span class="aico" aria-hidden="true">音</span>Son</summary><div class="accbody">
       <p>Bruitages et petits sons des menus : <b id="sfxState">activés</b></p>
       <label class="seenopt"><input type="checkbox" id="optHov" checked><span>Petits sons quand on <b>survole</b> un bouton <small>(souris)</small></span></label>
       <button class="btn" id="btnSfx" type="button">Couper les sons</button>
@@ -24667,7 +24681,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
   }
   function coachEnd(skipped) {
     if (coachEl) coachEl.hidden = true; document.body.classList.remove('coaching'); clearTimeout(coachTimer);
-    tourMark(); try { go('live'); window.scrollTo({ top: 0, behavior: 'instant' }); } catch (e) {}
+    tourMark(); try { go('hub'); window.scrollTo({ top: 0, behavior: 'instant' }); } catch (e) {}
     if (!skipped) toast('Bonne révision ! Le bouton « Guide » reste dans le menu.');
   }
   function tourOpen() { try { closeModal(); } catch (e) {} if ($('vAuth') && !$('vAuth').hidden) return; coachShow(0); }
@@ -27318,7 +27332,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
       return flush();
     }).then(function () {
       startLive(); startPresence(); if (typeof dcStart === 'function') dcStart();   /* DISCORD-BOT : NE PAS SUPPRIMER */
-      go('live'); if (typeof tourMaybe === 'function') setTimeout(tourMaybe, 600); if (typeof famStart === 'function') famStart();
+      go('hub'); if (typeof tourMaybe === 'function') setTimeout(tourMaybe, 600); if (typeof famStart === 'function') famStart();
     });
   }
   function logout() {
@@ -35371,7 +35385,7 @@ AIによる自動翻訳の精度は、この数年で飛躍的に高まった。
   });
 
   /* ===== v353 : installer l'application + mises à jour automatiques ===== */
-  var APP_V = 'v1146', pwaEv = null, pwaChecked = 0;
+  var APP_V = 'v1148', pwaEv = null, pwaChecked = 0;
   function pwaStandalone() { try { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (e) { return false; } }
   function pwaIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
   function pwaSync() { var b = document.querySelector('.pwalink'); if (b) b.hidden = pwaStandalone(); }
