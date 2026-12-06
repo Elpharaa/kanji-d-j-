@@ -7353,7 +7353,9 @@ body.rvasopen{overflow:hidden}
 .rvlr.now{border-left-color:#c9a24a;opacity:.85}.rvlge{opacity:.7;margin:8px 4px}
 .rvch{white-space:normal;width:fit-content;max-width:92%;box-sizing:border-box}
 body.rvsess header.bar,body.rvsess #userbox,body.rvsess #combo,body.rvsess #stageInfo,body.rvsess #testLv,body.rvsess #testEnc{display:none !important}
-body.rvsess .sbar{position:relative;background:none !important;border:0 !important;box-shadow:none !important}
+body.rvsess #timerBar{display:none !important}
+body.rvsess.inapp .app{padding-top:calc(env(safe-area-inset-top,0px) + 14px) !important}
+body.rvsess .sbar{position:relative;top:0 !important;background:none !important;border:0 !important;box-shadow:none !important}
 #rvPet{position:absolute;right:6px;top:-12px;width:64px;z-index:60;pointer-events:none;opacity:0;transform:translateY(-16px);transition:opacity .3s,transform .3s}
 #rvPet.on{opacity:1;transform:none}
 #rvPet.hop{animation:rvHop .55s ease-out}
@@ -35532,7 +35534,7 @@ AIによる自動翻訳の精度は、この数年で飛躍的に高まった。
   });
 
   /* ===== v353 : installer l'application + mises à jour automatiques ===== */
-  var APP_V = 'v1179', pwaEv = null, pwaChecked = 0;
+  var APP_V = 'v1180', pwaEv = null, pwaChecked = 0;
   function pwaStandalone() { try { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (e) { return false; } }
   function pwaIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
   function pwaSync() { var b = document.querySelector('.pwalink'); if (b) b.hidden = pwaStandalone(); }
