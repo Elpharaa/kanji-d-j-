@@ -35532,7 +35532,7 @@ AIによる自動翻訳の精度は、この数年で飛躍的に高まった。
   });
 
   /* ===== v353 : installer l'application + mises à jour automatiques ===== */
-  var APP_V = 'v1178', pwaEv = null, pwaChecked = 0;
+  var APP_V = 'v1179', pwaEv = null, pwaChecked = 0;
   function pwaStandalone() { try { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (e) { return false; } }
   function pwaIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
   function pwaSync() { var b = document.querySelector('.pwalink'); if (b) b.hidden = pwaStandalone(); }
@@ -38287,16 +38287,17 @@ var PAR="";
       clearInterval(typeT); var i = 0, sv = cat.querySelector('.rvcat');
       if (window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches) { el.textContent = txt; return; }
       el.textContent = ''; if (sv) sv.classList.add('speak');
-      typeT = setInterval(function () { i += 1; el.textContent = txt.slice(0, i);  if (i >= txt.length) { clearInterval(typeT); if (sv) sv.classList.remove('speak'); } }, 24);
+      typeT = setInterval(function () { i += 1; el.textContent = txt.slice(0, i); var bd = root && root.querySelector('.rvbody'); if (bd) bd.scrollTop = bd.scrollHeight;  if (i >= txt.length) { clearInterval(typeT); if (sv) sv.classList.remove('speak'); } }, 24);
     }
     function miniCat() { return '<span class="rvmini">' + CAT.replace('class="rvcat"', 'class="rvcatm"').replace('viewBox="0 0 180 200"', 'viewBox="22 24 128 128"') + '</span>'; }
     function miniMe() { return '<span class="rvmini me">' + safe(function () { return avatarHTML(avatarOf(user.name, user.avatar), 'sm'); }, '') + '</span>'; }
     function paint() {
-      if (!root) return; var sc = screen(), body = root.querySelector('.rvbody'), cat = root.querySelector('.rvcatw'), h = '';
+      if (!root) return; var sc = screen(), body = root.querySelector('.rvbody'), cat = null, h = '';
       if (A.log.length) h += '<p class="rvhint">Touche une de tes réponses pour la modifier</p>';
       A.log.forEach(function (en, i) { h += '<div class="rvrow m">' + miniCat() + '<div class="rvm">' + esc(en.q) + '</div></div><div class="rvrow u"><button type="button" class="rvu" data-lg="' + i + '">' + esc(en.a) + '</button>' + miniMe() + '</div>'; });
+      h += '<div class="rvtop"><div class="rvcatw">' + CAT + '</div><div class="rvm cur"></div></div>';
       h += '<div class="rvopts"><div class="rvme" aria-hidden="true">' + safe(function () { return avatarHTML(avatarOf(user.name, user.avatar), 'md'); }, '') + '</div>' + sc.h + '</div>';
-      body.innerHTML = h; A.curM = sc.m; body.scrollTop = body.scrollHeight; typeMsg(root.querySelector('.rvtop .rvm.cur'), sc.m, cat);
+      body.innerHTML = h; cat = root.querySelector('.rvcatw'); A.curM = sc.m; body.scrollTop = body.scrollHeight; typeMsg(root.querySelector('.rvtop .rvm.cur'), sc.m, cat);
       var sv = cat.querySelector('.rvcat'); if (sv) sv.classList.toggle('happy', A.step === 'go');
       root.querySelector('.rvback').hidden = !A.log.length;
       cat.classList.remove('talk'); void cat.offsetWidth; cat.classList.add('talk');
@@ -38371,7 +38372,7 @@ var PAR="";
       if (typeof user === 'undefined' || !user || !S) return; close(); reset();
       root = document.createElement('div'); root.className = 'rvas'; root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-label', 'Assistant de révision');
       root.innerHTML = '<div class="rvbar"><button type="button" class="rvback" data-as="back" hidden>‹ Retour</button><button type="button" class="rvx" data-as="close" aria-label="Fermer">×</button></div>' +
-        '<div class="rvtop"><div class="rvcatw">' + CAT + '</div><div class="rvm cur"></div></div><div class="rvbody" aria-live="polite"></div>';
+        '<div class="rvbody" aria-live="polite"></div>';
       document.body.appendChild(root); document.body.classList.add('rvasopen'); paint();
     }
     document.addEventListener('click', function (e) {
