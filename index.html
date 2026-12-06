@@ -7212,6 +7212,38 @@ body.xvmode #fb .aids{display:flex;gap:6px;justify-content:center;margin-top:6px
 body.xvmode #fb .aidbtn{padding:6px 10px;font-size:.78rem;min-height:0;flex:1}
 body.xvmode #vSession>.row:last-of-type,body.xvmode #vSession .row:has(>#next){position:sticky;bottom:84px;z-index:5;margin:8px -4px 0;padding:8px 4px 6px;background:linear-gradient(to top,var(--bg,#fbeeee) 70%,transparent)}
 body.xvmode #next{width:100%;padding:13px}
+/* v1140 : profil sur un seul écran */
+#vProfil #pfGrid,#vProfil #tipProfil,#vProfil #pKatBonus,#vProfil .hrow:has(#hearts),#vProfil .passacc,#vProfil #passPanel{display:none !important}
+#vProfil .player{padding:12px 14px;gap:10px 14px}
+#vProfil #pAvatar .av{width:64px !important;height:64px !important}
+#vProfil .pcap{font-size:.7rem}#vProfil .pname{font-size:1.25rem}
+#vProfil .player{display:grid !important;grid-template-columns:64px 1fr 44px;gap:4px 12px;align-items:center;min-height:0}
+#vProfil .pseal,#vProfil #pKat,#vProfil #pBan,#vProfil .pcap{display:none !important}
+#vProfil .player>.xpwrap{grid-column:2;grid-row:1;text-align:left;min-width:0}
+#vProfil #pAvatar{grid-column:1;grid-row:1}
+#vProfil .pname{text-align:left}#vProfil .ptitle{justify-content:flex-start}
+#vProfil #pfStrk{grid-row:2}
+#vProfil .pshare{grid-row:1}
+#vProfil .player .xptext{font-size:.8rem}
+.pfnb small{display:none}.pfnb{padding:4px 0}.pfnext{padding:8px 12px}
+#vProfil .logrow .btn{padding:6px 12px !important;font-size:.85rem !important;min-height:0 !important}
+#vProfil #pfStrk{grid-column:1/-1;padding:0}
+#vProfil .pshare{position:static !important;grid-column:3;grid-row:1}
+#vProfil .logrow{margin:6px 0}
+#vProfil #btnEditProf{padding:8px 12px;font-size:.9rem;min-height:0}
+.pfnb:nth-of-type(n+4){display:none}
+#vProfil .logrow .btn:not(.editbtn){display:none}
+.pfnext{padding:10px 12px;margin:0 0 8px}
+.pfnh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+.pfnb{display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center;padding:6px 0;border-top:1px dashed var(--line)}
+.pfnb .g{font-size:1.5rem;text-align:center;color:#8a7aa8}
+.pfnt{display:grid;gap:1px;min-width:0}.pfnt b{font-size:.92rem}.pfnt small{font-size:.74rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pfnb em{font-style:normal;font-weight:700;font-size:.8rem;color:#5b4a86}
+.pfnl{margin:6px 0 0}.pfall{width:100%;margin-top:8px}
+.pfth{margin:14px 0 6px;display:flex;justify-content:space-between}.pfth small{font-weight:400;color:var(--muted)}
+.pfrank{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;width:100%;text-align:left;padding:10px 14px;border-radius:14px;border:1.5px solid var(--gold);background:var(--surface);font:inherit;color:inherit}
+.pfrank i{font-style:normal;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;font-size:1.3rem;color:#fff;background:radial-gradient(circle at 35% 25%,#fbd3bc,#e0794e)}
+.pfrank span{display:grid;gap:1px}.pfrank small{color:var(--muted);font-size:.78rem}.pfrank em{font-style:normal;font-size:1.4rem;color:var(--gold)}
 .fbnua{margin-top:8px;padding:8px 10px;border-radius:10px;background:rgba(255,246,220,.7);border:1px solid #d9b866;font-size:.86rem;line-height:1.4;text-align:left}.fbnua b{display:block;font-size:.8rem;color:#7a5a12;margin-bottom:2px;letter-spacing:.02em}
 .wrord{margin-top:10px}.wrord .swhost:empty{display:none}.wrordb{font-size:.85rem;padding:8px 12px}.wrordk{font-size:1.25rem;min-width:48px;padding:6px 10px}
 .trashlist{max-height:46vh;overflow-y:auto;display:grid;gap:6px}.trashrow{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:6px 8px;border-radius:10px;background:var(--surface);border:1px solid var(--line)}.trashrow .jp{font-size:1.1rem}.trashrow .btn{padding:6px 10px;font-size:.8rem}.trashbtn.on{opacity:.75}
@@ -7431,6 +7463,8 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
       </div>
     </div>
     <div class="logrow"><button type="button" class="btn primary logbtn editbtn" id="btnEditProf">✎ Modifier mon profil</button><button type="button" class="btn logbtn" id="btnInvite">✉ Inviter un ami</button><button type="button" class="btn logbtn" id="btnLogout2">⎋ Se déconnecter</button></div>
+    <div class="panel pfnext" id="pfNext"></div>
+    <button type="button" class="pfrank" id="pfRank" data-go="board"><i aria-hidden="true">順</i><span><b>Classement</b><small id="pfRankTx">Ta place parmi les élèves du dōjō</small></span><em aria-hidden="true">›</em></button>
     <div class="pfgrid" id="pfGrid" role="group" aria-label="Mon profil">
       <button type="button" class="pfbtn" data-pf="cust" aria-pressed="false" hidden style="display:none !important"><i aria-hidden="true">飾</i><span>Personnaliser</span></button>
       <button type="button" class="pfbtn" data-pf="vit" aria-pressed="false"><i aria-hidden="true">札</i><span>Vitrine</span></button>
@@ -15694,26 +15728,16 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
   function histTotal() { var n = 0, h = S.hist || {}; Object.keys(h).forEach(function (d) { n += (h[d].ok || 0) + (h[d].ko || 0); }); return n; }
   function strBest() { try { return strState().best || 0; } catch (x) { return 0; } }
   var BADGES = [
-    { id: 'mpwin', g: '勝', name: 'Première victoire en ligne', desc: 'Gagner une partie multijoueur', test: function () { return (S.mpWins || 0) >= 1; } },
-    { id: 'mp5', g: '闘', name: 'Champion du salon', desc: 'Gagner 5 parties multijoueur', test: function () { return (S.mpWins || 0) >= 5; } },
     { id: 'first', g: '初', name: 'Première réponse', desc: 'Réussir une première réponse', test: function () { return S.correct >= 1; } },
     { id: 'combo10', g: '連', name: 'Série de 10', desc: "10 bonnes réponses d'affilée", test: function () { return S.best >= 10; } },
     { id: 'ten', g: '十', name: 'Dix mots maîtrisés', desc: '10 mots réussis 3 fois de suite', test: function () { return masteredCount() >= 10; } },
     { id: 'thirty', g: '匠', name: 'Trente mots maîtrisés', desc: '30 mots réussis 3 fois de suite', test: function () { return masteredCount() >= 30; } },
     { id: 'lv5', g: '五', name: 'Niveau 5 atteint', desc: 'Atteindre le niveau 5', test: function () { return level() >= 5; } },
     { id: 'hundred', g: '百', name: 'Cent réussites', desc: '100 bonnes réponses', test: function () { return S.correct >= 100; } },
-    { id: 'sprint', g: '速', name: 'Éclair', desc: 'Marquer 15 points au Sprint éclair', test: function () { return gameStat('sprint').best >= 15; } },
     { id: 'perfect', g: '満', name: 'Sans faute', desc: '10/10 à Lecture exacte ou Du français au japonais', test: function () { return !!(gameStat('lecture').perfect || gameStat('trad').perfect); } },
-    { id: 'firstboss', g: '討', name: 'Chasseur de boss', desc: 'Vaincre le boss d\'un chapitre de l\'Histoire', test: function () { return S.bossWins >= 1; } },
     { id: 'legend', g: '伝', name: 'Légende', desc: "Terminer tous les chapitres de l'Histoire L2 (Semaines 1 à 5 et 7 à 11)", test: function () { return storyBadgeDone(); } },
-    { id: 'architect', g: '建', name: 'Architecte', desc: 'Acheter son premier objet pour la base', test: function () { return DECO.some(function (d) { return owns(d.id); }); } },
-    { id: 'beasts', g: '獣', name: 'Ami des bêtes', desc: 'Adopter un animal de compagnie', test: function () { return PETS.some(function (p) { return owns(p.id); }); } },
-    { id: 'sea10', g: '季', name: 'Cueilleur de saison', desc: 'Récolter 10 trésors de saison dans le village', test: function () { return seaTotal() >= 10; } },
-    { id: 'sea4', g: '暦', name: 'Gardien des saisons', desc: 'Récolter des trésors pendant 4 saisons différentes', test: function () { return seaKinds() >= 4; } },
     { id: 'banker', g: '金', name: 'Banquier', desc: 'Accumuler 500 pièces d\'or au total', test: function () { return (S.coinsTotal || 0) >= 500; } },
     { id: 'tycoon', g: '富', name: 'Grand banquier', desc: 'Accumuler 2 000 pièces d\'or au total', test: function () { return (S.coinsTotal || 0) >= 2000; } },
-    { id: 'hunter10', g: '狩', name: 'Chasseur de mobs', desc: 'Vaincre 10 ennemis', test: function () { return (S.kills || 0) >= 10; } },
-    { id: 'hunter50', g: '猟', name: 'Grand chasseur de mobs', desc: 'Vaincre 50 ennemis', test: function () { return (S.kills || 0) >= 50; } },
     { id: 'scholar', g: '学', name: 'Érudit', desc: 'Ouvrir les ' + KANJI_DATA.filter(function (k) { return k.wk < 100; }).length + ' fiches kanji de la L2', test: function () { return KANJI_DATA.filter(function (k) { return k.wk < 100 && S.seen[k.k]; }).length >= KANJI_DATA.filter(function (k) { return k.wk < 100; }).length; } },
     { id: 'rev100', g: '復', name: 'Cent révisions', desc: 'Réviser 100 cartes en flashcards', test: function () { return histTotal() >= 100; } },
     { id: 'rev500', g: '習', name: 'Cinq cents révisions', desc: 'Réviser 500 cartes en flashcards', test: function () { return histTotal() >= 500; } },
@@ -15730,20 +15754,13 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
     { id: 'lv20', g: '廿', name: 'Niveau 20 atteint', desc: 'Atteindre le niveau 20', test: function () { return level() >= 20; } },
     { id: 'correct500', g: '壱', name: 'Cinq cents réussites', desc: '500 bonnes réponses', test: function () { return S.correct >= 500; } },
     { id: 'correct1000', g: '万', name: 'Mille réussites', desc: '1 000 bonnes réponses', test: function () { return S.correct >= 1000; } },
-    { id: 'boss5', g: '剣', name: 'Pourfendeur de boss', desc: 'Vaincre 5 boss de l\'Histoire', test: function () { return S.bossWins >= 5; } },
-    { id: 'boss20', g: '竜', name: 'Tueur de dragons', desc: 'Vaincre 20 boss de l\'Histoire', test: function () { return S.bossWins >= 20; } },
-    { id: 'kills100', g: '斬', name: 'Lame du dojo', desc: 'Vaincre 100 ennemis', test: function () { return (S.kills || 0) >= 100; } },
     { id: 'seen100', g: '眼', name: 'Œil de lynx', desc: 'Ouvrir 100 fiches kanji', test: function () { return Object.keys(S.seen || {}).length >= 100; } },
     { id: 'seen300', g: '博', name: 'Grand lettré', desc: 'Ouvrir 300 fiches kanji', test: function () { return Object.keys(S.seen || {}).length >= 300; } },
     { id: 'coins5k', g: '宝', name: 'Magnat', desc: 'Accumuler 5 000 pièces d\'or au total', test: function () { return (S.coinsTotal || 0) >= 5000; } },
-    { id: 'mp25', g: '覇', name: 'Maître du salon', desc: 'Gagner 25 parties multijoueur', test: function () { return (S.mpWins || 0) >= 25; } },
     { id: 'cards10', g: '札', name: 'Collectionneur', desc: 'Posséder 10 cartes', test: function () { return cardCount() >= 10; } },
     { id: 'cards50', g: '蒐', name: 'Grand collectionneur', desc: 'Posséder 50 cartes', test: function () { return cardCount() >= 50; } },
     { id: 'cards100', g: '集', name: 'Archiviste', desc: 'Posséder 100 cartes', test: function () { return cardCount() >= 100; } },
     { id: 'themes3', g: '紋', name: 'Décorateur de cartes', desc: 'Posséder 3 thèmes de flashcards', test: function () { return typeof fctOwnedList === 'function' && fctOwnedList().length >= 3; } },
-    { id: 'smith', g: '刀', name: 'Forgeron', desc: 'Posséder 3 katanas', test: function () { return KATANAS.filter(function (k) { return katOwned(k.id); }).length >= 3; } },
-    { id: 'deco10', g: '飾', name: 'Maître décorateur', desc: 'Posséder 10 objets de décor', test: function () { return DECO.filter(function (d) { return owns(d.id); }).length >= 10; } },
-    { id: 'zoo3', g: '園', name: 'Petit zoo', desc: 'Adopter 3 animaux de compagnie', test: function () { return PETS.filter(function (p) { return owns(p.id); }).length >= 3; } },
   ];
   /* ---- Succès des mini-jeux ---- */
   function qx(k) { return (S.qvx && S.qvx[k]) || { p: 0, b: 0, perfect: 0 }; }
@@ -15753,17 +15770,9 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
   function jxBest(lv) { return (S.qvEx && S.qvEx[lv] && S.qvEx[lv].best) || 0; }
   var GAME_ALL = ['sprint', 'lecture', 'trad', 'exam'];
   var GAME_BADGES = [
-    { id: 'sprint25', g: '雷', name: 'Foudre', desc: 'Marquer 25 points au Sprint éclair', game: 'Sprint éclair', test: function () { return gameStat('sprint').best >= 25; }, prog: function () { return [gameStat('sprint').best, 25]; } },
     { id: 'write5', g: '筆', name: 'Calligraphe', desc: 'Jouer 5 fois à l\'Écriture libre', game: 'Écriture libre', test: function () { return gameStat('write').plays >= 5; }, prog: function () { return [gameStat('write').plays, 5]; } },
     { id: 'exam18', g: '試', name: 'Major de promo', desc: '18/20 ou plus à l\'Examen blanc', game: 'Examen blanc', test: function () { return gameStat('exam').best >= 18; }, prog: function () { return [gameStat('exam').best, 18]; } },
     { id: 'exam20', g: '優', name: 'Examen parfait', desc: '20/20 à l\'Examen blanc', game: 'Examen blanc', test: function () { return gameStat('exam').best >= 20; }, prog: function () { return [gameStat('exam').best, 20]; } },
-    { id: 'star3', g: '星', name: 'Trois étoiles', desc: 'Décrocher 3 étoiles dans un mini-jeu', game: 'Mini-jeux', test: function () { return GAME_ALL.some(function (k) { return gStars(k) >= 3; }); } },
-    { id: 'starall', g: '冠', name: 'Maître des mini-jeux', desc: '3 étoiles dans les 4 mini-jeux chronométrés', game: 'Mini-jeux', test: function () { return GAME_ALL.every(function (k) { return gStars(k) >= 3; }); }, prog: function () { return [GAME_ALL.filter(function (k) { return gStars(k) >= 3; }).length, 6]; } },
-    { id: 'plays25', g: '遊', name: 'Joueur assidu', desc: 'Jouer 25 parties de mini-jeux', game: 'Mini-jeux', test: function () { return gPlaysAll() >= 25; }, prog: function () { return [gPlaysAll(), 25]; } },
-    { id: 'plays100', g: '娯', name: 'Infatigable', desc: 'Jouer 100 parties de mini-jeux', game: 'Mini-jeux', test: function () { return gPlaysAll() >= 100; }, prog: function () { return [gPlaysAll(), 100]; } },
-    { id: 'tower10', g: '塔', name: 'Étage 10', desc: 'Atteindre l\'étage 10 de la Tour infinie', game: 'Tour infinie', test: function () { return gTower() >= 10; }, prog: function () { return [gTower(), 10]; } },
-    { id: 'tower25', g: '登', name: 'Étage 25', desc: 'Atteindre l\'étage 25 de la Tour infinie', game: 'Tour infinie', test: function () { return gTower() >= 25; }, prog: function () { return [gTower(), 25]; } },
-    { id: 'tower50', g: '天', name: 'Sommet de la Tour', desc: 'Atteindre l\'étage 50 de la Tour infinie', game: 'Tour infinie', test: function () { return gTower() >= 50; }, prog: function () { return [gTower(), 50]; } },
     { id: 'ecoute1', g: '聴', name: 'Bonne oreille', desc: 'Finir une séance d\'Écoute', game: 'Écoute', test: function () { return qx('ecoute').p >= 1; } },
     { id: 'ecoutep', g: '耳', name: 'Oreille de lynx', desc: '10/10 en Écoute', game: 'Écoute', test: function () { return !!qx('ecoute').perfect; } },
     { id: 'dictee1', g: '写', name: 'Dictée japonaise', desc: 'Finir une séance de Dictée', game: 'Dictée', test: function () { return qx('dictee').p >= 1; } },
@@ -15782,6 +15791,28 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
     var p = S.badges[b.id] ? null : badgeProg(b.id);
     return '<div class="badge' + (S.badges[b.id] ? ' on' : '') + '"><span class="g" aria-hidden="true">' + b.g + '</span><span><b>' + esc(b.name) + '</b><span>' + esc(b.desc) + '</span>' + (p ? '<i class="bprog" aria-hidden="true"><u style="width:' + Math.round(p[0] / p[1] * 100) + '%"></u></i><em class="bpn">' + p[0].toLocaleString('fr-FR') + ' / ' + p[1].toLocaleString('fr-FR') + '</em>' : '') + '</span></div>';
   }
+  /* Profil épuré : prochains badges + liste complète rangée par thème */
+  var BADGE_THEMES = [['Réponses et séries', 'first combo10 combo25 combo50 hundred correct500 correct1000 perfect'], ['Mots', 'ten thirty fifty hundredw twohundredw scholar seen100 seen300'], ['Régularité', 'rev100 rev500 rev1000 days3 days7 days30'], ['Niveau et pièces', 'lv5 lv10 lv20 banker tycoon coins5k'], ['Cartes', 'cards10 cards50 cards100 themes3'], ['Histoire', 'legend']];
+  function badgeNext(n) {
+    return BADGES.filter(function (b) { return !S.badges[b.id] && badgeProg(b.id); }).map(function (b) { var p = badgeProg(b.id); return { b: b, p: p, r: p[0] / p[1] }; })
+      .sort(function (x, y) { return y.r - x.r || x.p[1] - y.p[1]; }).slice(0, n);
+  }
+  function renderPfNext() {
+    var h = $('pfNext'); if (!h) return;
+    var got = BADGES.filter(function (b) { return S.badges[b.id]; }), last = got.sort(function (a, b) { return S.badges[b.id] - S.badges[a.id]; })[0];
+    h.innerHTML = '<div class="pfnh"><b>Prochains badges</b><span class="muted small">' + Object.keys(S.badges || {}).filter(function (k) { return BADGES.some(function (b) { return b.id === k; }); }).length + ' / ' + BADGES.length + '</span></div>' +
+      badgeNext(2).map(function (x) { return '<div class="pfnb"><span class="g" aria-hidden="true">' + x.b.g + '</span><span class="pfnt"><b>' + esc(x.b.name) + '</b><small>' + esc(x.b.desc) + '</small><i class="bprog" aria-hidden="true"><u style="width:' + Math.max(3, Math.round(x.r * 100)) + '%"></u></i></span><em>' + x.p[0] + '/' + x.p[1] + '</em></div>'; }).join('') +
+      (last ? '<p class="pfnl small muted">Dernier badge : <b>' + esc(last.name) + '</b></p>' : '') +
+      '<button type="button" class="btn pfall" data-allbadges="1">Tous les badges</button>';
+  }
+  function allBadgesHTML() {
+    var used = {}, h = '';
+    BADGE_THEMES.forEach(function (t) { var ids = t[1].split(' '), l = BADGES.filter(function (b) { return ids.indexOf(b.id) >= 0; }); l.forEach(function (b) { used[b.id] = 1; }); if (l.length) h += '<h4 class="pfth">' + esc(t[0]) + ' <small>' + l.filter(function (b) { return S.badges[b.id]; }).length + '/' + l.length + '</small></h4><div class="badges">' + l.map(badgeCardHTML).join('') + '</div>'; });
+    var rest = BADGES.filter(function (b) { return !used[b.id]; });
+    if (rest.length) h += '<h4 class="pfth">Jeux et examens <small>' + rest.filter(function (b) { return S.badges[b.id]; }).length + '/' + rest.length + '</small></h4><div class="badges">' + rest.map(badgeCardHTML).join('') + '</div>';
+    return h;
+  }
+  document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('[data-allbadges]')) openModal('Tous les badges', allBadgesHTML(), 'wide'); });
   function gameAchHTML() {
     var done = GAME_BADGES.filter(function (b) { return S.badges[b.id]; }).length, groups = [], by = {};
     GAME_BADGES.forEach(function (b) { if (!by[b.game]) { by[b.game] = []; groups.push(b.game); } by[b.game].push(b); });
@@ -16099,7 +16130,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
     if (tab === 'prog') { djSub = 'prog'; renderHome(); show('vHome'); return; }
     if (tab === 'hub') { renderHub(); show('vHub'); }
     else if (tab === 'board') { renderBoard(); show('vBoard'); }
-    else if (tab === 'profil') { renderHome(); renderKatSlots(); renderPass(); passApplyCosm(); renderTipHost('tipProfil', 'profil', 'Voici ta carte de membre ! Personnalise-la et partage-la. Le bouton en haut à droite de la carte sert à la partager.'); show('vProfil'); }
+    else if (tab === 'profil') { renderHome(); renderPfNext(); renderKatSlots(); renderPass(); passApplyCosm(); renderTipHost('tipProfil', 'profil', 'Voici ta carte de membre ! Personnalise-la et partage-la. Le bouton en haut à droite de la carte sert à la partager.'); show('vProfil'); }
     else if (tab === 'story') { renderStory(); show('vStory'); }
     else if (tab === 'base') { storyTab = 'base'; baseMode = netOn() ? 'village' : 'camp'; renderStory(); show('vStory'); }
     else if (tab === 'multi') { show('vMulti'); renderMulti(); }
@@ -35320,7 +35351,7 @@ AIによる自動翻訳の精度は、この数年で飛躍的に高まった。
   });
 
   /* ===== v353 : installer l'application + mises à jour automatiques ===== */
-  var APP_V = 'v1139', pwaEv = null, pwaChecked = 0;
+  var APP_V = 'v1140', pwaEv = null, pwaChecked = 0;
   function pwaStandalone() { try { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (e) { return false; } }
   function pwaIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
   function pwaSync() { var b = document.querySelector('.pwalink'); if (b) b.hidden = pwaStandalone(); }
