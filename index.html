@@ -35473,7 +35473,7 @@ AIによる自動翻訳の精度は、この数年で飛躍的に高まった。
   });
 
   /* ===== v353 : installer l'application + mises à jour automatiques ===== */
-  var APP_V = 'v1164', pwaEv = null, pwaChecked = 0;
+  var APP_V = 'v1165', pwaEv = null, pwaChecked = 0;
   function pwaStandalone() { try { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (e) { return false; } }
   function pwaIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
   function pwaSync() { var b = document.querySelector('.pwalink'); if (b) b.hidden = pwaStandalone(); }
@@ -38168,7 +38168,7 @@ var PAR="";
     function weakPool() { var seen = {}, out = []; errPool().concat(safe(function () { return dueWords(false); }, [])).forEach(function (w) { if (w && w.key && !seen[w.key]) { seen[w.key] = 1; out.push(w); } }); return out; }
     function errPool() { return safe(function () { return errList().filter(function (x) { return !x.done && x.info && x.info.kind === 'mot' && x.info.w; }).map(function (x) { return x.info.w; }); }, []); }
     function dueN() { return safe(function () { return dueWords(false).length; }, 0); }
-    function reset() { A = { step: 'what', hist: [], src: '', yr: '', lv: '', wks: [], jl: 'n5', kn: 'h', mode: 'qcm', dir: 'jp2fr', n: 10, vary: false, errs: false }; }
+    function reset() { A = { step: 'what', hist: [], src: '', yr: '', lv: '', ctx: 'word', wks: [], jl: 'n5', kn: 'h', mode: 'qcm', dir: 'jp2fr', n: 10, vary: false, errs: false }; }
     function choice(id, t, sub, rec) { return '<button type="button" class="rvch' + (rec ? ' rec' : '') + '" data-as="' + id + '">' + t + '</button>'; }
     function screen() {
       var e = errPool().length, d = dueN(), h = '', m = '', b = [];
@@ -38206,13 +38206,16 @@ var PAR="";
         m = 'Dans quel sens ?';
         if (A.src === 'kana') b.push(choice('d:jp2fr', 'あ → a', ''), choice('d:fr2jp', 'a → あ', ''));
         else b.push(choice('d:jp2fr', 'Japonais → français', ''), choice('d:fr2jp', 'Français → japonais', ''), choice('d:read', 'La lecture du kanji', ''), choice('d:mix', 'Sens et lecture mélangés', ''));
+      } else if (A.step === 'ctx') {
+        m = 'Tu veux voir les mots dans des phrases de contexte ?';
+        b.push(choice('c:sent', 'Oui, dans une phrase', '', 1), choice('c:word', 'Non, les mots seuls', ''));
       } else if (A.step === 'n') {
         m = 'Combien de questions pour cette série ?';
         b.push(choice('n:10', '10 questions', ''), choice('n:20', '20 questions', ''), choice('n:30', '30 questions', ''));
       } else {
         var what = A.errs ? 'les mots à revoir' : A.src === 'due' ? 'les mots à revoir' : A.src === 'kana' ? (A.kn === 'h' ? 'les hiragana' : A.kn === 'k' ? 'les katakana' : 'les kana') : A.src === 'jlpt' ? 'le JLPT ' + A.jl.toUpperCase() : A.surp ? 'un mélange varié' : (A.wks.length ? 'la semaine ' + wkNum(A.wks[0]) : 'ton cours');
         var how = A.vary ? 'un peu de tout' : ({ qcm: 'en QCM', type: 'au clavier', flash: 'en flashcards', draw: 'en tracé' })[A.mode];
-        m = 'Parfait ! On révise ' + what + ', ' + how + ', ' + A.n + ' questions. On y va ?';
+        m = 'Parfait ! On révise ' + what + ', ' + how + (A.src !== 'kana' && A.ctx === 'sent' ? ', avec des phrases' : '') + ', ' + A.n + ' questions. On y va ?';
         b.push('<button type="button" class="rvgo" data-as="go"><span>C\'est parti</span></button>');
       }
       return { m: m, h: b.join('') };
@@ -38233,11 +38236,12 @@ var PAR="";
       var f = body.querySelector('button'); if (f) try { f.focus({ preventScroll: true }); } catch (e) {}
     }
     function nextAfter(cur) {
-      var order = ['what', 'yr', 'sem', 'part', 'how', 'dir', 'n', 'go'], i = order.indexOf(cur) + 1;
+      var order = ['what', 'yr', 'sem', 'part', 'how', 'dir', 'ctx', 'n', 'go'], i = order.indexOf(cur) + 1;
       for (; i < order.length; i++) {
         var st = order[i];
         if ((st === 'yr' || st === 'sem') && A.src !== 'cours') continue;
         if (st === 'part' && (A.src === 'err' || A.src === 'due' || A.surp)) continue;
+        if (st === 'ctx' && A.src === 'kana') continue;
         if (st === 'dir' && (A.vary || A.mode === 'flash' && false)) continue;
         return st;
       }
@@ -38245,7 +38249,7 @@ var PAR="";
     }
     function go(to) { A.hist.push(A.step); A.step = to; paint(); }
     function start() {
-      var c = { src: 'cours', wks: [], jl: A.jl, kn: A.kn, what: 'vocab', mode: A.mode, dir: A.dir, n: A.n, vary: !!A.vary, ctx: 'word' };
+      var c = { src: 'cours', wks: [], jl: A.jl, kn: A.kn, what: 'vocab', mode: A.mode, dir: A.dir, n: A.n, vary: !!A.vary, ctx: A.src === 'kana' ? 'word' : A.ctx };
       if (A.src === 'due') c.src = 'due'; else if (A.src === 'jlpt') c.src = 'jlpt'; else if (A.src === 'kana') c.src = 'kana'; else c.wks = A.wks.slice();
       var only = null;
       if (A.errs) { only = shuffle(weakPool()); if (!only.length) { safe(function () { toast('Rien à revoir pour l\'instant : bravo !'); }); return; } }
@@ -38278,8 +38282,9 @@ var PAR="";
         if (A.src === 'cours') A.wks = x === 'all' ? safe(function () { return lvWeeks(A.lv); }, []) : [isNaN(+x) ? x : +x]; else if (A.src === 'jlpt') A.jl = x; else A.kn = x;
         go('how');
       } else if (k === 'h') {
-        if (x === 'vary') { A.vary = true; A.mode = 'qcm'; go('n'); } else { A.vary = false; A.mode = x; go('dir'); }
-      } else if (k === 'd') { A.dir = x; go('n'); }
+        if (x === 'vary') { A.vary = true; A.mode = 'qcm'; go(nextAfter('dir')); } else { A.vary = false; A.mode = x; go('dir'); }
+      } else if (k === 'd') { A.dir = x; go(nextAfter('dir')); }
+      else if (k === 'c') { A.ctx = x; go('n'); }
       else if (k === 'n') { A.n = +x; go('go'); }
     });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && root) close(); });
