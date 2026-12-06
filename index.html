@@ -7351,7 +7351,7 @@ body.rvasopen{overflow:hidden}
 .rvlr .rvlq{display:block;font-size:.88rem;opacity:.8}.rvlr .rvla{display:block;margin-top:6px;font-weight:700;font-size:1.05rem;color:#ffd36b}
 .rvlr em{display:block;margin-top:4px;font-size:.75rem;font-style:normal;color:#ff8aa5}
 .rvlr.now{border-left-color:#c9a24a;opacity:.85}.rvlge{opacity:.7;margin:8px 4px}
-.rvch{white-space:nowrap}
+.rvch{white-space:normal;width:fit-content;max-width:92%;box-sizing:border-box}
 body.rvsess header.bar,body.rvsess #userbox,body.rvsess #combo,body.rvsess #stageInfo,body.rvsess #testLv,body.rvsess #testEnc{display:none !important}
 #rvPet{position:fixed;right:8px;top:calc(env(safe-area-inset-top,0px) + 6px);width:84px;z-index:60;pointer-events:none;opacity:0;transform:translateY(-16px);transition:opacity .3s,transform .3s}
 #rvPet.on{opacity:1;transform:none}
@@ -7362,16 +7362,21 @@ body.rvsess header.bar,body.rvsess #userbox,body.rvsess #combo,body.rvsess #stag
 .rvtop{margin:0 0 4px}.rvcatw{width:112px}
 .rvbody{align-items:stretch;gap:14px;padding:10px 6px 18px}
 .rvhint{align-self:center;margin:0;font-size:.78rem;color:#8a6a7a;text-align:center}
-.rvm,.rvu{position:relative;max-width:80%;padding:14px 28px;border:3.5px solid #2c2030;border-radius:60px / 44px;box-shadow:3px 4px 0 rgba(44,32,48,.22);color:#2c2030;font:inherit;font-weight:700;font-size:1.02rem;line-height:1.35;text-align:left}
-.rvm{align-self:flex-start;background:#fffdf8;margin-bottom:10px}
-.rvu{align-self:flex-end;background:#fff1c9;margin-bottom:10px;cursor:pointer}
+.rvm,.rvu{position:relative;max-width:100%;padding:14px 26px;border:3.5px solid #2c2030;border-radius:60px / 44px;box-shadow:3px 4px 0 rgba(44,32,48,.22);color:#2c2030;font:inherit;font-weight:700;font-size:1.02rem;line-height:1.35;text-align:left}
+.rvm{background:#fffdf8}.rvu{background:#fff1c9;cursor:pointer}
 .rvm:empty{min-width:90px;min-height:52px}
-.rvm::before,.rvu::before{content:"";position:absolute;bottom:-21px;width:30px;height:26px;background:#2c2030}
-.rvm::after,.rvu::after{content:"";position:absolute;bottom:-14px;width:21px;height:20px}
-.rvm::before{left:30px;clip-path:polygon(0 0,100% 0,18% 100%)}.rvm::after{left:34px;background:#fffdf8;clip-path:polygon(0 0,100% 0,12% 100%)}
-.rvu::before{right:30px;clip-path:polygon(0 0,100% 0,82% 100%)}.rvu::after{right:34px;background:#fff1c9;clip-path:polygon(0 0,100% 0,88% 100%)}
+.rvrow{display:flex;align-items:flex-end;gap:16px;max-width:100%}.rvrow.m{align-self:flex-start}.rvrow.u{align-self:flex-end}
+.rvrow .rvm,.rvrow .rvu{min-width:0}
+.rvmini{flex:none;width:40px;height:40px;border-radius:50%;overflow:hidden;background:#fff6dc;border:2.5px solid #c9a24a;display:flex;align-items:center;justify-content:center;margin-bottom:2px}
+.rvmini>svg{width:100%;height:100%}.rvmini.me>*{width:100%!important;height:100%!important;border-radius:50%;font-size:1.1rem}
+.rvcatm .rvhappy,.rvcatm .rvmo{display:none}
+.rvm::before,.rvu::before{content:"";position:absolute;bottom:12px;width:24px;height:24px;background:#2c2030}
+.rvm::after,.rvu::after{content:"";position:absolute;bottom:15px;width:19px;height:18px}
+.rvm::before{left:-22px;clip-path:polygon(100% 8%,100% 92%,0 78%)}.rvm::after{left:-13px;background:#fffdf8;clip-path:polygon(100% 0,100% 100%,0 76%)}
+.rvu::before{right:-22px;clip-path:polygon(0 8%,0 92%,100% 78%)}.rvu::after{right:-13px;background:#fff1c9;clip-path:polygon(0 0,0 100%,100% 76%)}
+.rvtop{align-items:center}.rvtop .rvm{flex:1;margin:0 4px 0 26px;max-width:calc(100% - 150px)}
 .rvu.on{animation:rvPop .3s cubic-bezier(.2,1.4,.4,1) both}
-.rvopts{align-self:flex-end;display:flex;flex-direction:column;align-items:flex-end;gap:10px;max-width:100%;margin-top:4px}
+.rvopts{align-self:stretch;width:100%;display:flex;flex-direction:column;align-items:flex-end;gap:10px;max-width:100%;margin-top:4px}
 .rvopts .rvme{margin:0}
 @keyframes rvPop{from{opacity:0;transform:translateY(10px) scale(.85)}to{opacity:1;transform:none}}
 .rvgo{margin-top:8px;padding:20px;border-radius:26px;border:0;font:inherit;font-weight:900;font-size:1.7rem;color:#fff;background:linear-gradient(180deg,#ff8aa0,#ff4d6d 40%,#e0224f 65%,#c2153f);box-shadow:0 7px 0 #8d0f33,0 7px 0 3px #e8c46a,inset 0 3px 0 rgba(255,255,255,.5);text-shadow:0 3px 0 #9a1238;animation:hgBob 2.4s ease-in-out infinite}
@@ -35522,7 +35527,7 @@ AIによる自動翻訳の精度は、この数年で飛躍的に高まった。
   });
 
   /* ===== v353 : installer l'application + mises à jour automatiques ===== */
-  var APP_V = 'v1175', pwaEv = null, pwaChecked = 0;
+  var APP_V = 'v1177', pwaEv = null, pwaChecked = 0;
   function pwaStandalone() { try { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (e) { return false; } }
   function pwaIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
   function pwaSync() { var b = document.querySelector('.pwalink'); if (b) b.hidden = pwaStandalone(); }
@@ -38277,14 +38282,16 @@ var PAR="";
       clearInterval(typeT); var i = 0, sv = cat.querySelector('.rvcat');
       if (window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches) { el.textContent = txt; return; }
       el.textContent = ''; if (sv) sv.classList.add('speak');
-      typeT = setInterval(function () { i += 1; el.textContent = txt.slice(0, i); if (el.parentNode) el.parentNode.scrollTop = el.parentNode.scrollHeight; if (i >= txt.length) { clearInterval(typeT); if (sv) sv.classList.remove('speak'); } }, 24);
+      typeT = setInterval(function () { i += 1; el.textContent = txt.slice(0, i);  if (i >= txt.length) { clearInterval(typeT); if (sv) sv.classList.remove('speak'); } }, 24);
     }
+    function miniCat() { return '<span class="rvmini">' + CAT.replace('class="rvcat"', 'class="rvcatm"').replace('viewBox="0 0 180 200"', 'viewBox="22 24 128 128"') + '</span>'; }
+    function miniMe() { return '<span class="rvmini me">' + safe(function () { return avatarHTML(avatarOf(user.name, user.avatar), 'sm'); }, '') + '</span>'; }
     function paint() {
       if (!root) return; var sc = screen(), body = root.querySelector('.rvbody'), cat = root.querySelector('.rvcatw'), h = '';
       if (A.log.length) h += '<p class="rvhint">Touche une de tes réponses pour la modifier</p>';
-      A.log.forEach(function (en, i) { h += '<div class="rvm">' + esc(en.q) + '</div><button type="button" class="rvu" data-lg="' + i + '">' + esc(en.a) + '</button>'; });
-      h += '<div class="rvm cur"></div><div class="rvopts"><div class="rvme" aria-hidden="true">' + safe(function () { return avatarHTML(avatarOf(user.name, user.avatar), 'md'); }, '') + '</div>' + sc.h + '</div>';
-      body.innerHTML = h; A.curM = sc.m; body.scrollTop = body.scrollHeight; typeMsg(body.querySelector('.rvm.cur'), sc.m, cat);
+      A.log.forEach(function (en, i) { h += '<div class="rvrow m">' + miniCat() + '<div class="rvm">' + esc(en.q) + '</div></div><div class="rvrow u"><button type="button" class="rvu" data-lg="' + i + '">' + esc(en.a) + '</button>' + miniMe() + '</div>'; });
+      h += '<div class="rvopts"><div class="rvme" aria-hidden="true">' + safe(function () { return avatarHTML(avatarOf(user.name, user.avatar), 'md'); }, '') + '</div>' + sc.h + '</div>';
+      body.innerHTML = h; A.curM = sc.m; body.scrollTop = body.scrollHeight; typeMsg(root.querySelector('.rvtop .rvm.cur'), sc.m, cat);
       var sv = cat.querySelector('.rvcat'); if (sv) sv.classList.toggle('happy', A.step === 'go');
       root.querySelector('.rvback').hidden = !A.log.length;
       cat.classList.remove('talk'); void cat.offsetWidth; cat.classList.add('talk');
@@ -38330,7 +38337,7 @@ var PAR="";
       if (typeof user === 'undefined' || !user || !S) return; close(); reset();
       root = document.createElement('div'); root.className = 'rvas'; root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-label', 'Assistant de révision');
       root.innerHTML = '<div class="rvbar"><button type="button" class="rvback" data-as="back" hidden>‹ Retour</button><button type="button" class="rvx" data-as="close" aria-label="Fermer">×</button></div>' +
-        '<div class="rvtop"><div class="rvcatw">' + CAT + '</div></div><div class="rvbody" aria-live="polite"></div>';
+        '<div class="rvtop"><div class="rvcatw">' + CAT + '</div><div class="rvm cur"></div></div><div class="rvbody" aria-live="polite"></div>';
       document.body.appendChild(root); document.body.classList.add('rvasopen'); paint();
     }
     document.addEventListener('click', function (e) {
@@ -38353,7 +38360,7 @@ var PAR="";
       }
       A.log.push({ q: A.curM, a: label, snap: snap() });
       var ops = root.querySelector('.rvopts');
-      if (ops) { var ub = document.createElement('div'); ub.className = 'rvu on'; ub.textContent = label; ops.parentNode.insertBefore(ub, ops); ops.style.display = 'none'; var bd = root.querySelector('.rvbody'); bd.scrollTop = bd.scrollHeight; }
+      if (ops) { var ub = document.createElement('div'); ub.className = 'rvrow u'; ub.innerHTML = '<div class="rvu on">' + esc(label) + '</div>' + miniMe(); ops.parentNode.insertBefore(ub, ops); ops.style.display = 'none'; var bd = root.querySelector('.rvbody'); bd.scrollTop = bd.scrollHeight; }
       root._lk = 1; b.classList.add('pick'); root.classList.add('lk');
       setTimeout(function () { if (!root) return; root._lk = 0; root.classList.remove('lk'); act(k, x); }, 650);
     });
