@@ -7327,7 +7327,12 @@ body.rvasopen{overflow:hidden}
 .rvch:nth-child(2){animation-delay:.06s}.rvch:nth-child(3){animation-delay:.12s}.rvch:nth-child(4){animation-delay:.18s}.rvch:nth-child(5){animation-delay:.24s}.rvch:nth-child(n+6){animation-delay:.3s}
 .rvch:active{transform:translateY(2px) scale(.98);box-shadow:0 1px 0 #d9b873}
 .rvch.rec{background:#ffe1ea;border-color:#e0224f;box-shadow:0 3px 0 #f0a3b6}
-/* v1163 */.rvme{margin-top:6px;align-self:flex-end;width:132px;height:132px;border-radius:50%;overflow:hidden;border:3px solid #c9a24a;background:#fff6dc;box-shadow:0 3px 0 #d9b873;flex:none;display:flex;align-items:center;justify-content:center;animation:rvPop .4s .3s both}
+/* v1163 */.rvmerow{align-self:flex-end;display:flex;align-items:center;gap:12px;max-width:100%;margin-bottom:6px}
+.rvmine{position:relative;max-width:62vw;padding:12px 18px;border-radius:22px 22px 6px 22px;background:#fff6dc;border:2.5px solid #c9a24a;box-shadow:0 3px 0 #d9b873;color:#3b2438;font-weight:700;font-size:1.02rem}
+.rvmine:empty{display:none}.rvmine.on{animation:rvPop .3s cubic-bezier(.2,1.4,.4,1) both}
+.rvmine::after{content:'';position:absolute;right:-12px;top:50%;width:14px;height:14px;background:#fff6dc;border-right:2.5px solid #c9a24a;border-top:2.5px solid #c9a24a;transform:translateY(-50%) rotate(45deg) skew(8deg,8deg);border-radius:0 4px 0 0}
+.rvas.lk .rvch:not(.pick){opacity:.45;pointer-events:none}.rvch.pick{background:#ffe1ea;border-color:#e0224f;transform:scale(.96)}
+.rvme{margin-top:0;align-self:flex-end;width:116px;height:116px;border-radius:50%;overflow:hidden;border:3px solid #c9a24a;background:#fff6dc;box-shadow:0 3px 0 #d9b873;flex:none;display:flex;align-items:center;justify-content:center;animation:rvPop .4s .3s both}
 .rvme>*{width:100%!important;height:100%!important;border-radius:50%;font-size:3.6rem}
 .rvbody{scrollbar-width:none}.rvbody::-webkit-scrollbar{display:none}
 .rvwkh{align-self:flex-end;font-size:.85rem;font-weight:700;color:#7a5a6a;margin:4px 6px 0}
@@ -35477,7 +35482,7 @@ AIによる自動翻訳の精度は、この数年で飛躍的に高まった。
   });
 
   /* ===== v353 : installer l'application + mises à jour automatiques ===== */
-  var APP_V = 'v1166', pwaEv = null, pwaChecked = 0;
+  var APP_V = 'v1167', pwaEv = null, pwaChecked = 0;
   function pwaStandalone() { try { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (e) { return false; } }
   function pwaIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
   function pwaSync() { var b = document.querySelector('.pwalink'); if (b) b.hidden = pwaStandalone(); }
@@ -38172,7 +38177,7 @@ var PAR="";
     function weakPool() { var seen = {}, out = []; errPool().concat(safe(function () { return dueWords(false); }, [])).forEach(function (w) { if (w && w.key && !seen[w.key]) { seen[w.key] = 1; out.push(w); } }); return out; }
     function errPool() { return safe(function () { return errList().filter(function (x) { return !x.done && x.info && x.info.kind === 'mot' && x.info.w; }).map(function (x) { return x.info.w; }); }, []); }
     function dueN() { return safe(function () { return dueWords(false).length; }, 0); }
-    function reset() { A = { step: 'what', hist: [], src: '', yr: '', lv: '', ctx: 'word', wks: [], jl: 'n5', kn: 'h', mode: 'qcm', dir: 'jp2fr', n: 10, vary: false, errs: false }; }
+    function reset() { A = { step: 'what', hist: [], src: '', yr: '', lv: '', ctx: 'word', say: '', wks: [], jl: 'n5', kn: 'h', mode: 'qcm', dir: 'jp2fr', n: 10, vary: false, errs: false }; }
     function choice(id, t, sub, rec) { return '<button type="button" class="rvch' + (rec ? ' rec' : '') + '" data-as="' + id + '">' + t + '</button>'; }
     function screen() {
       var e = errPool().length, d = dueN(), h = '', m = '', b = [];
@@ -38233,7 +38238,7 @@ var PAR="";
     }
     function paint() {
       if (!root) return; var sc = screen(), msg = root.querySelector('.rvbub'), body = root.querySelector('.rvbody'), cat = root.querySelector('.rvcatw');
-      body.innerHTML = sc.h + '<div class="rvme" aria-hidden="true">' + safe(function () { return avatarHTML(avatarOf(user.name, user.avatar), 'md'); }, '') + '</div>'; body.scrollTop = 0; typeMsg(msg, sc.m, cat);
+      body.innerHTML = '<div class="rvmerow"><div class="rvmine' + (A.say ? ' on' : '') + '">' + esc(A.say || '') + '</div><div class="rvme" aria-hidden="true">' + safe(function () { return avatarHTML(avatarOf(user.name, user.avatar), 'md'); }, '') + '</div></div>' + sc.h; body.scrollTop = 0; typeMsg(msg, sc.m, cat);
       var sv = cat.querySelector('.rvcat'); if (sv) sv.classList.toggle('happy', A.step === 'go');
       root.querySelector('.rvback').hidden = !A.hist.length;
       cat.classList.remove('talk'); void cat.offsetWidth; cat.classList.add('talk');
@@ -38274,8 +38279,15 @@ var PAR="";
       var v = b.getAttribute('data-as'), k = v.split(':')[0], x = v.slice(k.length + 1);
       try { sfx('coin'); } catch (er) {}
       if (v === 'close') { close(); return; }
-      if (v === 'back') { A.step = A.hist.pop() || 'what'; paint(); return; }
+      if (v === 'back') { A.step = A.hist.pop() || 'what'; A.say = ''; paint(); return; }
       if (v === 'go') { start(); return; }
+      if (root._lk) return;
+      var mine = root.querySelector('.rvmine');
+      if (mine) { mine.textContent = b.textContent.trim(); A.say = mine.textContent; mine.classList.remove('on'); void mine.offsetWidth; mine.classList.add('on'); }
+      root._lk = 1; b.classList.add('pick'); root.classList.add('lk');
+      setTimeout(function () { if (!root) return; root._lk = 0; root.classList.remove('lk'); act(k, x); }, 650);
+    });
+    function act(k, x) {
       if (k === 'w') {
         A.errs = x === 'err'; A.surp = x === 'surp'; A.src = x === 'err' ? 'err' : x;
         if (x === 'surp') { A.src = dueN() ? 'due' : 'cours'; A.vary = true; A.mode = 'qcm'; A.n = 10; go('go'); return; }
@@ -38290,7 +38302,7 @@ var PAR="";
       } else if (k === 'd') { A.dir = x; go(nextAfter('dir')); }
       else if (k === 'c') { A.ctx = x; go('n'); }
       else if (k === 'n') { A.n = +x; go('go'); }
-    });
+    }
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && root) close(); });
     /* Mochi varie les exercices : QCM ou clavier, et le sens, tirés au sort à chaque question */
     var _revQv = revQ; revQ = function (w, c) { if (c && c.vary && !(w && w.kana && false)) { c = Object.assign({}, c, { mode: Math.random() < 0.5 ? 'qcm' : 'type', dir: w && w.kana ? (Math.random() < 0.5 ? 'jp2fr' : 'fr2jp') : (['jp2fr', 'fr2jp', 'jp2fr'][Math.floor(Math.random() * 3)]) }); } return _revQv.call(this, w, c); };
