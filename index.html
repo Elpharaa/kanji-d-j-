@@ -7287,6 +7287,35 @@ body.bgdark :is(.hubother,.hintro,.hintro *,.hsub){color:#fff4ea !important;text
 #hubGo .sp{position:absolute;width:14px;height:14px;background:#fff;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);animation:hgTwinkle 2.2s ease-in-out infinite;pointer-events:none}
 #hubGo .sp.a{top:-8px;right:34px}#hubGo .sp.b{top:10px;left:-6px;animation-delay:.7s;width:11px;height:11px}#hubGo .sp.c{bottom:-2px;right:-4px;animation-delay:1.4s;width:12px;height:12px}
 @media (prefers-reduced-motion:reduce){.hubgo,.hubgo::after,#hubGo .sp{animation:none !important}}
+/* v1160 : assistant de révision (Mochi) */
+@keyframes rvBlink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+@keyframes rvWave{0%,100%{transform:rotate(0)}50%{transform:rotate(-16deg)}}
+@keyframes rvHop{0%{transform:translateY(0) scale(1)}30%{transform:translateY(-10px) scale(1.04,.97)}60%{transform:translateY(0) scale(.97,1.04)}100%{transform:none}}
+@keyframes rvIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.rvas{position:fixed;inset:0;z-index:99995;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top,0px) + 10px) 16px calc(env(safe-area-inset-bottom,0px) + 14px);background:linear-gradient(180deg,#fde4ea 0%,#f6d2dc 55%,#efc3d1 100%);overflow:hidden;animation:rvIn .25s ease-out both}
+body.rvasopen{overflow:hidden}
+.rvas::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 15% 8%,rgba(255,255,255,.7) 0 60px,transparent 62px),radial-gradient(circle at 88% 22%,rgba(255,255,255,.5) 0 42px,transparent 44px)}
+.rvbar{position:relative;display:flex;justify-content:space-between;align-items:center;min-height:44px}
+.rvback{border:2px solid #c9a24a;background:#fffaf0;color:#3b2438;border-radius:99px;font:inherit;font-weight:700;padding:8px 16px}
+.rvback[hidden]{display:block;visibility:hidden}
+.rvx{margin-left:auto;width:44px;height:44px;border-radius:50%;border:2px solid #c9a24a;background:#fffaf0;color:#3b2438;font-size:1.6rem;line-height:1}
+.rvtop{position:relative;display:flex;align-items:flex-end;gap:6px;margin:4px 0 14px}
+.rvcatw{flex:none;width:150px}.rvcatw.talk{animation:rvHop .55s ease-out}
+.rvcat{width:100%;height:auto;display:block;overflow:visible}
+.rvcat .rvblink{transform-origin:80px 86px;animation:rvBlink 4.2s infinite}
+.rvcat .rvpaw{transform-origin:142px 128px;animation:rvWave 1.6s ease-in-out infinite}
+.rvbub{position:relative;flex:1;background:#fffdf8;border:2.5px solid #c9a24a;border-radius:20px;padding:12px 14px;font-size:1.02rem;line-height:1.4;color:#3b2438;font-weight:600;margin-bottom:26px;box-shadow:0 3px 0 rgba(150,100,60,.25)}
+.rvbub::before{content:"";position:absolute;left:-11px;bottom:18px;width:18px;height:18px;background:#fffdf8;border-left:2.5px solid #c9a24a;border-bottom:2.5px solid #c9a24a;transform:rotate(45deg)}
+.rvbody{position:relative;flex:1;overflow:auto;display:grid;gap:10px;align-content:start;padding:2px 2px 8px;-webkit-overflow-scrolling:touch}
+.rvch{position:relative;text-align:left;display:grid;gap:2px;padding:12px 16px;border-radius:18px;border:2.5px solid #c9a24a;background:#fffdf8;color:#3b2438;font:inherit;box-shadow:0 4px 0 #d9b873;animation:rvIn .3s ease-out both}
+.rvch b{font-size:1.05rem}.rvch small{font-size:.82rem;color:#7a5a6a}
+.rvch:active{transform:translateY(3px);box-shadow:0 1px 0 #d9b873}
+.rvch.rec{border-color:#e0224f;background:#fff1f4;box-shadow:0 4px 0 #f0a3b6}
+.rvch em{position:absolute;right:12px;top:-9px;font-style:normal;font-size:.72rem;font-weight:800;color:#fff;background:#e0224f;border-radius:99px;padding:2px 10px}
+.rvgo{margin-top:8px;padding:20px;border-radius:26px;border:0;font:inherit;font-weight:900;font-size:1.7rem;color:#fff;background:linear-gradient(180deg,#ff8aa0,#ff4d6d 40%,#e0224f 65%,#c2153f);box-shadow:0 7px 0 #8d0f33,0 7px 0 3px #e8c46a,inset 0 3px 0 rgba(255,255,255,.5);text-shadow:0 3px 0 #9a1238;animation:hgBob 2.4s ease-in-out infinite}
+.rvgo:active{animation:none;transform:translateY(5px);box-shadow:0 2px 0 #8d0f33,0 2px 0 3px #e8c46a}
+@media (min-width:700px){.rvas{padding-inline:max(16px,calc(50% - 320px))}}
+@media (prefers-reduced-motion:reduce){.rvcat *,.rvcatw,.rvgo,.rvch,.rvas{animation:none !important}}
 /* v1140 : profil sur un seul écran */
 #vProfil #pfGrid,#vProfil #tipProfil,#vProfil #pKatBonus,#vProfil .hrow:has(#hearts),#vProfil .passacc,#vProfil #passPanel{display:none !important}
 #vProfil .player{padding:12px 14px;gap:10px 14px}
@@ -35426,7 +35455,7 @@ AIによる自動翻訳の精度は、この数年で飛躍的に高まった。
   });
 
   /* ===== v353 : installer l'application + mises à jour automatiques ===== */
-  var APP_V = 'v1159', pwaEv = null, pwaChecked = 0;
+  var APP_V = 'v1160', pwaEv = null, pwaChecked = 0;
   function pwaStandalone() { try { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (e) { return false; } }
   function pwaIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
   function pwaSync() { var b = document.querySelector('.pwalink'); if (b) b.hidden = pwaStandalone(); }
@@ -38095,6 +38124,128 @@ var PAR="";
     setInterval(probe, 2500); setTimeout(probe, 400);
   })();
 
+  /* ===== v1160 : assistant de révision (Mochi, le chat du dōjō) ===== */
+  (function () {
+    var CAT = '<svg viewBox="0 0 170 160" class="rvcat" aria-hidden="true" focusable="false"><defs><clipPath id="rvHd"><ellipse cx="80" cy="82" rx="58" ry="48"/></clipPath></defs>' +
+      '<ellipse cx="80" cy="140" rx="46" ry="20" fill="#fffdf8" stroke="#3b2438" stroke-width="2.5"/>' +
+      '<path d="M26 58 L31 12 L68 42 Z" fill="#fffdf8" stroke="#3b2438" stroke-width="2.5" stroke-linejoin="round"/><path d="M36 46 L39 26 L56 39 Z" fill="#ffb3c6"/>' +
+      '<path d="M134 58 L129 12 L92 42 Z" fill="#fffdf8" stroke="#3b2438" stroke-width="2.5" stroke-linejoin="round"/><path d="M124 46 L121 26 L104 39 Z" fill="#ffb3c6"/>' +
+      '<ellipse cx="80" cy="82" rx="58" ry="48" fill="#fffdf8"/><g clip-path="url(#rvHd)"><circle cx="46" cy="50" r="24" fill="#f2a65a"/><circle cx="124" cy="46" r="17" fill="#3b2438"/></g>' +
+      '<ellipse cx="80" cy="82" rx="58" ry="48" fill="none" stroke="#3b2438" stroke-width="2.5"/>' +
+      '<g class="rvblink"><ellipse cx="58" cy="86" rx="7.5" ry="10" fill="#2c2030"/><circle cx="55" cy="81" r="3" fill="#fff"/><circle cx="61" cy="90" r="1.6" fill="#fff"/>' +
+      '<ellipse cx="102" cy="86" rx="7.5" ry="10" fill="#2c2030"/><circle cx="99" cy="81" r="3" fill="#fff"/><circle cx="105" cy="90" r="1.6" fill="#fff"/></g>' +
+      '<ellipse cx="38" cy="100" rx="9" ry="5.5" fill="#ff9fb8" opacity=".85"/><ellipse cx="122" cy="100" rx="9" ry="5.5" fill="#ff9fb8" opacity=".85"/>' +
+      '<path d="M76.5 96 L83.5 96 L80 100.5 Z" fill="#f4778f"/><path d="M80 100.5 Q74 108 68 102 M80 100.5 Q86 108 92 102" fill="none" stroke="#3b2438" stroke-width="2" stroke-linecap="round"/>' +
+      '<path d="M30 96 L10 91 M30 102 L10 105 M130 96 L150 91 M130 102 L150 105" stroke="#3b2438" stroke-width="1.8" stroke-linecap="round"/>' +
+      '<rect x="46" y="122" width="68" height="11" rx="5.5" fill="#c8373f" stroke="#3b2438" stroke-width="2"/><circle cx="80" cy="140" r="8.5" fill="#f2c24b" stroke="#8a5a10" stroke-width="2"/><path d="M71.5 140 H88.5" stroke="#8a5a10" stroke-width="1.6"/><circle cx="80" cy="144" r="1.6" fill="#8a5a10"/>' +
+      '<g class="rvpaw"><ellipse cx="142" cy="112" rx="13" ry="18" fill="#fffdf8" stroke="#3b2438" stroke-width="2.5" transform="rotate(-18 142 112)"/><circle cx="141" cy="108" r="4.5" fill="#ffb3c6"/><circle cx="135" cy="100" r="2.2" fill="#ffb3c6"/><circle cx="141" cy="97" r="2.2" fill="#ffb3c6"/><circle cx="147" cy="99" r="2.2" fill="#ffb3c6"/></g>' +
+      '<ellipse cx="30" cy="146" rx="12" ry="9" fill="#fffdf8" stroke="#3b2438" stroke-width="2.5"/></svg>';
+    var A = null, root = null;
+    function safe(f, d) { try { return f(); } catch (e) { return d; } }
+    function errPool() { return safe(function () { return errList().filter(function (x) { return !x.done && x.info && x.info.kind === 'mot' && x.info.w; }).map(function (x) { return x.info.w; }); }, []); }
+    function dueN() { return safe(function () { return dueWords(false).length; }, 0); }
+    function reset() { A = { step: 'what', hist: [], src: '', wks: [], jl: 'n5', kn: 'h', mode: 'qcm', dir: 'jp2fr', n: 10, vary: false, errs: false }; }
+    function choice(id, t, sub, rec) { return '<button type="button" class="rvch' + (rec ? ' rec' : '') + '" data-as="' + id + '"><b>' + t + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + (rec ? '<em>Conseillé</em>' : '') + '</button>'; }
+    function screen() {
+      var e = errPool().length, d = dueN(), h = '', m = '', b = [];
+      if (A.step === 'what') {
+        if (e) m = 'Nyan ! Tu as ' + e + ' erreur' + (e > 1 ? 's' : '') + ' à corriger. On commence par là, ou tu préfères autre chose ?';
+        else if (d) m = 'Nyan ! ' + d + ' mot' + (d > 1 ? 's sont prêts' : ' est prêt') + ' à être revu' + (d > 1 ? 's' : '') + '. Qu\'est-ce qu\'on révise ?';
+        else m = 'Nyan ! Qu\'est-ce qu\'on révise aujourd\'hui ?';
+        if (e) b.push(choice('w:err', 'Mes erreurs', e + ' à corriger', 1));
+        if (d) b.push(choice('w:due', 'Les mots à revoir', d + ' prêts', !e));
+        b.push(choice('w:cours', 'Mon cours', safe(function () { return CURSUS[curLv()].tag; }, '')));
+        b.push(choice('w:jlpt', 'Le JLPT', 'N5, N4, N3'));
+        b.push(choice('w:kana', 'Hiragana et katakana', ''));
+        b.push(choice('w:surp', 'Surprends-moi', 'un mélange varié'));
+      } else if (A.step === 'part') {
+        if (A.src === 'cours') {
+          m = 'D\'accord ! Quelle partie du cours ?';
+          b.push(choice('p:all', 'Tout le cours', ''));
+          safe(lvWeeks, []).forEach(function (wk) { b.push(choice('p:' + wk, 'Semaine ' + wkNum(wk), '')); });
+        } else if (A.src === 'jlpt') {
+          m = 'Quel niveau veux-tu viser ?';
+          JL_LV.filter(function (l) { return l[0] !== 'q'; }).forEach(function (l) { b.push(choice('p:' + l[0], l[0].toUpperCase(), (l[1].split(' · ')[1] || ''))); });
+        } else {
+          m = 'Quels kana ?';
+          b.push(choice('p:h', 'Hiragana', ''), choice('p:k', 'Katakana', ''), choice('p:hk', 'Les deux', ''));
+        }
+      } else if (A.step === 'how') {
+        m = 'Super ! Et comment tu veux t\'y prendre ?';
+        b.push(choice('h:qcm', 'QCM', 'je choisis la bonne réponse'), choice('h:type', 'Clavier', 'j\'écris la réponse'), choice('h:flash', 'Flashcards', 'je retourne les cartes'), choice('h:draw', 'Tracé', 'je dessine le mot'), choice('h:vary', 'Un peu de tout', 'QCM, clavier, les deux sens', 1));
+      } else if (A.step === 'dir') {
+        m = 'Dans quel sens ?';
+        if (A.src === 'kana') b.push(choice('d:jp2fr', 'あ → a', 'je lis le kana'), choice('d:fr2jp', 'a → あ', 'j\'écris le kana'));
+        else b.push(choice('d:jp2fr', 'Japonais → français', ''), choice('d:fr2jp', 'Français → japonais', ''), choice('d:read', 'Lecture', 'je trouve comment ça se lit'), choice('d:mix', 'Mélangé', 'sens et lecture'));
+      } else if (A.step === 'n') {
+        m = 'Combien de questions pour cette série ?';
+        b.push(choice('n:10', '10 questions', 'rapide'), choice('n:20', '20 questions', 'normal'), choice('n:30', '30 questions', 'long'));
+      } else {
+        var what = A.errs ? 'tes erreurs' : A.src === 'due' ? 'les mots à revoir' : A.src === 'kana' ? (A.kn === 'h' ? 'les hiragana' : A.kn === 'k' ? 'les katakana' : 'les kana') : A.src === 'jlpt' ? 'le JLPT ' + A.jl.toUpperCase() : A.surp ? 'un mélange varié' : (A.wks.length ? 'la semaine ' + wkNum(A.wks[0]) : 'ton cours');
+        var how = A.vary ? 'un peu de tout' : ({ qcm: 'en QCM', type: 'au clavier', flash: 'en flashcards', draw: 'en tracé' })[A.mode];
+        m = 'Parfait ! On révise ' + what + ', ' + how + ', ' + A.n + ' questions. On y va ?';
+        b.push('<button type="button" class="rvgo" data-as="go"><span>C\'est parti</span></button>');
+      }
+      return { m: m, h: b.join('') };
+    }
+    function paint() {
+      if (!root) return; var sc = screen(), msg = root.querySelector('.rvbub'), body = root.querySelector('.rvbody'), cat = root.querySelector('.rvcatw');
+      msg.textContent = sc.m; body.innerHTML = sc.h; body.scrollTop = 0;
+      root.querySelector('.rvback').hidden = !A.hist.length;
+      cat.classList.remove('talk'); void cat.offsetWidth; cat.classList.add('talk');
+      var f = body.querySelector('button'); if (f) try { f.focus({ preventScroll: true }); } catch (e) {}
+    }
+    function nextAfter(cur) {
+      var order = ['what', 'part', 'how', 'dir', 'n', 'go'], i = order.indexOf(cur) + 1;
+      for (; i < order.length; i++) {
+        var st = order[i];
+        if (st === 'part' && (A.src === 'err' || A.src === 'due' || A.surp)) continue;
+        if (st === 'dir' && (A.vary || A.mode === 'flash' && false)) continue;
+        return st;
+      }
+      return 'go';
+    }
+    function go(to) { A.hist.push(A.step); A.step = to; paint(); }
+    function start() {
+      var c = { src: 'cours', wks: [], jl: A.jl, kn: A.kn, what: 'vocab', mode: A.mode, dir: A.dir, n: A.n, vary: !!A.vary, ctx: 'word' };
+      if (A.src === 'due') c.src = 'due'; else if (A.src === 'jlpt') c.src = 'jlpt'; else if (A.src === 'kana') c.src = 'kana'; else c.wks = A.wks.slice();
+      var only = null;
+      if (A.errs) { only = errPool(); if (!only.length) { safe(function () { toast('Plus aucune erreur à corriger : bravo !'); }); return; } }
+      close(); safe(function () { revStart(c, only); });
+    }
+    function close() { if (root && root.parentNode) root.parentNode.removeChild(root); root = null; document.body.classList.remove('rvasopen'); }
+    function open() {
+      if (typeof user === 'undefined' || !user || !S) return; close(); reset();
+      root = document.createElement('div'); root.className = 'rvas'; root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-label', 'Assistant de révision');
+      root.innerHTML = '<div class="rvbar"><button type="button" class="rvback" data-as="back" hidden>‹ Retour</button><button type="button" class="rvx" data-as="close" aria-label="Fermer">×</button></div>' +
+        '<div class="rvtop"><div class="rvcatw">' + CAT + '</div><div class="rvbub" aria-live="polite"></div></div><div class="rvbody"></div>';
+      document.body.appendChild(root); document.body.classList.add('rvasopen'); paint();
+    }
+    document.addEventListener('click', function (e) {
+      var o = e.target.closest && e.target.closest('[data-rvas]'); if (o) { e.preventDefault(); open(); return; }
+      var b = root && e.target.closest && e.target.closest('[data-as]'); if (!b || !root || !root.contains(b)) return;
+      var v = b.getAttribute('data-as'), k = v.split(':')[0], x = v.slice(k.length + 1);
+      try { sfx('coin'); } catch (er) {}
+      if (v === 'close') { close(); return; }
+      if (v === 'back') { A.step = A.hist.pop() || 'what'; paint(); return; }
+      if (v === 'go') { start(); return; }
+      if (k === 'w') {
+        A.errs = x === 'err'; A.surp = x === 'surp'; A.src = x === 'err' ? 'err' : x;
+        if (x === 'surp') { A.src = dueN() ? 'due' : 'cours'; A.vary = true; A.mode = 'qcm'; A.n = 10; go('go'); return; }
+        go(nextAfter('what'));
+      } else if (k === 'p') {
+        if (A.src === 'cours') A.wks = x === 'all' ? [] : [isNaN(+x) ? x : +x]; else if (A.src === 'jlpt') A.jl = x; else A.kn = x;
+        go('how');
+      } else if (k === 'h') {
+        if (x === 'vary') { A.vary = true; A.mode = 'qcm'; go('n'); } else { A.vary = false; A.mode = x; go('dir'); }
+      } else if (k === 'd') { A.dir = x; go('n'); }
+      else if (k === 'n') { A.n = +x; go('go'); }
+    });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && root) close(); });
+    /* Mochi varie les exercices : QCM ou clavier, et le sens, tirés au sort à chaque question */
+    var _revQv = revQ; revQ = function (w, c) { if (c && c.vary && !(w && w.kana && false)) { c = Object.assign({}, c, { mode: Math.random() < 0.5 ? 'qcm' : 'type', dir: w && w.kana ? (Math.random() < 0.5 ? 'jp2fr' : 'fr2jp') : (['jp2fr', 'fr2jp', 'jp2fr'][Math.floor(Math.random() * 3)]) }); } return _revQv.call(this, w, c); };
+  })();
+
   /* ===== v795 : « Saviez-vous ? » sur l'accueil (un fait par jour, data/faits.json) ===== */
   (function () {
     var FACTS = null, TRY = false, idx = -1, CATS = { histoire: 'Histoire', culture: 'Culture', nature: 'Nature', 'langue': 'Langue', 'société': 'Société', cuisine: 'Cuisine', tech: 'Technologie', actu: 'Actualité' };
@@ -38124,7 +38275,7 @@ var PAR="";
         var more = document.getElementById('hubOther');
         if (!more && document.getElementById('hubCar')) { more = document.createElement('button'); more.type = 'button'; more.id = 'hubOther'; more.className = 'hubother'; more.textContent = 'Autres sections'; document.getElementById('hubCar').parentNode.insertBefore(more, document.getElementById('hubCar')); more.addEventListener('click', function () { var c = document.getElementById('hubCar'); openModal('Autres sections', c ? c.innerHTML : '', 'moremodal'); }); }
         var host = document.getElementById('kdFact'), strk = document.getElementById('kdStrk'), go = document.getElementById('hubGo');
-        if (!go && strk) { go = document.createElement('button'); go.type = 'button'; go.id = 'hubGo'; go.className = 'hubgo'; go.setAttribute('data-go', 'live'); go.innerHTML = '<i aria-hidden="true">練</i><span>Réviser</span><em aria-hidden="true">›</em><s class="sp a" aria-hidden="true"></s><s class="sp b" aria-hidden="true"></s><s class="sp c" aria-hidden="true"></s>'; strk.parentNode.insertBefore(go, strk.nextSibling); }
+        if (!go && strk) { go = document.createElement('button'); go.type = 'button'; go.id = 'hubGo'; go.className = 'hubgo'; go.setAttribute('data-rvas', '1'); go.innerHTML = '<i aria-hidden="true">練</i><span>Réviser</span><em aria-hidden="true">›</em><s class="sp a" aria-hidden="true"></s><s class="sp b" aria-hidden="true"></s><s class="sp c" aria-hidden="true"></s>'; strk.parentNode.insertBefore(go, strk.nextSibling); }
         if (!host) { host = document.createElement('div'); host.id = 'kdFact'; var anc = document.getElementById('hubGo'); if (anc && anc.parentNode) anc.parentNode.insertBefore(host, anc); else if (strk && strk.parentNode) strk.parentNode.insertBefore(host, strk.nextSibling); else hub.insertBefore(host, hub.firstChild); }
         if (!host.firstChild) load(draw);
       } catch (e) {}
