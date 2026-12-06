@@ -7382,6 +7382,17 @@ body.rvsess #vSession .qcard{touch-action:none;cursor:grab;user-select:none}
 .rvm::before{left:-22px;clip-path:polygon(100% 8%,100% 92%,0 78%)}.rvm::after{left:-13px;background:#fffdf8;clip-path:polygon(100% 0,100% 100%,0 76%)}
 .rvu::before{right:-22px;clip-path:polygon(0 8%,0 92%,100% 78%)}.rvu::after{right:-13px;background:#fff1c9;clip-path:polygon(0 0,0 100%,100% 76%)}
 .rvtop{align-items:center}.rvtop .rvm{flex:1;margin:0 4px 0 26px;max-width:calc(100% - 150px)}
+.rvboard{position:relative;z-index:2;margin:-26px 2px 4px;padding:30px 14px 12px;border:4px solid #6b3f1f;border-radius:14px;color:#fff6e6;background:repeating-linear-gradient(91deg,rgba(60,30,10,.09) 0 2px,transparent 2px 11px),repeating-linear-gradient(88deg,rgba(255,225,180,.07) 0 1px,transparent 1px 17px),linear-gradient(#c8905a,#a56a3a);box-shadow:0 5px 0 #5a3318,0 12px 20px rgba(60,30,10,.28);animation:rvPop .4s .1s cubic-bezier(.2,1.3,.4,1) both}
+.rvboard::before,.rvboard::after{content:"";position:absolute;top:8px;width:9px;height:9px;border-radius:50%;background:#e9d7b8;box-shadow:inset -2px -2px 0 #8a6a40}
+.rvboard::before{left:9px}.rvboard::after{right:9px}
+.rvpaw{position:absolute;top:-13px;width:30px;height:24px;border-radius:50%;background:#fffdf8;border:2.5px solid #2c2030;z-index:3}
+.rvpaw.l{left:34px}.rvpaw.r{left:72px}
+.rvbt{text-align:center;font-weight:800;font-size:1.05rem;letter-spacing:.03em;color:#fff1c9;text-shadow:0 2px 0 #5a3318;margin:0 0 6px}
+.rvbr{padding:8px 4px;border-top:2px dashed rgba(255,241,201,.45)}
+.rvbr b{display:block;color:#ffe08a;font-size:1rem;text-shadow:0 1px 0 #5a3318}
+.rvbr u{text-decoration:none;font-size:.7rem;font-weight:800;margin-left:6px;padding:2px 8px;border-radius:99px;background:#e0224f;color:#fff;vertical-align:1px}
+.rvbr span{display:block;font-size:.92rem;line-height:1.35;color:#fff6e6}
+.rvbr.rec{background:rgba(255,241,201,.14);border-radius:8px}
 .rvtop.long{flex-wrap:wrap;align-items:flex-start}.rvtop.long .rvcatw{width:96px}
 .rvtop.long .rvm{flex:1 1 100%;max-width:100%;margin:20px 0 0;font-size:.97rem;border-radius:34px;padding:16px 22px}
 .rvtop.long .rvm::before{left:42px;bottom:auto;top:-22px;width:26px;height:24px;clip-path:polygon(0 100%,100% 100%,30% 0)}
@@ -35538,7 +35549,7 @@ AIによる自動翻訳の精度は、この数年で飛躍的に高まった。
   });
 
   /* ===== v353 : installer l'application + mises à jour automatiques ===== */
-  var APP_V = 'v1182', pwaEv = null, pwaChecked = 0;
+  var APP_V = 'v1184', pwaEv = null, pwaChecked = 0;
   function pwaStandalone() { try { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (e) { return false; } }
   function pwaIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
   function pwaSync() { var b = document.querySelector('.pwalink'); if (b) b.hidden = pwaStandalone(); }
@@ -38235,8 +38246,13 @@ var PAR="";
     function dueN() { return safe(function () { return dueWords(false).length; }, 0); }
     function reset() { A = { step: 'what', hist: [], src: '', yr: '', lv: '', ctx: 'word', say: '', log: [], curM: '', wks: [], jl: 'n5', kn: 'h', mode: 'qcm', dir: 'jp2fr', n: 100, vary: false, errs: false }; }
     function choice(id, t, sub, rec) { return '<button type="button" class="rvch' + (rec ? ' rec' : '') + '" data-as="' + id + '">' + t + '</button>'; }
+    function boardHTML(title, rows, rec) {
+      var h = '<div class="rvboard"><i class="rvpaw l"></i><i class="rvpaw r"></i><div class="rvbt">' + title + '</div>';
+      rows.forEach(function (r0, i) { h += '<div class="rvbr' + (i === rec ? ' rec' : '') + '"><b>' + r0[0] + (i === rec ? ' <u>mon conseil</u>' : '') + '</b><span>' + r0[1] + '</span></div>'; });
+      return h + '</div>';
+    }
     function screen() {
-      var e = errPool().length, d = dueN(), h = '', m = '', b = [];
+      var e = errPool().length, d = dueN(), h = '', m = '', b = [], bd = '';
       if (A.step === 'what') {
         var wn = weakPool().length;
         var lastOk = !!(S && S.rvAs);
@@ -38268,14 +38284,17 @@ var PAR="";
           b.push(choice('p:h', 'Hiragana', ''), choice('p:k', 'Katakana', ''), choice('p:hk', 'Les deux', ''));
         }
       } else if (A.step === 'how') {
-        m = 'Super ! Comment tu veux t\'y prendre ?\n• QCM : quand tu ne veux pas te prendre la tête\n• Clavier : pour bien retenir l\'écriture\n• Flashcards : tu retournes les cartes à ton rythme\n• Tracé : si tu veux te concentrer sur le dessin\n• Un peu de tout : pour varier les plaisirs';
+        m = 'Super ! Comment tu veux t\'y prendre ?';
+        bd = boardHTML('Les façons de réviser', [['QCM', 'quand tu ne veux pas te prendre la tête : tu choisis la bonne réponse.'], ['Clavier', 'pour bien retenir l\'écriture : tu tapes la réponse.'], ['Flashcards', 'tu retournes les cartes à ton rythme, sans pression.'], ['Tracé', 'si tu veux te concentrer sur le dessin des kanji.'], ['Un peu de tout', 'on mélange les exercices pour mieux retenir !']], 4);
         b.push(choice('h:qcm', 'En QCM', ''), choice('h:type', 'Au clavier', ''), choice('h:flash', 'En flashcards', ''), choice('h:draw', 'En tracé', ''), choice('h:vary', 'Un peu de tout', '', 1));
       } else if (A.step === 'dir') {
-        m = A.src === 'kana' ? 'Dans quel sens ?\n• あ → a : tu lis le kana\n• a → あ : tu écris le kana' : 'Dans quel sens ?\n• Japonais → français : tu comprends le mot\n• Français → japonais : tu retrouves le mot\n• La lecture du kanji : tu t\'entraînes à le lire\n• Sens et lecture mélangés : les deux à la fois';
+        m = 'Dans quel sens ?';
+        bd = A.src === 'kana' ? boardHTML('Les sens', [['あ → a', 'tu lis le kana et tu donnes sa prononciation.'], ['a → あ', 'tu vois le son et tu écris le kana.']], 1) : boardHTML('Les sens', [['Japonais → français', 'tu comprends le mot : le plus facile pour démarrer.'], ['Français → japonais', 'tu retrouves le mot toi-même : plus difficile.'], ['La lecture du kanji', 'tu t\'entraînes à bien le lire.'], ['Sens et lecture mélangés', 'les deux à la fois pour être complet.']], 3);
         if (A.src === 'kana') b.push(choice('d:jp2fr', 'あ → a', ''), choice('d:fr2jp', 'a → あ', ''));
         else b.push(choice('d:jp2fr', 'Japonais → français', ''), choice('d:fr2jp', 'Français → japonais', ''), choice('d:read', 'La lecture du kanji', ''), choice('d:mix', 'Sens et lecture mélangés', ''));
       } else if (A.step === 'ctx') {
-        m = 'Tu veux voir les mots dans des phrases de contexte ?\n• Oui : le mot dans une phrase, pour le comprendre en situation\n• Non : le mot seul, plus rapide';
+        m = 'Tu veux voir les mots dans des phrases de contexte ?';
+        bd = boardHTML('Avec ou sans phrase', [['Oui', 'le mot est dans une phrase : tu le comprends en situation.'], ['Non', 'le mot seul : plus rapide, idéal pour enchaîner.']], 0);
         b.push(choice('c:sent', 'Oui, dans une phrase', '', 1), choice('c:word', 'Non, les mots seuls', ''));
       } else if (A.step === 'n') {
         m = 'Combien de questions pour cette série ?';
@@ -38286,14 +38305,14 @@ var PAR="";
         m = 'Parfait ! On révise ' + what + ', ' + how + (A.src !== 'kana' && A.ctx === 'sent' ? ', avec des phrases' : '') + '. Tu peux t\'arrêter quand tu veux. On y va ?';
         b.push('<button type="button" class="rvgo" data-as="go"><span>C\'est parti</span></button>');
       }
-      return { m: m, h: b.join('') };
+      return { m: m, h: b.join(''), bd: bd };
     }
     var typeT = null;
     function typeMsg(el, txt, cat) {
       clearInterval(typeT); var i = 0, sv = cat.querySelector('.rvcat');
       if (window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches) { el.textContent = txt; return; }
       el.textContent = ''; if (sv) sv.classList.add('speak');
-      var stp = Math.max(1, Math.ceil(txt.length / 55)); typeT = setInterval(function () { i += stp; el.textContent = txt.slice(0, i); var bd = root && root.querySelector('.rvbody'); if (bd) bd.scrollTop = bd.scrollHeight;  if (i >= txt.length) { clearInterval(typeT); if (sv) sv.classList.remove('speak'); } }, 24);
+      var stp = Math.max(1, Math.ceil(txt.length / 55)); typeT = setInterval(function () { i += stp; el.textContent = txt.slice(0, i); var bd = root && root.querySelector('.rvbody'); if (bd && !(A && A.hasBd)) bd.scrollTop = bd.scrollHeight;  if (i >= txt.length) { clearInterval(typeT); if (sv) sv.classList.remove('speak'); } }, 24);
     }
     function miniCat() { return '<span class="rvmini">' + CAT.replace('class="rvcat"', 'class="rvcatm"').replace('viewBox="0 0 180 200"', 'viewBox="22 24 128 128"') + '</span>'; }
     function miniMe() { return '<span class="rvmini me">' + safe(function () { return avatarHTML(avatarOf(user.name, user.avatar), 'sm'); }, '') + '</span>'; }
@@ -38301,9 +38320,9 @@ var PAR="";
       if (!root) return; var sc = screen(), body = root.querySelector('.rvbody'), cat = null, h = '';
       if (A.log.length) h += '<p class="rvhint">Touche une de tes réponses pour la modifier</p>';
       A.log.forEach(function (en, i) { h += '<div class="rvrow m">' + miniCat() + '<div class="rvm">' + esc(en.q) + '</div></div><div class="rvrow u"><button type="button" class="rvu" data-lg="' + i + '">' + esc(en.a) + '</button>' + miniMe() + '</div>'; });
-      h += '<div class="rvtop' + (sc.m.indexOf('\n') >= 0 ? ' long' : '') + '"><div class="rvcatw">' + CAT + '</div><div class="rvm cur"></div></div>';
+      h += '<div class="rvtop"><div class="rvcatw">' + CAT + '</div><div class="rvm cur"></div></div>' + (sc.bd || '');
       h += '<div class="rvopts"><div class="rvme" aria-hidden="true">' + safe(function () { return avatarHTML(avatarOf(user.name, user.avatar), 'md'); }, '') + '</div>' + sc.h + '</div>';
-      body.innerHTML = h; cat = root.querySelector('.rvcatw'); A.curM = sc.m; body.scrollTop = body.scrollHeight; typeMsg(root.querySelector('.rvtop .rvm.cur'), sc.m, cat);
+      body.innerHTML = h; cat = root.querySelector('.rvcatw'); A.curM = sc.m; A.hasBd = !!sc.bd; var rt = body.querySelector('.rvtop'); body.scrollTop = sc.bd && rt ? Math.max(0, rt.offsetTop - 6) : body.scrollHeight; typeMsg(root.querySelector('.rvtop .rvm.cur'), sc.m, cat);
       var sv = cat.querySelector('.rvcat'); if (sv) sv.classList.toggle('happy', A.step === 'go');
       root.querySelector('.rvback').hidden = !A.log.length;
       cat.classList.remove('talk'); void cat.offsetWidth; cat.classList.add('talk');
