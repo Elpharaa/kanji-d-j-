@@ -7608,6 +7608,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
     <details class="acc setacc" id="setCont"><summary><span class="aico" aria-hidden="true">文</span>Contenu et lecture</summary><div class="accbody">
       <p id="contentInfo"></p>
       <p class="small muted">Vocabulaire fixé sur le polycopié du cours (L2 S3, Lexique et idéogrammes, Junko CHABOT BABA, 2023-2024) ; niveau L1 débutant : fascicules « Lexique et idéogrammes » L1D débutants, 2024-2025. Toute la promotion révise la même liste.</p>
+      <label class="seenopt"><input type="checkbox" id="optStrict"><span>Tracé : exiger l'<b>ordre et le sens des traits</b> <small>(en plus de la forme du kanji)</small></span></label>
       <label class="seenopt"><input type="checkbox" id="optRomaji"><span>Afficher le <b>romaji</b> sous les mots en kana <small>(aide pour débuter ; activé par défaut en L0)</small></span></label>
       <hr class="sethr">
       <p class="small muted"><b>Rythme des révisions</b> : 2 min → 6 min → 1 h → 1 jour → 1 semaine → 1 mois → 3 mois → 1 an. Une bonne réponse (clavier, tracé ou carte — pas le QCM, où l'on peut deviner) fait monter d'un cran ; une réponse fausse (ou « Je ne sais pas ») renvoie à 2 min.</p>
@@ -22478,6 +22479,33 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
     var cost = (tot + WR_TH.pen * (unM + unU * 0.6)) / Math.max(M.length, U.length);
     return { cost: cost, miss: unM, extra: unU };
   }
+  /* Mode strict (option) : l'ordre des traits et leur sens. Les traits du joueur (dans l'ordre où il les a tracés) sont
+     associés au trait du modèle le plus proche par la position ; s'ils ne sont pas dans l'ordre, ou parcourus à l'envers, on le dit. */
+  function wrOrderCheck(ch, strokes) {
+    var M = wrModelPolys(ch); if (!M) return { ok: true };
+    if (strokes.length !== M.length) return { ok: false, why: 'count', need: M.length, got: strokes.length };
+    var U = wrNormPolys(strokes.map(function (st) { return st.length > 1 ? st : [st[0], [st[0][0] + 0.5, st[0][1]]]; })).map(function (st) { return wrResample(st, 14); });
+    function pc(a, b, rev) { var t = 0, n = a.length; for (var i = 0; i < n; i++) { var q = b[rev ? n - 1 - i : i]; t += Math.hypot(a[i][0] - q[0], a[i][1] - q[1]); } return t / n; }
+    var pairs = [], i, j, um = {}, uu = {}, map = {}, rev = {};
+    for (i = 0; i < U.length; i++) for (j = 0; j < M.length; j++) pairs.push([Math.min(pc(U[i], M[j], 0), pc(U[i], M[j], 1)), i, j]);
+    pairs.sort(function (a, b) { return a[0] - b[0]; });
+    pairs.forEach(function (q) { if (uu[q[1]] || um[q[2]]) return; uu[q[1]] = 1; um[q[2]] = 1; map[q[1]] = q[2]; });
+    var order = [], dirs = [];
+    for (i = 0; i < U.length; i++) {
+      j = map[i];
+      if (j !== i) order.push(i);
+      var len = 0; M[j].forEach(function (pt, k) { if (k) len += Math.hypot(pt[0] - M[j][k - 1][0], pt[1] - M[j][k - 1][1]); });
+      if (len > 9 && pc(U[i], M[j], 1) < pc(U[i], M[j], 0) * 0.8) dirs.push(j);
+    }
+    if (order.length) return { ok: false, why: 'order', first: order[0], model: map[order[0]] };
+    if (dirs.length) return { ok: false, why: 'dir', stroke: dirs[0] };
+    return { ok: true };
+  }
+  function wrOrderMsg(o) {
+    if (o.why === 'count') return 'La forme est bonne, mais ce kanji se trace en ' + o.need + ' traits (tu en as ' + o.got + ').';
+    if (o.why === 'order') return 'La forme est bonne, mais l\'ordre des traits ne l\'est pas : ton trait n°' + (o.first + 1) + ' devrait être le n°' + (o.model + 1) + '.';
+    return 'La forme est bonne, mais le trait n°' + (o.stroke + 1) + ' se trace dans l\'autre sens.';
+  }
   // strokes : liste de traits (liste de [x, y]) dans une case de côté cs
   function wrScore(ch, strokes, cs) {
     var mt = wrModelMask(ch); if (!mt || !strokes.length) return { dist: 99, ok: false };
@@ -22653,6 +22681,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
     for (i = 0; i < n; i++) {
       var ch = sess.chars[i], need = typeof STROKES === 'object' && STROKES[ch] ? Math.ceil(STROKES[ch].length * 0.5) : 1;
       var sc = cells[i].length >= need ? wrScore(ch, cells[i], cs) : { dist: 99, ok: false };
+      if (sc.ok && S && S.wrStrict && typeof STROKES === 'object' && STROKES[ch]) { var oc = wrOrderCheck(ch, cells[i]); if (!oc.ok) { sc.ok = false; sc.order = oc; } }
       res.push(sc);
     }
     return res;
@@ -22689,6 +22718,8 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
     var r = wrEval();
     if (r.every(function (x) { return x.ok; })) { wrSuccess(); return; }
     sess.fails++; wrDrawBg(false, r.map(function (x) { return x.ok ? 1 : 0; }));
+    var oe = r.filter(function (x) { return x.order; })[0];
+    if (oe) { wrMsg(wrOrderMsg(oe.order) + ' Efface et recommence dans le bon ordre, ou regarde l\'ordre des traits.', 'bad'); var pd = $('wrPad'); pd.classList.remove('shake'); void pd.offsetWidth; pd.classList.add('shake'); return; }
     var near = r.some(function (x) { return x.cost ? x.cost < WR_TH.cost * 1.4 : x.dist < WR_TH.dist * 1.5; });
     wrMsg(near ? 'Presque ! Reprends les cases en rouge (Effacer ou ↶ Trait), ou regarde la réponse.' : 'Pas encore ressemblant. Efface et réessaie, ou touche « Voir la réponse ».', 'bad');
     var pad = $('wrPad'); pad.classList.remove('shake'); void pad.offsetWidth; pad.classList.add('shake');
@@ -27146,6 +27177,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
     $('contentInfo').textContent = [1,2,3,4,5,7,8,9,10,11].map(function (n) { return 'Semaine ' + n + ' : ' + weekKanjis(n).length + ' kanjis, ' + weekWords(n).length + ' mots'; }).join('. ') + '. Tirés des polycopiés « Lexique et idéogrammes ».';
     if (typeof aidSettings === 'function') aidSettings();
     if ($('optRomaji')) $('optRomaji').checked = romOn();
+    if ($('optStrict')) $('optStrict').checked = !!S.wrStrict;
     $('sfxState').textContent = sfxOn ? 'activés' : 'coupés'; $('btnSfx').textContent = sfxOn ? 'Couper les sons' : 'Activer les sons';
     if ($('optHov')) $('optHov').checked = uiHovOn();
     $('avatarMsg').hidden = true; if ($('setRet')) $('setRet').value = String(fsTarget());
@@ -31872,6 +31904,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
     else if (a === 'wk') { var c = revCfg(), v = +b.getAttribute('data-v'), i = c.wks.indexOf(v); if (i >= 0) c.wks.splice(i, 1); else c.wks.push(v); revSave({ wks: c.wks }); revRender(); }
     else if (a === 'set') {
       var k = b.getAttribute('data-k'), v2 = b.getAttribute('data-v');
+      if (k === 'wrs') { S.wrStrict = +v2 === 1; persist(); var sb2 = $('xvSheetBody'); if (sb2 && XV.sheet) sb2.innerHTML = xvSheetHTML(XV.sheet); return; }
       if (k === 'snd') { aidSet('sp', +v2 === 1); var sb = $('xvSheetBody'); if (sb && XV.sheet) sb.innerHTML = xvSheetHTML(XV.sheet); if (+v2 !== 1 && window.speechSynthesis) { try { speechSynthesis.cancel(); } catch (e) {} } return; }
       if (k === 'lv') { setCursus(v2); revSave({ wks: [] }); }
       else { if (['n', 'timer', 'maxErr', 'furi'].indexOf(k) >= 0) v2 = +v2; var o = {}; o[k] = v2; revSave(o); }
@@ -32091,6 +32124,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
   }
   document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('#setJl [data-setjl]'); if (!b || !S) return; S.flJl = b.getAttribute('data-setjl'); S.flTh = ''; S.kSel = []; S.kSelJ = []; persist(); setJlSync(); toast(S.flJl ? 'Niveau JLPT : ' + S.flJl.toUpperCase() : 'Retour à mes cours'); });
   function uiSync() { var v = $('vSettings'); if (v) v.classList.toggle('setsimple', uiSimple()); [].forEach.call(document.querySelectorAll('#setMode [data-ui]'), function (b) { var on = (b.getAttribute('data-ui') === 'simple') === uiSimple(); b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }); }
+  document.addEventListener('change', function (e) { if (e.target && e.target.id === 'optStrict' && S) { S.wrStrict = !!e.target.checked; persist(); } });
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('[data-trash]'); if (b && S) {
       var mot = b.getAttribute('data-trash'), on = !(S.trash && S.trash[mot]), w = { mot: mot, lecture: '', sens: '' };
@@ -32311,6 +32345,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
       h += revSec('', 'Le mot dans une phrase ?', revChips('ctx', c.ctx, [['word', 'Mot seul'], ['sent', 'Mot dans une phrase'], ['full', 'Phrase entière']], 'c3'), c.ctx !== 'word' ? revWithSent(pool).length + ' mot(s) sur ' + pool.length + ' ont une phrase ; les autres sont posés seuls.' + (c.ctx === 'full' ? ' « Phrase entière » : en mode Carte, tu traduis toute la phrase.' : '') : '');
       return h;
     }
+    if (c.mode === 'draw') h += revSec('', 'Ordre des traits', revChips('wrs', S.wrStrict ? 1 : 0, [[0, 'Souple<small>la forme suffit</small>'], [1, 'Strict<small>ordre et sens exigés</small>']], 'c2 tall'), 'En mode strict, un kanji bien dessiné est refusé si les traits ne sont pas dans le bon ordre ou le bon sens.');
     h += revSec('', 'Son', revChips('snd', aidPref('sp') ? 1 : 0, [[1, '🔊<small>Avec le son</small>'], [0, '🔇<small>Sans le son</small>']], 'c2 tall') + aidVolHTML('xvVol'), 'Le mot est prononcé au moment de la réponse. Touche la réponse pour le réécouter.');
     h += xvRecipeHTML();
     h += revSec('', 'Chrono par question', revChips('timer', c.timer, [[0, 'Aucun'], [30, '30 s'], [15, '15 s'], [8, '8 s']], 'c4'));
@@ -35267,7 +35302,7 @@ AIによる自動翻訳の精度は、この数年で飛躍的に高まった。
   });
 
   /* ===== v353 : installer l'application + mises à jour automatiques ===== */
-  var APP_V = 'v1135', pwaEv = null, pwaChecked = 0;
+  var APP_V = 'v1136', pwaEv = null, pwaChecked = 0;
   function pwaStandalone() { try { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (e) { return false; } }
   function pwaIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
   function pwaSync() { var b = document.querySelector('.pwalink'); if (b) b.hidden = pwaStandalone(); }
