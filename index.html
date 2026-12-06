@@ -4385,6 +4385,7 @@ html.geofullon #kdDock, html.geofullon #userbox, html.geofullon #testLv, html.ge
 .knrt { flex: 1; display: grid; gap: 2px; min-width: 0; } .knrt b { font-size: 1.2rem; color: #c1245a; } .knrt span { font-size: 1rem; color: #2c2452; } .knrt small { font-size: .78rem; color: #5b4a86; }
 .knsp { flex: none; width: 40px; height: 40px; border-radius: 50%; border: 2px solid #b9acd2; background: #fff; font-size: 1.1rem; }
 .knchart { display: grid; gap: 5px; } .kncrow { display: flex; align-items: center; gap: 5px; } .kncrow > small { width: 34px; font-size: .7rem; color: #5b4a86; font-weight: 700; flex: none; }
+.knc0 { visibility: hidden; border-color: transparent !important; background: none !important; }
 .knc { flex: 1; max-width: 64px; display: grid; justify-items: center; padding: 4px 2px; border-radius: 10px; border: 2px solid #e2d7f0; background: #fffaf0; font: inherit; color: #2c2452; } .knc b { font-size: 1.25rem; font-weight: 400; } .knc i { font-style: normal; font-size: .62rem; color: #5b4a86; } .knc.prog { border-color: #d0587f; background: #fff0f5; } .knc.ok { border-color: #3a8a5a; background: #eaf7ee; }
 .knqn { text-align: center; margin: 0 0 4px; } .knqbar { margin-bottom: 8px; } .knqk { text-align: center; font-size: 5rem !important; }
 .knch.kana { grid-template-columns: 1fr 1fr; } .knopt { font-size: 1.8rem; }
@@ -25855,7 +25856,14 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
       h += '<h4 class="knh">' + esc(sec[0]) + '</h4><div class="knchart">';
       L.forEach(function (g) {
         if (g.si !== si) return;
-        h += '<div class="kncrow"><small>' + esc(g.label.split(' ')[0]) + '</small>' + g.kana.map(function (k) { var s = knSt(k); return '<button type="button" class="knc jp' + (s && s.run >= MASTER_RUN ? ' ok' : s ? ' prog' : '') + '" data-kn="' + (kn.cm === 'trace' ? 'strokes' : kn.cm === 'write' ? 'strokew' : 'say') + '" data-t="' + esc(k) + '"><b>' + esc(k) + '</b><i>' + esc(knRom(k)) + '</i></button>'; }).join('') + '</div>';
+        var kb = function (k) { var s = knSt(k); return '<button type="button" class="knc jp' + (s && s.run >= MASTER_RUN ? ' ok' : s ? ' prog' : '') + '" data-kn="' + (kn.cm === 'trace' ? 'strokes' : kn.cm === 'write' ? 'strokew' : 'say') + '" data-t="' + esc(k) + '"><b>' + esc(k) + '</b><i>' + esc(knRom(k)) + '</i></button>'; };
+        /* chaque kana va dans la colonne de sa voyelle (a i u e o) : や・ゆ・よ en 1, 3, 5 ; わ en 1 et を en 5 ; ん seul sur sa ligne */
+        var slots = [null, null, null, null, null], nk = null, okRow = true, lab = esc(g.label.split(' ')[0]);
+        g.kana.forEach(function (k) { var r = knRom(k); if (r === 'n') { nk = k; return; } var c = 'aiueo'.indexOf(r.slice(-1)); if (c < 0 || slots[c]) okRow = false; else slots[c] = k; });
+        if (!okRow) { h += '<div class="kncrow"><small>' + lab + '</small>' + g.kana.map(kb).join('') + '</div>'; return; }
+        var gap = '<span class="knc knc0" aria-hidden="true"></span>';
+        if (slots.some(Boolean)) h += '<div class="kncrow"><small>' + lab + '</small>' + slots.map(function (k) { return k ? kb(k) : gap; }).join('') + '</div>';
+        if (nk) h += '<div class="kncrow"><small>n</small>' + kb(nk) + gap + gap + gap + gap + '</div>';
       });
       h += '</div>';
     });
@@ -35302,7 +35310,7 @@ AIによる自動翻訳の精度は、この数年で飛躍的に高まった。
   });
 
   /* ===== v353 : installer l'application + mises à jour automatiques ===== */
-  var APP_V = 'v1136', pwaEv = null, pwaChecked = 0;
+  var APP_V = 'v1137', pwaEv = null, pwaChecked = 0;
   function pwaStandalone() { try { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (e) { return false; } }
   function pwaIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
   function pwaSync() { var b = document.querySelector('.pwalink'); if (b) b.hidden = pwaStandalone(); }
