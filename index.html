@@ -35482,7 +35482,7 @@ AIによる自動翻訳の精度は、この数年で飛躍的に高まった。
   });
 
   /* ===== v353 : installer l'application + mises à jour automatiques ===== */
-  var APP_V = 'v1167', pwaEv = null, pwaChecked = 0;
+  var APP_V = 'v1169', pwaEv = null, pwaChecked = 0;
   function pwaStandalone() { try { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (e) { return false; } }
   function pwaIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
   function pwaSync() { var b = document.querySelector('.pwalink'); if (b) b.hidden = pwaStandalone(); }
@@ -38177,15 +38177,18 @@ var PAR="";
     function weakPool() { var seen = {}, out = []; errPool().concat(safe(function () { return dueWords(false); }, [])).forEach(function (w) { if (w && w.key && !seen[w.key]) { seen[w.key] = 1; out.push(w); } }); return out; }
     function errPool() { return safe(function () { return errList().filter(function (x) { return !x.done && x.info && x.info.kind === 'mot' && x.info.w; }).map(function (x) { return x.info.w; }); }, []); }
     function dueN() { return safe(function () { return dueWords(false).length; }, 0); }
-    function reset() { A = { step: 'what', hist: [], src: '', yr: '', lv: '', ctx: 'word', say: '', wks: [], jl: 'n5', kn: 'h', mode: 'qcm', dir: 'jp2fr', n: 10, vary: false, errs: false }; }
+    function reset() { A = { step: 'what', hist: [], src: '', yr: '', lv: '', ctx: 'word', say: '', wks: [], jl: 'n5', kn: 'h', mode: 'qcm', dir: 'jp2fr', n: 100, vary: false, errs: false }; }
     function choice(id, t, sub, rec) { return '<button type="button" class="rvch' + (rec ? ' rec' : '') + '" data-as="' + id + '">' + t + '</button>'; }
     function screen() {
       var e = errPool().length, d = dueN(), h = '', m = '', b = [];
       if (A.step === 'what') {
         var wn = weakPool().length;
-        if (wn) m = 'Nyan ! J\'ai repéré ' + wn + ' mot' + (wn > 1 ? 's' : '') + ' à revoir pour toi. On s\'y met, ou tu préfères autre chose ?';
+        var lastOk = !!(S && S.rvAs);
+        if (lastOk) m = 'Nyan ! On refait comme la dernière fois, ou tu préfères autre chose ?';
+        else if (wn) m = 'Nyan ! J\'ai repéré ' + wn + ' mot' + (wn > 1 ? 's' : '') + ' à revoir pour toi. On s\'y met, ou tu préfères autre chose ?';
         else m = 'Nyan ! Qu\'est-ce qu\'on révise aujourd\'hui ?';
-        if (wn) b.push(choice('w:err', 'Ce que je dois revoir', '', 1));
+        if (lastOk) b.push(choice('w:last', 'Comme la dernière fois', '', 1));
+        if (wn) b.push(choice('w:err', 'Ce que je dois revoir', '', !lastOk));
         b.push(choice('w:cours', 'Mon cours', ''));
         b.push(choice('w:jlpt', 'Le JLPT', ''));
         b.push(choice('w:kana', 'Hiragana et katakana', ''));
@@ -38224,7 +38227,7 @@ var PAR="";
       } else {
         var what = A.errs ? 'les mots à revoir' : A.src === 'due' ? 'les mots à revoir' : A.src === 'kana' ? (A.kn === 'h' ? 'les hiragana' : A.kn === 'k' ? 'les katakana' : 'les kana') : A.src === 'jlpt' ? 'le JLPT ' + A.jl.toUpperCase() : A.surp ? 'un mélange varié' : (A.wks.length ? 'la semaine ' + wkNum(A.wks[0]) : 'ton cours');
         var how = A.vary ? 'un peu de tout' : ({ qcm: 'en QCM', type: 'au clavier', flash: 'en flashcards', draw: 'en tracé' })[A.mode];
-        m = 'Parfait ! On révise ' + what + ', ' + how + (A.src !== 'kana' && A.ctx === 'sent' ? ', avec des phrases' : '') + ', ' + A.n + ' questions. On y va ?';
+        m = 'Parfait ! On révise ' + what + ', ' + how + (A.src !== 'kana' && A.ctx === 'sent' ? ', avec des phrases' : '') + '. Tu peux t\'arrêter quand tu veux. On y va ?';
         b.push('<button type="button" class="rvgo" data-as="go"><span>C\'est parti</span></button>');
       }
       return { m: m, h: b.join('') };
@@ -38245,7 +38248,7 @@ var PAR="";
       var f = body.querySelector('button'); if (f) try { f.focus({ preventScroll: true }); } catch (e) {}
     }
     function nextAfter(cur) {
-      var order = ['what', 'yr', 'sem', 'part', 'how', 'dir', 'ctx', 'n', 'go'], i = order.indexOf(cur) + 1;
+      var order = ['what', 'yr', 'sem', 'part', 'how', 'dir', 'ctx', 'go'], i = order.indexOf(cur) + 1;
       for (; i < order.length; i++) {
         var st = order[i];
         if ((st === 'yr' || st === 'sem') && A.src !== 'cours') continue;
@@ -38262,6 +38265,7 @@ var PAR="";
       if (A.src === 'due') c.src = 'due'; else if (A.src === 'jlpt') c.src = 'jlpt'; else if (A.src === 'kana') c.src = 'kana'; else c.wks = A.wks.slice();
       var only = null;
       if (A.errs) { only = shuffle(weakPool()); if (!only.length) { safe(function () { toast('Rien à revoir pour l\'instant : bravo !'); }); return; } }
+      safe(function () { S.rvAs = { errs: !!A.errs }; persist(); });
       close(); safe(function () { revStart(c, only); });
     }
     function close() { clearInterval(typeT); if (root && root.parentNode) root.parentNode.removeChild(root); root = null; document.body.classList.remove('rvasopen'); }
@@ -38288,6 +38292,11 @@ var PAR="";
       setTimeout(function () { if (!root) return; root._lk = 0; root.classList.remove('lk'); act(k, x); }, 650);
     });
     function act(k, x) {
+      if (k === 'w' && x === 'last') {
+        var oo = null;
+        if (S.rvAs && S.rvAs.errs) { oo = shuffle(weakPool()); if (!oo.length) { safe(function () { toast('Rien à revoir pour l\'instant : bravo !'); }); return; } }
+        close(); safe(function () { revStart(null, oo); }); return;
+      }
       if (k === 'w') {
         A.errs = x === 'err'; A.surp = x === 'surp'; A.src = x === 'err' ? 'err' : x;
         if (x === 'surp') { A.src = dueN() ? 'due' : 'cours'; A.vary = true; A.mode = 'qcm'; A.n = 10; go('go'); return; }
@@ -38300,7 +38309,7 @@ var PAR="";
       } else if (k === 'h') {
         if (x === 'vary') { A.vary = true; A.mode = 'qcm'; go(nextAfter('dir')); } else { A.vary = false; A.mode = x; go('dir'); }
       } else if (k === 'd') { A.dir = x; go(nextAfter('dir')); }
-      else if (k === 'c') { A.ctx = x; go('n'); }
+      else if (k === 'c') { A.ctx = x; go('go'); }
       else if (k === 'n') { A.n = +x; go('go'); }
     }
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && root) close(); });
