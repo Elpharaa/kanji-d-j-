@@ -22690,7 +22690,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
   function wrAuto() {
     clearTimeout(sess.autoT); var me = sess;
     sess.autoT = setTimeout(function () { if (sess !== me) return;
-      if (me.revealed) { if (me.strokes.length && wrEval().every(function (x) { return x.ok; })) { var mm = $('wrMsg'); if (mm) { mm.className = 'wrmsg good'; mm.innerHTML = '✓ Bien recopié ! ' + wrAnswerHTML(me.items[me.i]) + '<br><small>(Sans points : tu avais regardé la réponse.)</small>'; } } return; }
+      if (me.revealed) { if (me.strokes.length && wrEval().every(function (x) { return x.ok; })) { var mm = $('wrMsg'); if (mm) { mm.className = 'wrmsg good'; mm.innerHTML = '✓ ' + (me.modelHidden ? 'Bien refait de mémoire !' : 'Bien recopié !') + ' ' + wrAnswerHTML(me.items[me.i]) + '<br><small>(Sans points : tu avais regardé la réponse.)</small>'; } } return; }
       if (me.answered) return; var r = wrEval(); if (r.every(function (x) { return x.ok; })) wrSuccess(); }, 650);
   }
   function wrMsg(t, cls) { var m = $('wrMsg'); if (m) { m.textContent = t; m.className = 'wrmsg ' + (cls || ''); } }
@@ -22711,7 +22711,16 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
     wrApply(it, false); persist(); sfx('bad'); wrDrawBg(true);
     var wlab = wsrsAuto(it.key, false); persist();
     var m = $('wrMsg'); m.className = 'wrmsg bad'; m.innerHTML = 'Réponse : ' + wrAnswerHTML(it) + '<br><small>Efface ton tracé si tu veux, recopie le modèle rouge pour t\'en souvenir, puis passe au suivant.</small>'; wrEnd(wlab);
-    $('wrBtns').innerHTML = '<button class="btn" type="button" data-w="undo">↶ Trait</button><button class="btn" type="button" data-w="clear">Effacer</button>';
+    sess.modelHidden = false;
+    $('wrBtns').innerHTML = '<button class="btn" type="button" data-w="undo">↶ Trait</button><button class="btn" type="button" data-w="clear">Effacer</button><button class="btn" type="button" data-w="model" id="wrModelBtn">Cacher le modèle</button><button class="btn primary" type="button" data-w="check">Vérifier</button>';
+  }
+  /* entraînement après « Voir la réponse » : pas de points, juste un retour sur le tracé (modèle visible ou caché) */
+  function wrPractice() {
+    if (!sess.strokes.length) { wrMsg('Trace d\'abord le kanji dans la case.', ''); return; }
+    var r = wrEval(), m = $('wrMsg'), oe = r.filter(function (x) { return x.order; })[0];
+    if (r.every(function (x) { return x.ok; })) { m.className = 'wrmsg good'; m.innerHTML = '✓ ' + (sess.modelHidden ? 'Bien refait de mémoire !' : 'Bien recopié !') + ' ' + wrAnswerHTML(sess.items[sess.i]) + '<br><small>(Sans points : tu avais regardé la réponse.)</small>'; return; }
+    wrDrawBg(!sess.modelHidden, r.map(function (x) { return x.ok ? 1 : 0; }));
+    wrMsg(oe ? wrOrderMsg(oe.order) : 'Pas encore ressemblant : efface et recommence' + (sess.modelHidden ? ', ou remontre le modèle.' : '.'), 'bad');
   }
   function wrCheck() {
     if (!sess || sess.answered) return;
@@ -22731,8 +22740,9 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
     var a = b.getAttribute('data-w');
     if (a.indexOf('ord:') === 0) { wrOrder(a.slice(4)); return; }
     if (a === 'undo') { if (!sess.answered || sess.revealed) { sess.strokes.pop(); wrRedraw(); } }
-    else if (a === 'clear') { if (!sess.answered || sess.revealed) { sess.strokes = []; wrRedraw(); wrDrawBg(!!sess.revealed); } }
-    else if (a === 'check') wrCheck();
+    else if (a === 'clear') { if (!sess.answered || sess.revealed) { sess.strokes = []; wrRedraw(); wrDrawBg(!!sess.revealed && !sess.modelHidden); } }
+    else if (a === 'model') { if (sess.revealed) { sess.modelHidden = !sess.modelHidden; wrDrawBg(!sess.modelHidden); b.textContent = sess.modelHidden ? 'Montrer le modèle' : 'Cacher le modèle'; wrMsg(sess.modelHidden ? 'Modèle caché : trace de mémoire, je te dis si c\'est ressemblant.' : 'Modèle affiché : recopie-le.', ''); } }
+    else if (a === 'check') { if (sess.revealed) wrPractice(); else wrCheck(); }
     else if (a === 'reveal') wrReveal();
     else if (/^d\d$/.test(a)) { var it = sess.items[sess.i]; if (sess.answered && it) { wrNext(); } }
   });
@@ -35310,7 +35320,7 @@ AIによる自動翻訳の精度は、この数年で飛躍的に高まった。
   });
 
   /* ===== v353 : installer l'application + mises à jour automatiques ===== */
-  var APP_V = 'v1137', pwaEv = null, pwaChecked = 0;
+  var APP_V = 'v1138', pwaEv = null, pwaChecked = 0;
   function pwaStandalone() { try { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (e) { return false; } }
   function pwaIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
   function pwaSync() { var b = document.querySelector('.pwalink'); if (b) b.hidden = pwaStandalone(); }
