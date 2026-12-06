@@ -7351,6 +7351,28 @@ body.rvasopen{overflow:hidden}
 .rvlr .rvlq{display:block;font-size:.88rem;opacity:.8}.rvlr .rvla{display:block;margin-top:6px;font-weight:700;font-size:1.05rem;color:#ffd36b}
 .rvlr em{display:block;margin-top:4px;font-size:.75rem;font-style:normal;color:#ff8aa5}
 .rvlr.now{border-left-color:#c9a24a;opacity:.85}.rvlge{opacity:.7;margin:8px 4px}
+.rvch{white-space:nowrap}
+body.rvsess header.bar,body.rvsess #userbox,body.rvsess #combo,body.rvsess #stageInfo,body.rvsess #testLv,body.rvsess #testEnc{display:none !important}
+#rvPet{position:fixed;right:8px;top:calc(env(safe-area-inset-top,0px) + 6px);width:84px;z-index:60;pointer-events:none;opacity:0;transform:translateY(-16px);transition:opacity .3s,transform .3s}
+#rvPet.on{opacity:1;transform:none}
+#rvPet.hop{animation:rvHop .55s ease-out}
+#rvPet.sad{animation:rvSad .5s ease-in-out}
+@keyframes rvSad{0%,100%{transform:translateX(0)}20%{transform:translateX(-5px) rotate(-3deg)}50%{transform:translateX(5px) rotate(3deg)}80%{transform:translateX(-3px)}}
+/* v1172 : fil de conversation façon SMS, bulles de BD */
+.rvtop{margin:0 0 4px}.rvcatw{width:112px}
+.rvbody{align-items:stretch;gap:14px;padding:10px 6px 18px}
+.rvhint{align-self:center;margin:0;font-size:.78rem;color:#8a6a7a;text-align:center}
+.rvm,.rvu{position:relative;max-width:80%;padding:14px 28px;border:3.5px solid #2c2030;border-radius:60px / 44px;box-shadow:3px 4px 0 rgba(44,32,48,.22);color:#2c2030;font:inherit;font-weight:700;font-size:1.02rem;line-height:1.35;text-align:left}
+.rvm{align-self:flex-start;background:#fffdf8;margin-bottom:10px}
+.rvu{align-self:flex-end;background:#fff1c9;margin-bottom:10px;cursor:pointer}
+.rvm:empty{min-width:90px;min-height:52px}
+.rvm::before,.rvu::before{content:"";position:absolute;bottom:-21px;width:30px;height:26px;background:#2c2030}
+.rvm::after,.rvu::after{content:"";position:absolute;bottom:-14px;width:21px;height:20px}
+.rvm::before{left:30px;clip-path:polygon(0 0,100% 0,18% 100%)}.rvm::after{left:34px;background:#fffdf8;clip-path:polygon(0 0,100% 0,12% 100%)}
+.rvu::before{right:30px;clip-path:polygon(0 0,100% 0,82% 100%)}.rvu::after{right:34px;background:#fff1c9;clip-path:polygon(0 0,100% 0,88% 100%)}
+.rvu.on{animation:rvPop .3s cubic-bezier(.2,1.4,.4,1) both}
+.rvopts{align-self:flex-end;display:flex;flex-direction:column;align-items:flex-end;gap:10px;max-width:100%;margin-top:4px}
+.rvopts .rvme{margin:0}
 @keyframes rvPop{from{opacity:0;transform:translateY(10px) scale(.85)}to{opacity:1;transform:none}}
 .rvgo{margin-top:8px;padding:20px;border-radius:26px;border:0;font:inherit;font-weight:900;font-size:1.7rem;color:#fff;background:linear-gradient(180deg,#ff8aa0,#ff4d6d 40%,#e0224f 65%,#c2153f);box-shadow:0 7px 0 #8d0f33,0 7px 0 3px #e8c46a,inset 0 3px 0 rgba(255,255,255,.5);text-shadow:0 3px 0 #9a1238;animation:hgBob 2.4s ease-in-out infinite}
 .rvgo:active{animation:none;transform:translateY(5px);box-shadow:0 2px 0 #8d0f33,0 2px 0 3px #e8c46a}
@@ -7773,6 +7795,9 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
       <label class="seenopt"><input type="checkbox" id="optHov" checked><span>Petits sons quand on <b>survole</b> un bouton <small>(souris)</small></span></label>
       <button class="btn" id="btnSfx" type="button">Couper les sons</button>
       <div id="aidPrefs"></div>
+    </div></details>
+    <details class="acc setacc" id="setLire" data-simple="1"><summary><span class="aico" aria-hidden="true">読</span>Lecture</summary><div class="accbody">
+      <label class="seenopt"><input type="checkbox" id="optFuri"><span>Afficher les <b>furigana</b> <small>(les hiragana qui donnent la lecture au-dessus des kanji)</small></span></label>
     </div></details>
     <details class="acc setacc" id="setLook"><summary><span class="aico" aria-hidden="true">景</span>Apparence</summary><div class="accbody">
       <p class="small muted" style="margin:0 0 4px"><b>Fond animé</b> <small>(une année complète qui défile pendant que tu révises)</small></p>
@@ -27371,6 +27396,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
     if (typeof aidSettings === 'function') aidSettings();
     if ($('optRomaji')) $('optRomaji').checked = romOn();
     if ($('optStrict')) $('optStrict').checked = !!S.wrStrict;
+    try { $('optFuri').checked = !!(S.rev && S.rev.furi) || !!S.furiSess; } catch (e) {}
     $('sfxState').textContent = sfxOn ? 'activés' : 'coupés'; $('btnSfx').textContent = sfxOn ? 'Couper les sons' : 'Activer les sons';
     if ($('optHov')) $('optHov').checked = uiHovOn();
     $('avatarMsg').hidden = true; if ($('setRet')) $('setRet').value = String(fsTarget());
@@ -27477,6 +27503,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
     S.weekSel = f.value; S.weekMulti = []; persist(); renderWeekPick();
   };
   bnInit();
+  $('optFuri').onchange = function () { var on = this.checked; revSave({ furi: on ? 1 : 0 }); revFuri(on); toast(on ? 'Furigana affichés dans les exercices.' : 'Furigana masqués.'); };
   $('btnSfx').onclick = function () { setSfx(!sfxOn); $('sfxState').textContent = sfxOn ? 'activés' : 'coupés'; $('btnSfx').textContent = sfxOn ? 'Couper les sons' : 'Activer les sons'; if (sfxOn) { document.body.classList.add('vox'); sfx('ok'); document.body.classList.remove('vox'); } };
   // Profils : un clic (ou Entrée) sur un joueur ouvre sa fiche
   document.addEventListener('click', function (e) {
@@ -35495,7 +35522,7 @@ AIによる自動翻訳の精度は、この数年で飛躍的に高まった。
   });
 
   /* ===== v353 : installer l'application + mises à jour automatiques ===== */
-  var APP_V = 'v1171', pwaEv = null, pwaChecked = 0;
+  var APP_V = 'v1175', pwaEv = null, pwaChecked = 0;
   function pwaStandalone() { try { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (e) { return false; } }
   function pwaIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
   function pwaSync() { var b = document.querySelector('.pwalink'); if (b) b.hidden = pwaStandalone(); }
@@ -38250,15 +38277,18 @@ var PAR="";
       clearInterval(typeT); var i = 0, sv = cat.querySelector('.rvcat');
       if (window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches) { el.textContent = txt; return; }
       el.textContent = ''; if (sv) sv.classList.add('speak');
-      typeT = setInterval(function () { i += 1; el.textContent = txt.slice(0, i); if (i >= txt.length) { clearInterval(typeT); if (sv) sv.classList.remove('speak'); } }, 24);
+      typeT = setInterval(function () { i += 1; el.textContent = txt.slice(0, i); if (el.parentNode) el.parentNode.scrollTop = el.parentNode.scrollHeight; if (i >= txt.length) { clearInterval(typeT); if (sv) sv.classList.remove('speak'); } }, 24);
     }
     function paint() {
-      if (!root) return; var sc = screen(), msg = root.querySelector('.rvbub'), body = root.querySelector('.rvbody'), cat = root.querySelector('.rvcatw');
-      body.innerHTML = '<div class="rvmerow"><div class="rvmine' + (A.say ? ' on' : '') + '">' + esc(A.say || '') + '</div><div class="rvme" aria-hidden="true">' + safe(function () { return avatarHTML(avatarOf(user.name, user.avatar), 'md'); }, '') + '</div></div>' + sc.h; body.scrollTop = 0; A.curM = sc.m; typeMsg(msg, sc.m, cat);
+      if (!root) return; var sc = screen(), body = root.querySelector('.rvbody'), cat = root.querySelector('.rvcatw'), h = '';
+      if (A.log.length) h += '<p class="rvhint">Touche une de tes réponses pour la modifier</p>';
+      A.log.forEach(function (en, i) { h += '<div class="rvm">' + esc(en.q) + '</div><button type="button" class="rvu" data-lg="' + i + '">' + esc(en.a) + '</button>'; });
+      h += '<div class="rvm cur"></div><div class="rvopts"><div class="rvme" aria-hidden="true">' + safe(function () { return avatarHTML(avatarOf(user.name, user.avatar), 'md'); }, '') + '</div>' + sc.h + '</div>';
+      body.innerHTML = h; A.curM = sc.m; body.scrollTop = body.scrollHeight; typeMsg(body.querySelector('.rvm.cur'), sc.m, cat);
       var sv = cat.querySelector('.rvcat'); if (sv) sv.classList.toggle('happy', A.step === 'go');
       root.querySelector('.rvback').hidden = !A.log.length;
       cat.classList.remove('talk'); void cat.offsetWidth; cat.classList.add('talk');
-      var f = body.querySelector('button'); if (f) try { f.focus({ preventScroll: true }); } catch (e) {}
+      var f = body.querySelector('.rvopts button'); if (f) try { f.focus({ preventScroll: true }); } catch (e) {}
     }
     function nextAfter(cur) {
       var order = ['what', 'yr', 'sem', 'part', 'how', 'dir', 'ctx', 'go'], i = order.indexOf(cur) + 1;
@@ -38276,14 +38306,7 @@ var PAR="";
     function jump(i) {
       var en = A.log[i]; if (!en) return;
       A = Object.assign({}, en.snap, { log: A.log.slice(0, i), say: '' });
-      var lg = root.querySelector('.rvlog'); if (lg) lg.hidden = true; paint();
-    }
-    function showLog() {
-      var lg = root.querySelector('.rvlog'), h = '<div class="rvlgh"><b>Historique</b><button type="button" class="rvlgx" data-as="logx" aria-label="Fermer">×</button></div><div class="rvlgl">';
-      if (!A.log.length) h += '<p class="rvlge">Rien pour l\'instant : la conversation commence.</p>';
-      A.log.forEach(function (en, i) { h += '<button type="button" class="rvlr" data-lg="' + i + '"><span class="rvlq">' + esc(en.q) + '</span><span class="rvla">' + esc(en.a) + '</span><em>revenir ici</em></button>'; });
-      h += '<div class="rvlr now"><span class="rvlq">' + esc(A.curM || '') + '</span></div></div>';
-      lg.innerHTML = h; lg.hidden = false; lg.scrollTop = lg.scrollHeight;
+      paint();
     }
     function go(to) { A.hist.push(A.step); A.step = to; paint(); }
     function start() {
@@ -38295,11 +38318,19 @@ var PAR="";
       close(); safe(function () { revStart(c, only); });
     }
     function close() { clearInterval(typeT); if (root && root.parentNode) root.parentNode.removeChild(root); root = null; document.body.classList.remove('rvasopen'); }
+    (function () {
+      var pet = null;
+      function ensure() { if (pet) return pet; pet = document.createElement('div'); pet.id = 'rvPet'; pet.setAttribute('aria-hidden', 'true'); pet.innerHTML = CAT; document.body.appendChild(pet); return pet; }
+      function want() { var v = $('vSession'); return !!(v && !v.hidden && typeof sess !== 'undefined' && sess && !sess.live && (sess.game === 'rev' || sess.revc || sess.kind === 'flash')); }
+      setInterval(function () { var w = want(); document.body.classList.toggle('rvsess', w); if (!w && !pet) return; ensure().classList.toggle('on', w); }, 400);
+      function react(c, ms) { if (!pet || !pet.classList.contains('on')) return; var sv = pet.querySelector('.rvcat'); pet.classList.remove('hop', 'sad'); void pet.offsetWidth; pet.classList.add(c); if (c === 'hop' && sv) { sv.classList.add('happy'); setTimeout(function () { sv.classList.remove('happy'); }, ms || 900); } }
+      var _sfx0 = sfx; sfx = function (k) { try { if (k === 'ok' || k === 'win') react('hop'); else if (k === 'bad' || k === 'lose' || k === 'hurt') react('sad'); } catch (e) {} return _sfx0.apply(this, arguments); };
+    })();
     function open() {
       if (typeof user === 'undefined' || !user || !S) return; close(); reset();
       root = document.createElement('div'); root.className = 'rvas'; root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-label', 'Assistant de révision');
-      root.innerHTML = '<div class="rvbar"><button type="button" class="rvback" data-as="back" hidden>‹ Retour</button><button type="button" class="rvlogb" data-as="log" aria-label="Historique de la conversation">履歴</button><button type="button" class="rvx" data-as="close" aria-label="Fermer">×</button></div>' +
-        '<div class="rvtop"><div class="rvcatw">' + CAT + '</div><div class="rvbub" aria-live="polite"></div></div><div class="rvbody"></div><div class="rvlog" hidden></div>';
+      root.innerHTML = '<div class="rvbar"><button type="button" class="rvback" data-as="back" hidden>‹ Retour</button><button type="button" class="rvx" data-as="close" aria-label="Fermer">×</button></div>' +
+        '<div class="rvtop"><div class="rvcatw">' + CAT + '</div></div><div class="rvbody" aria-live="polite"></div>';
       document.body.appendChild(root); document.body.classList.add('rvasopen'); paint();
     }
     document.addEventListener('click', function (e) {
@@ -38313,18 +38344,16 @@ var PAR="";
       try { sfx('coin'); } catch (er) {}
       if (v === 'close') { close(); return; }
       if (v === 'back') { jump(A.log.length - 1); return; }
-      if (v === 'log') { showLog(); return; }
-      if (v === 'logx') { var lgp = root.querySelector('.rvlog'); lgp.hidden = true; return; }
       if (v === 'go') { start(); return; }
       if (root._lk) return;
-      var mine = root.querySelector('.rvmine');
       var label = b.textContent.trim();
       if (v === 'wk:ok') {
         var sel = [].slice.call(root.querySelectorAll('.rvwk.sel')).map(function (q) { return +q.getAttribute('data-wk'); }).sort(function (a1, b1) { return a1 - b1; });
         if (!sel.length) return; x = sel.join(','); label = (sel.length > 1 ? 'Semaines ' : 'Semaine ') + sel.map(wkNum).join(', ');
       }
       A.log.push({ q: A.curM, a: label, snap: snap() });
-      if (mine) { mine.textContent = label; A.say = label; mine.classList.remove('on'); void mine.offsetWidth; mine.classList.add('on'); }
+      var ops = root.querySelector('.rvopts');
+      if (ops) { var ub = document.createElement('div'); ub.className = 'rvu on'; ub.textContent = label; ops.parentNode.insertBefore(ub, ops); ops.style.display = 'none'; var bd = root.querySelector('.rvbody'); bd.scrollTop = bd.scrollHeight; }
       root._lk = 1; b.classList.add('pick'); root.classList.add('lk');
       setTimeout(function () { if (!root) return; root._lk = 0; root.classList.remove('lk'); act(k, x); }, 650);
     });
