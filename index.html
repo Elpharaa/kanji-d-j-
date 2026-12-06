@@ -25927,7 +25927,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
     h += '<div class="kntabs" role="tablist"><button type="button" class="kntab' + (sc === 'h' ? ' on' : '') + '" data-kn="script" data-v="h"><b class="jp">あ</b> Hiragana</button><button type="button" class="kntab' + (sc === 'k' ? ' on' : '') + '" data-kn="script" data-v="k"><b class="jp">ア</b> Katakana</button></div>';
     h += '<div class="knprog"><span><b>' + m + '</b> / ' + tot + ' kana maîtrisés</span><i><u style="width:' + Math.round(m / tot * 100) + '%"></u></i></div>';
     h += '<p class="small muted knintro">' + (sc === 'h' ? 'Les hiragana servent à écrire les mots japonais et les terminaisons.' : 'Les katakana servent surtout aux mots venus d\'ailleurs (café, ordinateur…) et aux noms étrangers.') + ' Apprends un groupe, puis entraîne-toi : un kana est retenu après 3 bonnes réponses d\'affilée.</p>';
-    h += '<div class="knact"><button type="button" class="btn primary" data-kn="mix">▶ Quiz de révision</button><button type="button" class="btn" data-kn="chart">Tableau complet</button></div>';
+    h += '<div class="knact"><button type="button" class="btn" data-kn="chart">Tableau complet</button></div>';
     KN_GROUPS.forEach(function (sec, si) {
       h += '<h4 class="knh">' + esc(sec[0]) + '</h4><div class="kngrid">';
       L.forEach(function (g, gi) {
@@ -35410,7 +35410,7 @@ AIによる自動翻訳の精度は、この数年で飛躍的に高まった。
   });
 
   /* ===== v353 : installer l'application + mises à jour automatiques ===== */
-  var APP_V = 'v1154', pwaEv = null, pwaChecked = 0;
+  var APP_V = 'v1155', pwaEv = null, pwaChecked = 0;
   function pwaStandalone() { try { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (e) { return false; } }
   function pwaIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
   function pwaSync() { var b = document.querySelector('.pwalink'); if (b) b.hidden = pwaStandalone(); }
