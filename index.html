@@ -7212,6 +7212,20 @@ body.xvmode #fb .aids{display:flex;gap:6px;justify-content:center;margin-top:6px
 body.xvmode #fb .aidbtn{padding:6px 10px;font-size:.78rem;min-height:0;flex:1}
 body.xvmode #vSession>.row:last-of-type,body.xvmode #vSession .row:has(>#next){position:sticky;bottom:84px;z-index:5;margin:8px -4px 0;padding:8px 4px 6px;background:linear-gradient(to top,var(--bg,#fbeeee) 70%,transparent)}
 body.xvmode #next{width:100%;padding:13px}
+/* v1141 : accueil = série, gros bouton Réviser, Saviez-vous */
+.hubgo{display:flex;align-items:center;justify-content:center;gap:14px;width:calc(100% - 28px);margin:14px;padding:20px 18px;border-radius:22px;border:2px solid var(--gold);background:linear-gradient(180deg,#d9446f,#b02358);color:#fff;font:inherit;font-weight:800;font-size:1.5rem;letter-spacing:.02em;box-shadow:0 5px 0 #7d1538,0 10px 22px rgba(176,35,88,.28);cursor:pointer}
+.hubgo i{font-style:normal;font-size:1.9rem}.hubgo em{font-style:normal;font-size:1.8rem}
+.hubgo:active{transform:translateY(3px);box-shadow:0 2px 0 #7d1538}
+#vHub #hubCar{position:static !important;width:auto !important;max-width:none !important;margin:0 14px !important;z-index:auto}
+#vHub .hubl{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#vHub .hubli .hubc{display:none}#vHub .hubli .hubt b{font-size:.95rem}#vHub .hubli:last-child:nth-child(odd){grid-column:1/-1}
+#vHub .hubli{padding:8px 10px !important;min-height:0 !important;gap:8px !important}
+#vHub .hubli small{display:none !important}
+#vHub .hubli .hubk{width:38px !important;height:38px !important;font-size:1.25rem !important}
+#vHub .kdfact{margin:6px 14px;padding:9px 12px}
+#vHub .kdfact p{font-size:.82rem;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.hubgo{margin:10px 14px;padding:16px 18px}
+#vHub{padding-bottom:calc(var(--dockh) + 10px)}
 /* v1140 : profil sur un seul écran */
 #vProfil #pfGrid,#vProfil #tipProfil,#vProfil #pKatBonus,#vProfil .hrow:has(#hearts),#vProfil .passacc,#vProfil #passPanel{display:none !important}
 #vProfil .player{padding:12px 14px;gap:10px 14px}
@@ -35351,7 +35365,7 @@ AIによる自動翻訳の精度は、この数年で飛躍的に高まった。
   });
 
   /* ===== v353 : installer l'application + mises à jour automatiques ===== */
-  var APP_V = 'v1140', pwaEv = null, pwaChecked = 0;
+  var APP_V = 'v1141', pwaEv = null, pwaChecked = 0;
   function pwaStandalone() { try { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (e) { return false; } }
   function pwaIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
   function pwaSync() { var b = document.querySelector('.pwalink'); if (b) b.hidden = pwaStandalone(); }
@@ -38018,8 +38032,9 @@ var PAR="";
     function ensure() {
       try {
         var hub = document.getElementById('vHub'); if (!hub || hub.hidden || !user) return;
-        var host = document.getElementById('kdFact'); if (host && host.parentNode) host.parentNode.removeChild(host); return;
-        if (!host) { host = document.createElement('div'); host.id = 'kdFact'; var gate = hub.querySelector('.gate'); if (gate && gate.parentNode) gate.parentNode.insertBefore(host, gate.nextSibling); else hub.appendChild(host); }
+        var host = document.getElementById('kdFact'), strk = document.getElementById('kdStrk'), go = document.getElementById('hubGo');
+        if (!go && strk) { go = document.createElement('button'); go.type = 'button'; go.id = 'hubGo'; go.className = 'hubgo'; go.setAttribute('data-go', 'live'); go.innerHTML = '<i aria-hidden="true">練</i><span>Réviser</span><em aria-hidden="true">›</em>'; strk.parentNode.insertBefore(go, strk.nextSibling); }
+        if (!host) { host = document.createElement('div'); host.id = 'kdFact'; var anc = document.getElementById('hubGo') || strk; if (anc && anc.parentNode) anc.parentNode.insertBefore(host, anc.nextSibling); else hub.insertBefore(host, hub.firstChild); }
         if (!host.firstChild) load(draw);
       } catch (e) {}
     }
