@@ -25370,7 +25370,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
     }
     return '<button class="mode gamecard djt" type="button" ' + (sub === 'clz' ? 'data-go="clz"' : 'data-djsub="' + sub + '"') + '>' + chip + '<span class="tk" aria-hidden="true">' + i.k + '</span><span class="gtx"><b>' + i.t + '</b><small>' + esc(d) + '</small></span></button>';
   }
-  function djBackHTML(sub) { var oral = sub === 'lire' || sub === 'cuis', mjb = sub === 'nb', fu = sub === 'fur', cp = sub === 'comp'; return '<div class="grp djbar"><button type="button" class="btn djback" data-djsub="' + (oral ? 'oral' : mjb ? 'mini' : fu ? 'err' : cp ? 'kanji' : '') + '">‹ ' + (oral ? 'Oral' : mjb ? 'Mini-jeux' : fu ? 'Carnet d\'erreurs' : cp ? 'Kanjis' : 'Réviser') + '</button>' + (sub === 'dico' ? '' : '<h3 class="sgh" data-k="' + DJ_INFO[sub].k + '"><span>' + DJ_INFO[sub].t + '</span></h3>') + '</div>'; }
+  function djBackHTML(sub) { var oral = sub === 'lire' || sub === 'cuis', mjb = sub === 'nb', fu = sub === 'fur', cp = sub === 'comp'; return '<div class="grp djbar">' + (sub === 'kana' ? '' : '<button type="button" class="btn djback" data-djsub="' + (oral ? 'oral' : mjb ? 'mini' : fu ? 'err' : cp ? 'kanji' : '') + '">‹ ' + (oral ? 'Oral' : mjb ? 'Mini-jeux' : fu ? 'Carnet d\'erreurs' : cp ? 'Kanjis' : 'Accueil') + '</button>') + (sub === 'dico' ? '' : '<h3 class="sgh" data-k="' + DJ_INFO[sub].k + '"><span>' + DJ_INFO[sub].t + '</span></h3>') + '</div>'; }
   var LISTEN_GAMES = [['ecoute', '聴', 'Écoute', 'Entends le mot, retrouve-le parmi 4'], ['dictee', '写', 'Dictée', 'Écris ce que tu entends']];
   function listenTiles() {
     return LISTEN_GAMES.map(function (g) {
@@ -26420,7 +26420,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
   }
   document.addEventListener('click', function (e) {
     var b = e.target.closest ? e.target.closest('[data-djsub]') : null; if (!b || !user) return;
-    karStop(); djSub = b.getAttribute('data-djsub'); qv.from = ''; renderHome(); window.scrollTo(0, 0);
+    karStop(); djSub = b.getAttribute('data-djsub'); qv.from = ''; if (!djSub) { goRaw('hub'); window.scrollTo(0, 0); return; } renderHome(); window.scrollTo(0, 0);
     try { var hv = $('vHome'); document.body.classList.add('casc'); hv.classList.remove('vin'); void hv.offsetWidth; hv.classList.add('vin'); clearTimeout(show._c); show._c = setTimeout(function () { document.body.classList.remove('casc'); }, 900); } catch (x) {}
   });
   var EXS = {};
@@ -35410,7 +35410,7 @@ AIによる自動翻訳の精度は、この数年で飛躍的に高まった。
   });
 
   /* ===== v353 : installer l'application + mises à jour automatiques ===== */
-  var APP_V = 'v1155', pwaEv = null, pwaChecked = 0;
+  var APP_V = 'v1158', pwaEv = null, pwaChecked = 0;
   function pwaStandalone() { try { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (e) { return false; } }
   function pwaIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
   function pwaSync() { var b = document.querySelector('.pwalink'); if (b) b.hidden = pwaStandalone(); }
@@ -37728,6 +37728,7 @@ var PAR="";
   var _fri0 = frIncoming; frIncoming = function () { return _fri0().filter(function (r) { return !FRXF.blocks[r.other]; }); };
   var _frs0 = frStart; frStart = function () { FRXF.loaded = false; return _frs0.apply(this, arguments); };
   var _gr0 = goRaw; goRaw = function (tab) { if (tab === 'friends') { if (frxOn() && !FR.loaded) frLoad(); renderFriends(); show('vFriends'); return; } return _gr0.apply(this, arguments); };
+  var _grHome = goRaw; goRaw = function (tab) { var r0 = _grHome.apply(this, arguments); if (tab === 'home') setTimeout(function () { try { if (!$('vHome').hidden && !djSub && !(sess && sess.live)) goRaw('hub'); } catch (e) {} }, 160); return r0; };
   var _gr1 = goRaw; goRaw = function (tab) { if (tab === 'live') { xvOpen(); return; } if (sess && sess.live) { cleanupSession(); } return _gr1.apply(this, arguments); };
   function frxRow(r, opts) {
     var id = r.other, nm = frNm(id), av = (FR.names[id] && FR.names[id].avatar) || presAv[id], on = null;

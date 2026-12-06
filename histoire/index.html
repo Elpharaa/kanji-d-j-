@@ -142,7 +142,7 @@ button.hchip{font-family:inherit}
 <button type="button" class="kdd" data-k="hub" data-nav="out" aria-label="Retour au dojo"><span class="kdm" aria-hidden="true">道</span><span class="kdl">Dojo</span></button>
 <button type="button" class="kdd on" data-k="multi" data-nav="#" aria-label="Époques"><span class="kdm" aria-hidden="true">史</span><span class="kdl">Époques</span></button>
 <button type="button" class="kdd" data-k="fr" data-nav="#p" aria-label="Personnages"><span class="kdm" aria-hidden="true">人</span><span class="kdl">Personnages</span></button>
-<button type="button" class="kdd" data-k="rev" data-nav="#r" aria-label="Réviser"><span class="kdm" aria-hidden="true">試</span><span class="kdl">Réviser</span></button>
+
 <button type="button" class="kdd" data-k="cards" data-nav="#c" aria-label="Concepts"><span class="kdm" aria-hidden="true">語</span><span class="kdl">Concepts</span></button>
 </nav>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.104.0/dist/umd/supabase.js"></script>
@@ -170,7 +170,7 @@ function setDock(k){[].forEach.call(document.querySelectorAll('#kdDock .kdd'),fu
 function homeV(q){setDock('#');q=(q||'').toLowerCase();var h='<input id="q" class="hsearch" type="search" placeholder="Rechercher une époque, un nom…" value="'+e(q)+'" aria-label="Recherche">',n=0;
  if(!q){
   h+='<div class="hintro"><b>Histoire du Japon</b><span>De la préhistoire à aujourd\'hui. Choisis comment explorer :</span></div>';
-  h+='<div class="hhub"><button class="htile" data-fr=""><i>年</i><b>Frise</b><small>Les dates d\'un coup d\'œil</small></button>'+(DO.length?'<button class="htile" data-d=""><i>史</i><b>Dossiers</b><small>Les grands événements</small></button>':'')+'<button class="htile" data-gohash="r"><i>試</i><b>Réviser</b><small>Teste-toi avec des questions</small></button></div>';
+  h+='<div class="hhub"><button class="htile" data-fr=""><i>年</i><b>Frise</b><small>Les dates d\'un coup d\'œil</small></button>'+(DO.length?'<button class="htile" data-d=""><i>史</i><b>Dossiers</b><small>Les grands événements</small></button>':'')+'</div>';
   h+='<div class="hintro" style="margin:18px 2px 2px"><b style="font-size:1.15rem">Les grandes périodes</b></div><p class="hsub">Touche une période pour lire son cours.</p>';
   var G=[['Aux origines','jomon,yayoi,kofun'],['Naissance de l\'État','asuka,nara,heian'],['Le Japon des guerriers','kamakura,muromachi,sengoku'],['La paix d\'Edo','edo'],['Le Japon moderne','meiji,taisho,showa'],['Aujourd\'hui','heisei']],seen={};
   G.forEach(function(g){var rows=g[1].split(',').map(function(id){var p=D.filter(function(x){return x.id===id})[0];if(p)seen[id]=1;return p}).filter(Boolean);if(!rows.length)return;h+='<div class="hera"><div class="herah">'+e(g[0])+'</div>'+rows.map(function(p){return'<button class="herar" data-e="'+p.id+'"><span class="herak">'+e(p.kanji.split('・')[0])+'</span><span class="heran"><b>'+e(p.nom)+'</b><small>'+e(p.periode)+'</small></span><span class="herac">›</span></button>'}).join('')+'</div>'});
