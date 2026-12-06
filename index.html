@@ -7300,18 +7300,34 @@ body.rvasopen{overflow:hidden}
 .rvback[hidden]{display:block;visibility:hidden}
 .rvx{margin-left:auto;width:44px;height:44px;border-radius:50%;border:2px solid #c9a24a;background:#fffaf0;color:#3b2438;font-size:1.6rem;line-height:1}
 .rvtop{position:relative;display:flex;align-items:flex-end;gap:6px;margin:4px 0 14px}
-.rvcatw{flex:none;width:150px}.rvcatw.talk{animation:rvHop .55s ease-out}
+.rvcatw{flex:none;width:160px}.rvcatw.talk{animation:rvHop .55s ease-out}
 .rvcat{width:100%;height:auto;display:block;overflow:visible}
-.rvcat .rvblink{transform-origin:80px 86px;animation:rvBlink 4.2s infinite}
-.rvcat .rvpaw{transform-origin:142px 128px;animation:rvWave 1.6s ease-in-out infinite}
+.rvcat .rvblink{transform-origin:86px 108px;animation:rvBlink 4.2s infinite}
+@keyframes rvBreath{0%,100%{transform:scale(1,1)}50%{transform:scale(1.025,1.03)}}
+@keyframes rvTail{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(9deg)}}
+@keyframes rvTilt{0%,100%{transform:rotate(-2.5deg) translateY(0)}30%{transform:rotate(3deg) translateY(-1px)}60%{transform:rotate(-1deg) translateY(1px)}}
+@keyframes rvEar{0%,86%,100%{transform:rotate(0)}90%{transform:rotate(-9deg)}94%{transform:rotate(3deg)}}
+@keyframes rvEarR{0%,70%,100%{transform:rotate(0)}74%{transform:rotate(9deg)}78%{transform:rotate(-3deg)}}
+@keyframes rvBell{0%,88%,100%{transform:rotate(0)}91%{transform:rotate(14deg)}94%{transform:rotate(-12deg)}97%{transform:rotate(6deg)}}
+@keyframes rvChat{0%,100%{transform:scaleY(.25)}50%{transform:scaleY(1)}}
+.rvcat .rvbd{transform-origin:86px 188px;animation:rvBreath 3.2s ease-in-out infinite}
+.rvcat .rvtail{transform-origin:118px 176px;animation:rvTail 2.6s ease-in-out infinite}
+.rvcat .rvhead{transform-origin:86px 150px;animation:rvTilt 5.5s ease-in-out infinite}
+.rvcat .rvearL{transform-origin:56px 70px;animation:rvEar 6s infinite}
+.rvcat .rvearR{transform-origin:116px 70px;animation:rvEarR 7.3s infinite}
+.rvcat .rvbell{transform-origin:86px 134px;animation:rvBell 6s infinite}
+.rvcat .rvhappy,.rvcat .rvmo{display:none}
+.rvcat.happy .rveyes{display:none}.rvcat.happy .rvhappy{display:block}
+.rvcat.speak .rvmc{display:none}.rvcat.speak .rvmo{display:block;transform-origin:86px 126px;animation:rvChat .22s ease-in-out infinite}
+.rvcatw{cursor:pointer}
 .rvbub{position:relative;flex:1;background:#fffdf8;border:2.5px solid #c9a24a;border-radius:20px;padding:12px 14px;font-size:1.02rem;line-height:1.4;color:#3b2438;font-weight:600;margin-bottom:26px;box-shadow:0 3px 0 rgba(150,100,60,.25)}
 .rvbub::before{content:"";position:absolute;left:-11px;bottom:18px;width:18px;height:18px;background:#fffdf8;border-left:2.5px solid #c9a24a;border-bottom:2.5px solid #c9a24a;transform:rotate(45deg)}
-.rvbody{position:relative;flex:1;overflow:auto;display:grid;gap:10px;align-content:start;padding:2px 2px 8px;-webkit-overflow-scrolling:touch}
-.rvch{position:relative;text-align:left;display:grid;gap:2px;padding:12px 16px;border-radius:18px;border:2.5px solid #c9a24a;background:#fffdf8;color:#3b2438;font:inherit;box-shadow:0 4px 0 #d9b873;animation:rvIn .3s ease-out both}
-.rvch b{font-size:1.05rem}.rvch small{font-size:.82rem;color:#7a5a6a}
-.rvch:active{transform:translateY(3px);box-shadow:0 1px 0 #d9b873}
-.rvch.rec{border-color:#e0224f;background:#fff1f4;box-shadow:0 4px 0 #f0a3b6}
-.rvch em{position:absolute;right:12px;top:-9px;font-style:normal;font-size:.72rem;font-weight:800;color:#fff;background:#e0224f;border-radius:99px;padding:2px 10px}
+.rvbody{position:relative;flex:1;overflow:auto;display:flex;flex-direction:column;align-items:flex-end;gap:10px;padding:6px 4px 10px;-webkit-overflow-scrolling:touch}
+.rvch{position:relative;max-width:88%;text-align:left;padding:11px 18px;border-radius:22px 22px 6px 22px;border:2.5px solid #c9a24a;background:#fff6dc;color:#3b2438;font:inherit;font-weight:700;font-size:1.02rem;box-shadow:0 3px 0 #d9b873;animation:rvPop .32s cubic-bezier(.2,1.4,.4,1) both}
+.rvch:nth-child(2){animation-delay:.06s}.rvch:nth-child(3){animation-delay:.12s}.rvch:nth-child(4){animation-delay:.18s}.rvch:nth-child(5){animation-delay:.24s}.rvch:nth-child(n+6){animation-delay:.3s}
+.rvch:active{transform:translateY(2px) scale(.98);box-shadow:0 1px 0 #d9b873}
+.rvch.rec{background:#ffe1ea;border-color:#e0224f;box-shadow:0 3px 0 #f0a3b6}
+@keyframes rvPop{from{opacity:0;transform:translateY(10px) scale(.85)}to{opacity:1;transform:none}}
 .rvgo{margin-top:8px;padding:20px;border-radius:26px;border:0;font:inherit;font-weight:900;font-size:1.7rem;color:#fff;background:linear-gradient(180deg,#ff8aa0,#ff4d6d 40%,#e0224f 65%,#c2153f);box-shadow:0 7px 0 #8d0f33,0 7px 0 3px #e8c46a,inset 0 3px 0 rgba(255,255,255,.5);text-shadow:0 3px 0 #9a1238;animation:hgBob 2.4s ease-in-out infinite}
 .rvgo:active{animation:none;transform:translateY(5px);box-shadow:0 2px 0 #8d0f33,0 2px 0 3px #e8c46a}
 @media (min-width:700px){.rvas{padding-inline:max(16px,calc(50% - 320px))}}
@@ -35455,7 +35471,7 @@ AIによる自動翻訳の精度は、この数年で飛躍的に高まった。
   });
 
   /* ===== v353 : installer l'application + mises à jour automatiques ===== */
-  var APP_V = 'v1160', pwaEv = null, pwaChecked = 0;
+  var APP_V = 'v1162', pwaEv = null, pwaChecked = 0;
   function pwaStandalone() { try { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (e) { return false; } }
   function pwaIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
   function pwaSync() { var b = document.querySelector('.pwalink'); if (b) b.hidden = pwaStandalone(); }
@@ -38126,38 +38142,43 @@ var PAR="";
 
   /* ===== v1160 : assistant de révision (Mochi, le chat du dōjō) ===== */
   (function () {
-    var CAT = '<svg viewBox="0 0 170 160" class="rvcat" aria-hidden="true" focusable="false"><defs><clipPath id="rvHd"><ellipse cx="80" cy="82" rx="58" ry="48"/></clipPath></defs>' +
-      '<ellipse cx="80" cy="140" rx="46" ry="20" fill="#fffdf8" stroke="#3b2438" stroke-width="2.5"/>' +
-      '<path d="M26 58 L31 12 L68 42 Z" fill="#fffdf8" stroke="#3b2438" stroke-width="2.5" stroke-linejoin="round"/><path d="M36 46 L39 26 L56 39 Z" fill="#ffb3c6"/>' +
-      '<path d="M134 58 L129 12 L92 42 Z" fill="#fffdf8" stroke="#3b2438" stroke-width="2.5" stroke-linejoin="round"/><path d="M124 46 L121 26 L104 39 Z" fill="#ffb3c6"/>' +
-      '<ellipse cx="80" cy="82" rx="58" ry="48" fill="#fffdf8"/><g clip-path="url(#rvHd)"><circle cx="46" cy="50" r="24" fill="#f2a65a"/><circle cx="124" cy="46" r="17" fill="#3b2438"/></g>' +
-      '<ellipse cx="80" cy="82" rx="58" ry="48" fill="none" stroke="#3b2438" stroke-width="2.5"/>' +
-      '<g class="rvblink"><ellipse cx="58" cy="86" rx="7.5" ry="10" fill="#2c2030"/><circle cx="55" cy="81" r="3" fill="#fff"/><circle cx="61" cy="90" r="1.6" fill="#fff"/>' +
-      '<ellipse cx="102" cy="86" rx="7.5" ry="10" fill="#2c2030"/><circle cx="99" cy="81" r="3" fill="#fff"/><circle cx="105" cy="90" r="1.6" fill="#fff"/></g>' +
-      '<ellipse cx="38" cy="100" rx="9" ry="5.5" fill="#ff9fb8" opacity=".85"/><ellipse cx="122" cy="100" rx="9" ry="5.5" fill="#ff9fb8" opacity=".85"/>' +
-      '<path d="M76.5 96 L83.5 96 L80 100.5 Z" fill="#f4778f"/><path d="M80 100.5 Q74 108 68 102 M80 100.5 Q86 108 92 102" fill="none" stroke="#3b2438" stroke-width="2" stroke-linecap="round"/>' +
-      '<path d="M30 96 L10 91 M30 102 L10 105 M130 96 L150 91 M130 102 L150 105" stroke="#3b2438" stroke-width="1.8" stroke-linecap="round"/>' +
-      '<rect x="46" y="122" width="68" height="11" rx="5.5" fill="#c8373f" stroke="#3b2438" stroke-width="2"/><circle cx="80" cy="140" r="8.5" fill="#f2c24b" stroke="#8a5a10" stroke-width="2"/><path d="M71.5 140 H88.5" stroke="#8a5a10" stroke-width="1.6"/><circle cx="80" cy="144" r="1.6" fill="#8a5a10"/>' +
-      '<g class="rvpaw"><ellipse cx="142" cy="112" rx="13" ry="18" fill="#fffdf8" stroke="#3b2438" stroke-width="2.5" transform="rotate(-18 142 112)"/><circle cx="141" cy="108" r="4.5" fill="#ffb3c6"/><circle cx="135" cy="100" r="2.2" fill="#ffb3c6"/><circle cx="141" cy="97" r="2.2" fill="#ffb3c6"/><circle cx="147" cy="99" r="2.2" fill="#ffb3c6"/></g>' +
-      '<ellipse cx="30" cy="146" rx="12" ry="9" fill="#fffdf8" stroke="#3b2438" stroke-width="2.5"/></svg>';
+    var CAT = '<svg viewBox="0 0 180 200" class="rvcat" aria-hidden="true" focusable="false"><defs><clipPath id="rvHd"><ellipse cx="86" cy="104" rx="58" ry="48"/></clipPath></defs>' +
+      '<g class="rvtail"><path d="M118 176 C168 182 176 138 152 126" fill="none" stroke="#3b2438" stroke-width="17" stroke-linecap="round"/><path d="M118 176 C168 182 176 138 152 126" fill="none" stroke="#fffdf8" stroke-width="12" stroke-linecap="round"/><path d="M162 160 C170 148 164 136 152 126" fill="none" stroke="#f2a65a" stroke-width="12" stroke-linecap="round"/></g>' +
+      '<g class="rvbd"><path d="M48 186 C38 150 54 128 86 128 C118 128 134 150 124 186 Z" fill="#fffdf8" stroke="#3b2438" stroke-width="2.5" stroke-linejoin="round"/><path d="M92 130 C112 134 124 150 122 170 C108 166 98 152 92 130 Z" fill="#f2a65a" opacity=".9"/>' +
+      '<ellipse cx="68" cy="188" rx="14" ry="8" fill="#fffdf8" stroke="#3b2438" stroke-width="2.5"/><ellipse cx="104" cy="188" rx="14" ry="8" fill="#fffdf8" stroke="#3b2438" stroke-width="2.5"/>' +
+      '<rect x="56" y="126" width="60" height="10" rx="5" fill="#c8373f" stroke="#3b2438" stroke-width="2"/><g class="rvbell"><circle cx="86" cy="142" r="8" fill="#f2c24b" stroke="#8a5a10" stroke-width="2"/><path d="M78 142 H94" stroke="#8a5a10" stroke-width="1.6"/><circle cx="86" cy="146" r="1.6" fill="#8a5a10"/></g></g>' +
+      '<g class="rvhead">' +
+      '<g class="rvearL"><path d="M32 80 L38 30 L76 60 Z" fill="#fffdf8" stroke="#3b2438" stroke-width="2.5" stroke-linejoin="round"/><path d="M42 68 L45 44 L62 57 Z" fill="#ffb3c6"/></g>' +
+      '<g class="rvearR"><path d="M140 80 L134 30 L96 60 Z" fill="#fffdf8" stroke="#3b2438" stroke-width="2.5" stroke-linejoin="round"/><path d="M130 68 L127 44 L110 57 Z" fill="#ffb3c6"/></g>' +
+      '<ellipse cx="86" cy="104" rx="58" ry="48" fill="#fffdf8"/><g clip-path="url(#rvHd)"><circle cx="52" cy="72" r="24" fill="#f2a65a"/><circle cx="130" cy="68" r="17" fill="#3b2438"/></g>' +
+      '<ellipse cx="86" cy="104" rx="58" ry="48" fill="none" stroke="#3b2438" stroke-width="2.5"/>' +
+      '<g class="rveyes"><g class="rvblink"><ellipse cx="64" cy="108" rx="8.5" ry="11" fill="#2c2030"/><circle cx="61" cy="103" r="3.4" fill="#fff"/><circle cx="67" cy="112" r="1.8" fill="#fff"/>' +
+      '<ellipse cx="108" cy="108" rx="8.5" ry="11" fill="#2c2030"/><circle cx="105" cy="103" r="3.4" fill="#fff"/><circle cx="111" cy="112" r="1.8" fill="#fff"/></g></g>' +
+      '<g class="rvhappy"><path d="M55 112 Q64 100 73 112" fill="none" stroke="#2c2030" stroke-width="3.4" stroke-linecap="round"/><path d="M99 112 Q108 100 117 112" fill="none" stroke="#2c2030" stroke-width="3.4" stroke-linecap="round"/></g>' +
+      '<ellipse cx="44" cy="122" rx="9.5" ry="6" fill="#ff9fb8" opacity=".85"/><ellipse cx="128" cy="122" rx="9.5" ry="6" fill="#ff9fb8" opacity=".85"/>' +
+      '<path d="M82.5 118 L89.5 118 L86 122.5 Z" fill="#f4778f"/>' +
+      '<path class="rvmc" d="M86 122.5 Q80 130 74 124 M86 122.5 Q92 130 98 124" fill="none" stroke="#3b2438" stroke-width="2" stroke-linecap="round"/>' +
+      '<g class="rvmo"><path d="M76 126 Q86 144 96 126 Z" fill="#e8607e" stroke="#3b2438" stroke-width="2" stroke-linejoin="round"/><ellipse cx="86" cy="134" rx="5" ry="3.2" fill="#ff9fb8"/></g>' +
+      '<path d="M36 118 L12 112 M36 124 L12 127 M136 118 L160 112 M136 124 L160 127" stroke="#3b2438" stroke-width="1.8" stroke-linecap="round"/>' +
+      '</g></svg>';
     var A = null, root = null;
     function safe(f, d) { try { return f(); } catch (e) { return d; } }
+    function weakPool() { var seen = {}, out = []; errPool().concat(safe(function () { return dueWords(false); }, [])).forEach(function (w) { if (w && w.key && !seen[w.key]) { seen[w.key] = 1; out.push(w); } }); return out; }
     function errPool() { return safe(function () { return errList().filter(function (x) { return !x.done && x.info && x.info.kind === 'mot' && x.info.w; }).map(function (x) { return x.info.w; }); }, []); }
     function dueN() { return safe(function () { return dueWords(false).length; }, 0); }
     function reset() { A = { step: 'what', hist: [], src: '', wks: [], jl: 'n5', kn: 'h', mode: 'qcm', dir: 'jp2fr', n: 10, vary: false, errs: false }; }
-    function choice(id, t, sub, rec) { return '<button type="button" class="rvch' + (rec ? ' rec' : '') + '" data-as="' + id + '"><b>' + t + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + (rec ? '<em>Conseillé</em>' : '') + '</button>'; }
+    function choice(id, t, sub, rec) { return '<button type="button" class="rvch' + (rec ? ' rec' : '') + '" data-as="' + id + '">' + t + '</button>'; }
     function screen() {
       var e = errPool().length, d = dueN(), h = '', m = '', b = [];
       if (A.step === 'what') {
-        if (e) m = 'Nyan ! Tu as ' + e + ' erreur' + (e > 1 ? 's' : '') + ' à corriger. On commence par là, ou tu préfères autre chose ?';
-        else if (d) m = 'Nyan ! ' + d + ' mot' + (d > 1 ? 's sont prêts' : ' est prêt') + ' à être revu' + (d > 1 ? 's' : '') + '. Qu\'est-ce qu\'on révise ?';
+        var wn = weakPool().length;
+        if (wn) m = 'Nyan ! J\'ai repéré ' + wn + ' mot' + (wn > 1 ? 's' : '') + ' à revoir pour toi. On s\'y met, ou tu préfères autre chose ?';
         else m = 'Nyan ! Qu\'est-ce qu\'on révise aujourd\'hui ?';
-        if (e) b.push(choice('w:err', 'Mes erreurs', e + ' à corriger', 1));
-        if (d) b.push(choice('w:due', 'Les mots à revoir', d + ' prêts', !e));
-        b.push(choice('w:cours', 'Mon cours', safe(function () { return CURSUS[curLv()].tag; }, '')));
-        b.push(choice('w:jlpt', 'Le JLPT', 'N5, N4, N3'));
+        if (wn) b.push(choice('w:err', 'Ce que je dois revoir', '', 1));
+        b.push(choice('w:cours', 'Mon cours', ''));
+        b.push(choice('w:jlpt', 'Le JLPT', ''));
         b.push(choice('w:kana', 'Hiragana et katakana', ''));
-        b.push(choice('w:surp', 'Surprends-moi', 'un mélange varié'));
+        b.push(choice('w:surp', 'Un peu de tout', ''));
       } else if (A.step === 'part') {
         if (A.src === 'cours') {
           m = 'D\'accord ! Quelle partie du cours ?';
@@ -38165,32 +38186,40 @@ var PAR="";
           safe(lvWeeks, []).forEach(function (wk) { b.push(choice('p:' + wk, 'Semaine ' + wkNum(wk), '')); });
         } else if (A.src === 'jlpt') {
           m = 'Quel niveau veux-tu viser ?';
-          JL_LV.filter(function (l) { return l[0] !== 'q'; }).forEach(function (l) { b.push(choice('p:' + l[0], l[0].toUpperCase(), (l[1].split(' · ')[1] || ''))); });
+          JL_LV.filter(function (l) { return l[0] !== 'q'; }).forEach(function (l) { b.push(choice('p:' + l[0], l[0].toUpperCase(), '')); });
         } else {
           m = 'Quels kana ?';
           b.push(choice('p:h', 'Hiragana', ''), choice('p:k', 'Katakana', ''), choice('p:hk', 'Les deux', ''));
         }
       } else if (A.step === 'how') {
         m = 'Super ! Et comment tu veux t\'y prendre ?';
-        b.push(choice('h:qcm', 'QCM', 'je choisis la bonne réponse'), choice('h:type', 'Clavier', 'j\'écris la réponse'), choice('h:flash', 'Flashcards', 'je retourne les cartes'), choice('h:draw', 'Tracé', 'je dessine le mot'), choice('h:vary', 'Un peu de tout', 'QCM, clavier, les deux sens', 1));
+        b.push(choice('h:qcm', 'En QCM', ''), choice('h:type', 'Au clavier', ''), choice('h:flash', 'En flashcards', ''), choice('h:draw', 'En tracé', ''), choice('h:vary', 'Un peu de tout', '', 1));
       } else if (A.step === 'dir') {
         m = 'Dans quel sens ?';
-        if (A.src === 'kana') b.push(choice('d:jp2fr', 'あ → a', 'je lis le kana'), choice('d:fr2jp', 'a → あ', 'j\'écris le kana'));
-        else b.push(choice('d:jp2fr', 'Japonais → français', ''), choice('d:fr2jp', 'Français → japonais', ''), choice('d:read', 'Lecture', 'je trouve comment ça se lit'), choice('d:mix', 'Mélangé', 'sens et lecture'));
+        if (A.src === 'kana') b.push(choice('d:jp2fr', 'あ → a', ''), choice('d:fr2jp', 'a → あ', ''));
+        else b.push(choice('d:jp2fr', 'Japonais → français', ''), choice('d:fr2jp', 'Français → japonais', ''), choice('d:read', 'La lecture du kanji', ''), choice('d:mix', 'Sens et lecture mélangés', ''));
       } else if (A.step === 'n') {
         m = 'Combien de questions pour cette série ?';
-        b.push(choice('n:10', '10 questions', 'rapide'), choice('n:20', '20 questions', 'normal'), choice('n:30', '30 questions', 'long'));
+        b.push(choice('n:10', '10 questions', ''), choice('n:20', '20 questions', ''), choice('n:30', '30 questions', ''));
       } else {
-        var what = A.errs ? 'tes erreurs' : A.src === 'due' ? 'les mots à revoir' : A.src === 'kana' ? (A.kn === 'h' ? 'les hiragana' : A.kn === 'k' ? 'les katakana' : 'les kana') : A.src === 'jlpt' ? 'le JLPT ' + A.jl.toUpperCase() : A.surp ? 'un mélange varié' : (A.wks.length ? 'la semaine ' + wkNum(A.wks[0]) : 'ton cours');
+        var what = A.errs ? 'les mots à revoir' : A.src === 'due' ? 'les mots à revoir' : A.src === 'kana' ? (A.kn === 'h' ? 'les hiragana' : A.kn === 'k' ? 'les katakana' : 'les kana') : A.src === 'jlpt' ? 'le JLPT ' + A.jl.toUpperCase() : A.surp ? 'un mélange varié' : (A.wks.length ? 'la semaine ' + wkNum(A.wks[0]) : 'ton cours');
         var how = A.vary ? 'un peu de tout' : ({ qcm: 'en QCM', type: 'au clavier', flash: 'en flashcards', draw: 'en tracé' })[A.mode];
         m = 'Parfait ! On révise ' + what + ', ' + how + ', ' + A.n + ' questions. On y va ?';
         b.push('<button type="button" class="rvgo" data-as="go"><span>C\'est parti</span></button>');
       }
       return { m: m, h: b.join('') };
     }
+    var typeT = null;
+    function typeMsg(el, txt, cat) {
+      clearInterval(typeT); var i = 0, sv = cat.querySelector('.rvcat');
+      if (window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches) { el.textContent = txt; return; }
+      el.textContent = ''; if (sv) sv.classList.add('speak');
+      typeT = setInterval(function () { i += 1; el.textContent = txt.slice(0, i); if (i >= txt.length) { clearInterval(typeT); if (sv) sv.classList.remove('speak'); } }, 24);
+    }
     function paint() {
       if (!root) return; var sc = screen(), msg = root.querySelector('.rvbub'), body = root.querySelector('.rvbody'), cat = root.querySelector('.rvcatw');
-      msg.textContent = sc.m; body.innerHTML = sc.h; body.scrollTop = 0;
+      body.innerHTML = sc.h; body.scrollTop = 0; typeMsg(msg, sc.m, cat);
+      var sv = cat.querySelector('.rvcat'); if (sv) sv.classList.toggle('happy', A.step === 'go');
       root.querySelector('.rvback').hidden = !A.hist.length;
       cat.classList.remove('talk'); void cat.offsetWidth; cat.classList.add('talk');
       var f = body.querySelector('button'); if (f) try { f.focus({ preventScroll: true }); } catch (e) {}
@@ -38210,10 +38239,10 @@ var PAR="";
       var c = { src: 'cours', wks: [], jl: A.jl, kn: A.kn, what: 'vocab', mode: A.mode, dir: A.dir, n: A.n, vary: !!A.vary, ctx: 'word' };
       if (A.src === 'due') c.src = 'due'; else if (A.src === 'jlpt') c.src = 'jlpt'; else if (A.src === 'kana') c.src = 'kana'; else c.wks = A.wks.slice();
       var only = null;
-      if (A.errs) { only = errPool(); if (!only.length) { safe(function () { toast('Plus aucune erreur à corriger : bravo !'); }); return; } }
+      if (A.errs) { only = shuffle(weakPool()); if (!only.length) { safe(function () { toast('Rien à revoir pour l\'instant : bravo !'); }); return; } }
       close(); safe(function () { revStart(c, only); });
     }
-    function close() { if (root && root.parentNode) root.parentNode.removeChild(root); root = null; document.body.classList.remove('rvasopen'); }
+    function close() { clearInterval(typeT); if (root && root.parentNode) root.parentNode.removeChild(root); root = null; document.body.classList.remove('rvasopen'); }
     function open() {
       if (typeof user === 'undefined' || !user || !S) return; close(); reset();
       root = document.createElement('div'); root.className = 'rvas'; root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-label', 'Assistant de révision');
@@ -38223,6 +38252,7 @@ var PAR="";
     }
     document.addEventListener('click', function (e) {
       var o = e.target.closest && e.target.closest('[data-rvas]'); if (o) { e.preventDefault(); open(); return; }
+      var ct = root && e.target.closest && e.target.closest('.rvcatw'); if (ct && root.contains(ct)) { ct.classList.remove('talk'); void ct.offsetWidth; ct.classList.add('talk'); var sv0 = ct.querySelector('.rvcat'); if (sv0) { sv0.classList.add('happy'); setTimeout(function () { if (A && A.step !== 'go') sv0.classList.remove('happy'); }, 1200); } try { sfx('coin'); } catch (er) {} return; }
       var b = root && e.target.closest && e.target.closest('[data-as]'); if (!b || !root || !root.contains(b)) return;
       var v = b.getAttribute('data-as'), k = v.split(':')[0], x = v.slice(k.length + 1);
       try { sfx('coin'); } catch (er) {}
