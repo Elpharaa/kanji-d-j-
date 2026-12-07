@@ -7365,6 +7365,7 @@ body.rvsess #vSession .qcard{touch-action:none;cursor:grab;user-select:none}
 #rvBin{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);transform:translate(-50%,120px);display:flex;align-items:center;gap:10px;padding:12px 22px;border-radius:99px;background:#2c2030;color:#fdf3e6;border:3px solid #c9a24a;font-weight:700;z-index:99990;opacity:0;pointer-events:none;transition:transform .25s,opacity .25s,background .2s}
 #rvBin.on{opacity:1;transform:translate(-50%,0)}#rvBin.hot{background:#e0224f;transform:translate(-50%,-6px) scale(1.08)}
 .rvGhost{position:fixed;left:0;top:0;z-index:99991;pointer-events:none;padding:10px 18px;border-radius:12px;background:#fffdf8;border:3px solid #c9a24a;color:#2c2030;font:700 1.6rem/1 "Noto Serif JP",serif;box-shadow:0 8px 18px rgba(0,0,0,.3);transform:translate(-100px,-100px)}
+.kdfact.hasimg{flex-wrap:wrap}.kdfact .kdfimg{order:-1;flex:1 1 100%;width:100%;height:132px;object-fit:cover;border-radius:12px;border:2px solid #c9a24a;margin-bottom:2px}
 /* v1172 : fil de conversation façon SMS, bulles de BD */
 .rvtop{margin:0 0 4px}.rvcatw{width:112px}
 .rvbody{align-items:stretch;gap:14px;padding:10px 6px 18px}
@@ -28032,6 +28033,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
   }
   function adminRefresh() {
     try { if ($('vHub') && !$('vHub').hidden) renderHub(); } catch (e) { /* ignore */ }
+    try { if (window.__kdFactRedraw) window.__kdFactRedraw(); } catch (e) { /* ignore */ }
     try { if (typeof renderHome === 'function' && !$('vHome').hidden) renderHome(); } catch (e) { /* ignore */ }
     try { if (qv && qv.th === '' && typeof qvRefresh === 'function' && (djSub === 'daily' || djSub === 'jlpt')) qvRefresh(); } catch (e) { /* ignore */ }
     adminPanel();
@@ -28052,7 +28054,9 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
       if (id.indexOf('hist:') === 0) HASS[id] = data; else { ASSETS[id] = data; assetsStore(); } assetsAt = 0; adminRefresh(); toast('Image enregistrée pour tous les joueurs.');
     }).catch(function (e) { toast('Échec de l\'enregistrement : ' + ((e && e.message) || e)); });
   }
+  function factId(t) { var h = 5381, i; t = String(t || ''); for (i = 0; i < t.length; i++) h = ((h * 33) ^ t.charCodeAt(i)) | 0; return 'fact_' + (h >>> 0).toString(36); }
   function adminFmt(id) {
+    if (/^fact_/.test(id)) return { ow: 480, oh: 320, max: 45000, n: 'paysage 3:2, léger' };
     if (/^pi_/.test(id)) return { ow: 480, oh: 640, max: 120000, n: 'portrait 3:4' };
     return { ow: 720, oh: 480, max: 120000, n: 'paysage 3:2' };
   }
@@ -30157,8 +30161,23 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
     });
     return h;
   }
+  var FADM = null, FADMTRY = false, FCATS = { histoire: 'Histoire', culture: 'Culture', nature: 'Nature', 'langue': 'Langue', 'société': 'Société', cuisine: 'Cuisine', tech: 'Technologie', actu: 'Actualité' };
+  function adminFactsHTML() {
+    if (!FADM) { if (!FADMTRY) { FADMTRY = true; fetch('data/faits.json').then(function (r) { return r.json(); }).then(function (j) { FADM = j; adminPanel(); }).catch(function () { FADMTRY = false; }); } return '<h4 class="admh">Saviez-vous ?</h4><p class="small muted">Chargement des faits…</p>'; }
+    var h = '<h4 class="admh">Saviez-vous ? : images</h4><p class="small muted">Une image par fait, affichée au-dessus du texte sur l\'accueil pour tous les joueurs. Elle est réduite à environ 45 Ko : garde-les légères.</p>', cats = {}, tot = 0;
+    FADM.forEach(function (f) { (cats[f.c] = cats[f.c] || []).push(f); });
+    Object.keys(cats).forEach(function (c) {
+      var n = cats[c].filter(function (f) { return ASSETS[factId(f.t)]; }).length; tot += n;
+      h += '<details class="admcat" data-cdk="fait-' + esc(c) + '"' + (admCardOpen['fait-' + c] ? ' open' : '') + '><summary>' + esc(FCATS[c] || c) + ' (' + cats[c].length + ')' + (n ? ' · ' + n + ' image' + (n > 1 ? 's' : '') : '') + '</summary>' + cats[c].map(function (f) {
+        var id = factId(f.t), a = ASSETS[id], t = f.t.replace(/^Actu · /, ''); t = t.length > 60 ? t.slice(0, 58) + '…' : t;
+        return '<div class="admrow"><span class="admth">' + (a ? '<img src="' + esc(a) + '" alt="">' : '·') + '</span><b>' + esc(t) + '</b><button type="button" class="btn" data-adminimg="' + id + '" aria-label="Image de ce fait">📷 ' + (a ? 'Changer' : 'Importer') + '</button>' + (a ? '<button type="button" class="btn" data-admindel="' + id + '" aria-label="Retirer l\'image">✕</button>' : '') + '</div>';
+      }).join('') + '</details>';
+    });
+    return h;
+  }
   var _adminPanel0 = adminPanel;
-  adminPanel = function () { _adminPanel0(); var det = $('adminAcc'); if (!det || !isAdmin() || !$('adminBody')) return; $('adminBody').innerHTML = adminCardsHTML(); };
+  adminPanel = function () { _adminPanel0(); var det = $('adminAcc'); if (!det || !isAdmin() || !$('adminBody')) return; $('adminBody').innerHTML = adminCardsHTML() + adminFactsHTML(); };
+  window.__kdFactId = factId;
   document.addEventListener('toggle', function (e) { var d = e.target; if (d && d.classList && d.classList.contains('admcat')) admCardOpen[d.getAttribute('data-cdk')] = d.open; }, true);
   function cdcDraw() {
     var c = cdcrop; if (!c) return;
@@ -32367,7 +32386,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
   document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('#btnSetLvl')) lvPickOpen(function () { renderSettings(); }); });
   function setJlSync() {
     var h = $('setJl'); if (!h || !S) return; var cur = S.flJl || '';
-    h.innerHTML = [['', 'Mes cours']].concat(JL_LV.filter(function (l) { return l[0] !== 'q'; }).map(function (l) { return [l[0], l[0].toUpperCase() + '<small>' + l[1].split(' · ')[1] + '</small>']; })).map(function (l) { return '<button type="button" class="rvchip' + (cur === l[0] ? ' on' : '') + '" data-setjl="' + l[0] + '" aria-pressed="' + (cur === l[0]) + '">' + esc(l[1]) + '</button>'; }).join('');
+    h.innerHTML = [['', 'Mes cours']].concat(JL_LV.filter(function (l) { return l[0] !== 'q'; }).map(function (l) { return [l[0], l[0].toUpperCase() + '<small>' + l[1].split(' · ')[1] + '</small>']; })).map(function (l) { return '<button type="button" class="rvchip' + (cur === l[0] ? ' on' : '') + '" data-setjl="' + l[0] + '" aria-pressed="' + (cur === l[0]) + '">' + l[1] + '</button>'; }).join('');
   }
   document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('#setJl [data-setjl]'); if (!b || !S) return; S.flJl = b.getAttribute('data-setjl'); S.flTh = ''; S.kSel = []; S.kSelJ = []; persist(); setJlSync(); toast(S.flJl ? 'Niveau JLPT : ' + S.flJl.toUpperCase() : 'Retour à mes cours'); });
   function uiSync() { var v = $('vSettings'); if (v) v.classList.toggle('setsimple', uiSimple()); [].forEach.call(document.querySelectorAll('#setMode [data-ui]'), function (b) { var on = (b.getAttribute('data-ui') === 'simple') === uiSimple(); b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }); }
@@ -35549,7 +35568,7 @@ AIによる自動翻訳の精度は、この数年で飛躍的に高まった。
   });
 
   /* ===== v353 : installer l'application + mises à jour automatiques ===== */
-  var APP_V = 'v1185', pwaEv = null, pwaChecked = 0;
+  var APP_V = 'v1187', pwaEv = null, pwaChecked = 0;
   function pwaStandalone() { try { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (e) { return false; } }
   function pwaIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
   function pwaSync() { var b = document.querySelector('.pwalink'); if (b) b.hidden = pwaStandalone(); }
@@ -38460,8 +38479,10 @@ var PAR="";
     }
     function draw() {
       var host = document.getElementById('kdFact'), f = FACTS && FACTS[idx]; if (!host || !f) return;
-      host.innerHTML = '<div class="kdfact"><b class="kdfk" aria-hidden="true">' + esc(f.k) + '</b><div class="kdfb"><div class="kdfh"><span>Saviez-vous ?</span><em class="kdfc">' + esc(CATS[f.c] || f.c) + '</em></div><p>' + esc(f.t.replace(/^Actu · /, '')) + '</p></div><button type="button" class="kdfn" data-kdfact="1" aria-label="Un autre fait">↻</button></div>';
+      var fim = null; try { fim = window.__kdFactId && ASSETS[window.__kdFactId(f.t)]; } catch (e) {}
+      host.innerHTML = '<div class="kdfact' + (fim ? ' hasimg' : '') + '">' + (fim ? '<img class="kdfimg" src="' + esc(fim) + '" alt="" decoding="async">' : '') + '<b class="kdfk" aria-hidden="true">' + esc(f.k) + '</b><div class="kdfb"><div class="kdfh"><span>Saviez-vous ?</span><em class="kdfc">' + esc(CATS[f.c] || f.c) + '</em></div><p>' + esc(f.t.replace(/^Actu · /, '')) + '</p></div><button type="button" class="kdfn" data-kdfact="1" aria-label="Un autre fait">↻</button></div>';
     }
+    window.__kdFactRedraw = function () { try { draw(); } catch (e) {} };
     function dcTabs() {
       try {
         var bar = document.querySelector('#vHome .dcmode'); if (!bar || bar.querySelector('[data-hubkana]')) return;
