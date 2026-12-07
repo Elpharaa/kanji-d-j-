@@ -8787,5 +8787,284 @@
 "dossier": [
 "shinto-bornes"
 ]
+},
+{
+"id": "temizu",
+"type": "concept",
+"nom": "Temizu (purification des mains et de la bouche)",
+"kanji": "手水",
+"lecture": "ちょうず / てみず",
+"dates": "rite actuel, héritier du misogi",
+"epoque": "yayoi",
+"alias": [
+"temizu",
+"Temizu",
+"手水",
+"chōzuya",
+"手水舎",
+"hishaku",
+"柄杓"
+],
+"resume": "Petit rite de purification à l'entrée d'un sanctuaire : on se lave les mains et la bouche avant de s'approcher des kami. Il se fait à la fontaine appelée chōzuya (手水舎).",
+"points": [
+"Version simplifiée du misogi : au lieu de se baigner dans une rivière ou la mer, on se rince avec un peu d'eau.",
+"Gestes habituels : prendre la louche (hishaku) de la main droite, rincer la main gauche, puis la droite ; verser un peu d'eau dans la main gauche pour se rincer la bouche (sans toucher la louche avec les lèvres) ; rincer encore la main gauche ; puis relever la louche pour que le reste de l'eau coule le long du manche et la nettoie.",
+"On n'utilise qu'une seule louche d'eau pour tout cela. Certains sanctuaires ont supprimé les louches ces dernières années (hygiène).",
+"Les temples bouddhiques ont parfois aussi une fontaine de ce type, mais le rite est surtout lié aux sanctuaires."
+],
+"voir": [
+"misogi",
+"harae",
+"torii",
+"shinto"
+]
+},
+{
+"id": "ema",
+"type": "concept",
+"nom": "Ema (plaquette de vœux)",
+"kanji": "絵馬",
+"lecture": "えま",
+"dates": "depuis l'Antiquité",
+"epoque": "yayoi",
+"alias": [
+"ema",
+"Ema",
+"絵馬"
+],
+"resume": "Petite plaquette de bois sur laquelle on écrit un vœu, puis qu'on accroche dans l'enceinte d'un sanctuaire pour qu'il parvienne au kami.",
+"points": [
+"Le nom signifie « image (絵) de cheval (馬) ». À l'origine, on offrait un vrai cheval aux kami, considéré comme leur monture. Cet usage coûtait cher : on l'a remplacé par un cheval de bois, puis par un dessin sur une planchette.",
+"Aujourd'hui, le dessin change selon le sanctuaire (animal du zodiaque de l'année, motif du sanctuaire…). On écrit son vœu (réussite à un examen, santé, amour, voyage sans accident) et son nom, puis on l'accroche sur un support prévu.",
+"Les ema sont particulièrement nombreux dans les sanctuaires dédiés à Sugawara no Michizane (Tenmangū), kami des études, au moment des examens.",
+"Les sanctuaires brûlent généralement les ema accumulés lors d'un rite de fin d'année."
+],
+"voir": [
+"shinto",
+"harae",
+"torii"
+]
+},
+{
+"id": "shimenawa",
+"type": "concept",
+"nom": "Shimenawa (corde sacrée)",
+"kanji": "注連縄",
+"lecture": "しめなわ",
+"dates": "rite ancien, toujours pratiqué",
+"epoque": "yayoi",
+"alias": [
+"shimenawa",
+"Shimenawa",
+"注連縄",
+"しめ縄",
+"shimekazari"
+],
+"resume": "Corde de paille de riz tressée qui marque un espace, un arbre ou un rocher comme sacré. Elle sépare l'espace ordinaire de celui du kami et protège des influences mauvaises.",
+"points": [
+"Tendue devant un sanctuaire, au-dessus d'un torii, ou enroulée autour d'un arbre (shinboku) ou d'un rocher.",
+"Elle porte des bandes de papier blanc plié en zigzag (shide).",
+"Mythe : après la sortie d'Amaterasu de la grotte, les dieux tendent une corde derrière elle pour l'empêcher d'y retourner.",
+"En fin d'année, on suspend de petites versions (shimekazari) aux portes des maisons. Les lutteurs de sumō de rang yokozuna portent une ceinture de même type."
+],
+"voir": [
+"shide",
+"torii",
+"amaterasu",
+"shinto"
+]
+},
+{
+"id": "shide",
+"type": "concept",
+"nom": "Shide (papiers en zigzag)",
+"kanji": "紙垂",
+"lecture": "しで",
+"dates": "rite ancien, toujours pratiqué",
+"epoque": "yayoi",
+"alias": [
+"shide",
+"Shide",
+"紙垂",
+"ōnusa",
+"大麻"
+],
+"resume": "Bandes de papier blanc découpé et plié en zigzag, accrochées aux cordes shimenawa. Le blanc marque la pureté et la présence possible d'un kami.",
+"points": [
+"On les voit sur les shimenawa, sur les rameaux offerts aux kami (tamagushi) et sur le bâton du prêtre (ōnusa) qu'il agite pour le harae.",
+"Leur forme en zigzag est traditionnelle ; elle suit des règles de pliage, transmises dans les sanctuaires.",
+"Elles indiquent un lieu purifié et réservé aux kami."
+],
+"voir": [
+"shimenawa",
+"harae",
+"torii"
+]
+},
+{
+"id": "harae",
+"type": "concept",
+"nom": "Harae (purification)",
+"kanji": "祓",
+"lecture": "はらえ",
+"dates": "rite ancien, toujours pratiqué",
+"epoque": "yayoi",
+"alias": [
+"harae",
+"Harae",
+"祓",
+"ōharae",
+"大祓"
+],
+"resume": "Rite shintō qui chasse les souillures (kegare) avant une cérémonie ou à des moments clés de l'année.",
+"points": [
+"Le prêtre agite un bâton orné de papier (ōnusa) et récite une formule (norito).",
+"Deux grandes cérémonies nationales (ōharae) ont lieu le 30 juin et le 31 décembre, pour effacer les souillures des six mois écoulés.",
+"Le harae est souvent la première étape d'un rite : mariage, bénédiction d'un chantier, offrande aux kami.",
+"Le misogi (par l'eau) en est une forme particulière."
+],
+"voir": [
+"misogi",
+"kegare",
+"temizu",
+"shide"
+]
+},
+{
+"id": "misogi",
+"type": "concept",
+"nom": "Misogi (purification par l'eau)",
+"kanji": "禊",
+"lecture": "みそぎ",
+"dates": "rite ancien, toujours pratiqué",
+"epoque": "yayoi",
+"alias": [
+"misogi",
+"Misogi",
+"禊"
+],
+"resume": "Purification du corps par l'eau (mer, rivière, cascade) pour effacer les souillures avant d'approcher les kami.",
+"points": [
+"Mythe : revenu du royaume des morts, Izanagi se purifie dans une rivière ; Amaterasu, Tsukuyomi et Susanoo naissent de ce bain (Kojiki).",
+"Pratique : bain en vêtements blancs, parfois en plein hiver, ou sous une cascade, dans certains sanctuaires et groupes de pratique.",
+"Au quotidien, le temizu à l'entrée d'un sanctuaire en est la version simplifiée."
+],
+"voir": [
+"harae",
+"temizu",
+"kojiki",
+"amaterasu"
+]
+},
+{
+"id": "kegare",
+"type": "concept",
+"nom": "Kegare (souillure)",
+"kanji": "穢れ",
+"lecture": "けがれ",
+"dates": "notion ancienne",
+"epoque": "yayoi",
+"alias": [
+"kegare",
+"Kegare",
+"穢れ"
+],
+"resume": "Souillure rituelle : état causé par la mort, la maladie, le sang ou le malheur, qui empêche d'approcher les kami tant qu'on ne s'est pas purifié.",
+"points": [
+"Ce n'est pas un péché ou une faute morale : c'est un état temporaire qu'on peut effacer par un rite.",
+"Les rites de purification (harae, misogi, temizu) servent à l'écarter.",
+"La notion a aussi été utilisée pour exclure certains groupes (personnes liées à la mort ou au sang), un sujet historique sensible."
+],
+"voir": [
+"harae",
+"misogi",
+"temizu",
+"shinto"
+]
+},
+{
+"id": "honden",
+"type": "concept",
+"nom": "Honden (bâtiment principal du sanctuaire)",
+"kanji": "本殿",
+"lecture": "ほんでん",
+"dates": "depuis l'Antiquité",
+"epoque": "yayoi",
+"alias": [
+"honden",
+"Honden",
+"本殿",
+"shintai",
+"神体",
+"haiden",
+"拝殿"
+],
+"resume": "Bâtiment le plus sacré d'un sanctuaire, où repose le shintai, objet dans lequel le kami est censé résider. Il est en général fermé au public.",
+"points": [
+"Le shintai est souvent un miroir, une épée ou un joyau ; il est caché dans le honden.",
+"Les fidèles prient devant la salle de culte (haiden), qui précède le honden.",
+"Certains sanctuaires très anciens n'ont pas de honden : l'objet du culte est une montagne ou un arbre (Miwa).",
+"Les bâtiments permanents se généralisent avec les modèles continentaux ; l'origine des plus anciens sanctuaires fait débat."
+],
+"voir": [
+"torii",
+"shimenawa",
+"ise",
+"shinto"
+]
+},
+{
+"id": "torii",
+"type": "concept",
+"nom": "Torii (portail de sanctuaire)",
+"kanji": "鳥居",
+"lecture": "とりい",
+"dates": "depuis l'Antiquité",
+"epoque": "yayoi",
+"alias": [
+"torii",
+"Torii",
+"鳥居"
+],
+"resume": "Portail à deux piliers et deux traverses qui marque l'entrée d'un sanctuaire : il sépare l'espace ordinaire de l'espace sacré.",
+"points": [
+"Il est souvent rouge vermillon, mais peut aussi être en bois nu ou en pierre.",
+"On s'incline avant de le franchir et, traditionnellement, on évite de marcher au centre du chemin, réservé aux kami.",
+"L'origine du mot et de la forme est discutée (rapport possible avec le mot « oiseau » : tori).",
+"Exemple célèbre : le torii « flottant » du sanctuaire Itsukushima (Miyajima)."
+],
+"voir": [
+"shimenawa",
+"temizu",
+"honden",
+"shinto"
+]
+},
+{
+"id": "matsuri",
+"type": "concept",
+"nom": "Matsuri (fête de sanctuaire)",
+"kanji": "祭",
+"lecture": "まつり",
+"dates": "depuis l'Antiquité",
+"epoque": "yayoi",
+"alias": [
+"matsuri",
+"Matsuri",
+"mikoshi",
+"神輿"
+],
+"resume": "Fête d'un sanctuaire : on honore le kami par des offrandes, des rites, des processions et des réjouissances de la communauté.",
+"points": [
+"Offrandes (riz, saké, poisson, sel), prières, musiques et danses sacrées (kagura).",
+"Le kami est parfois promené dans la ville dans un palanquin portatif (mikoshi) porté par des fidèles.",
+"Il en existe des milliers, locaux ou très célèbres, comme le Gion matsuri de Kyōto (juillet), né au IXe siècle pour apaiser les épidémies.",
+"Le matsuri suit le rythme des saisons : printemps (demande de bonnes récoltes), automne (remerciements)."
+],
+"voir": [
+"harae",
+"honden",
+"shinto"
+]
 }
 ]

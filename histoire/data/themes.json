@@ -17,6 +17,8 @@
 "Le sanctuaire (jinja) est marqué à son entrée par un portique (torii), qui sépare le monde ordinaire de l'espace sacré. Au fond se trouve le honden (本殿, « salle principale »), le bâtiment le plus sacré : c'est là que repose le shintai, l'objet (souvent un miroir) dans lequel le kami est censé résider. Il est généralement fermé au public ; les fidèles prient devant la salle de culte (haiden) qui le précède. Certains sanctuaires très anciens n'ont pas de honden et honorent directement une montagne ou un arbre. Le Grand sanctuaire d'Ise (Amaterasu) est reconstruit tous les vingt ans.",
 "Autre signe de l'espace sacré : la corde de paille de riz tressée (shimenawa, 注連縄). Tendue devant un sanctuaire ou au-dessus d'un torii, elle marque la frontière entre l'espace ordinaire et l'espace réservé au kami, et protège contre les mauvaises influences. On l'enroule aussi autour d'un arbre ou d'un rocher sacrés (shinboku pour un arbre), ce qui les désigne comme des lieux où réside un kami. À la fin de l'année, on en suspend des versions plus petites aux portes des maisons (shimekazari).",
 "Les petits papiers blancs découpés et pliés en zigzag qui pendent de la corde s'appellent des shide (紙垂). Le blanc est la couleur de la pureté : ils signalent un lieu purifié, où un kami est présent ou peut descendre. On retrouve les mêmes papiers sur le bâton du prêtre pour le harae (ōnusa), sur les rameaux offerts aux kami et sur la ceinture des lutteurs de sumō de rang yokozuna, qui porte une corde semblable.",
+"Avant d'entrer dans un sanctuaire, on pratique le temizu (手水) : à la fontaine (chōzuya), on se rince la main gauche, la main droite, puis la bouche avec l'eau d'une louche (hishaku), avant de nettoyer le manche. C'est la version rapide du misogi : on se purifie avant de s'approcher du kami.",
+"Beaucoup de visiteurs écrivent un vœu sur un ema (絵馬), plaquette de bois qu'on accroche dans le sanctuaire. Le nom signifie « image de cheval » : autrefois, on offrait un vrai cheval aux kami, considéré comme leur monture ; l'offrande a été remplacée par un cheval de bois, puis par un dessin sur une planchette. Aujourd'hui, on y écrit sa demande (examen, santé, amour) et son nom, et le sanctuaire les brûle en fin d'année.",
 "Le shintō évolue avec le temps. Son lien avec la nature (bois sacrés, montagnes, arbres) est ancien, mais l'idée d'un shintō « religion de la nature » s'est surtout affirmée au XXe siècle, après les destructions de bois sacrés provoquées par la fusion des sanctuaires (à partir de 1906) puis avec les préoccupations écologiques récentes.",
 "Le mot « shintō » (« voie des kami ») sert d'abord à distinguer ces cultes du bouddhisme. Les historiens discutent de la date à partir de laquelle on peut parler de « shintō » comme d'une religion : les cultes des kami sont anciens, mais le mot et l'idée d'une religion indépendante sont plus tardifs (voir le dossier « Le shintō : de quand date-t-il ? », lien plus bas sur cette page)."
 ]
@@ -146,6 +148,36 @@
 "ōnusa",
 "大麻",
 "bâton orné de papier ou de chanvre agité par le prêtre pour la purification (harae)"
+],
+[
+"temizu",
+"手水",
+"lavage rituel des mains et de la bouche à l'entrée du sanctuaire"
+],
+[
+"chōzuya",
+"手水舎",
+"fontaine du temizu"
+],
+[
+"hishaku",
+"柄杓",
+"louche en bois ou en bambou pour le temizu"
+],
+[
+"ema",
+"絵馬",
+"plaquette de bois où l'on écrit un vœu ; « image de cheval »"
+],
+[
+"shintai",
+"神体",
+"objet sacré (miroir, épée…) où le kami est censé résider"
+],
+[
+"haiden",
+"拝殿",
+"salle de culte devant laquelle on prie, en avant du honden"
 ]
 ],
 "dossiers": [
