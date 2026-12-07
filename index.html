@@ -7372,6 +7372,12 @@ body.rvsess #vSession .qcard{touch-action:none;cursor:grab;user-select:none}
 .rvGhost{position:fixed;left:0;top:0;z-index:99991;pointer-events:none;padding:10px 18px;border-radius:12px;background:#fffdf8;border:3px solid #c9a24a;color:#2c2030;font:700 1.6rem/1 "Noto Serif JP",serif;box-shadow:0 8px 18px rgba(0,0,0,.3);transform:translate(-100px,-100px)}
 .kdfact.hasimg{flex-wrap:wrap}.kdfact .kdfimg{order:-1;flex:1 1 100%;width:100%;height:132px;object-fit:cover;border-radius:12px;border:2px solid #c9a24a;margin-bottom:2px}
 .kmxn1{display:flex;align-items:center;gap:12px;margin:12px 0 4px}.kmxn1 .knc{flex:none}.kmxn1 span{font-size:.85rem;color:#7a5a6a}
+/* v1196 : lisibilité */
+body.rvsess #testCheer{display:none !important}
+.wrlab{color:#2c2452 !important;font-weight:800;font-size:.95rem !important;letter-spacing:.06em}
+
+.nvbar{background:#fbf3de !important;box-shadow:0 6px 8px -4px rgba(251,243,222,.95),0 1px 0 rgba(201,162,74,.35)}
+.kdl{font-size:10.5px !important;letter-spacing:-.1px}
 /* v1172 : fil de conversation façon SMS, bulles de BD */
 .rvtop{margin:0 0 4px}.rvcatw{width:112px}
 .rvbody{align-items:stretch;gap:14px;padding:10px 6px 18px}
@@ -22851,7 +22857,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
   /* ordre des traits dans le mode Tracé : animation du kanji, sous la zone de tracé (dévoile la réponse : sans points) */
   function wrOrdBtns(it) {
     var cs = Array.from(it.mot || '').filter(function (c, i, a) { return typeof STROKES === 'object' && STROKES[c] && a.indexOf(c) === i; }); if (!cs.length) return '';
-    return '<div class="wrord" id="wrOrd"><div class="swmulti" style="justify-content:center;align-items:center">' + (cs.length > 1 ? '<span class="small muted">Ordre des traits :</span>' + cs.map(function (c) { return '<button type="button" class="btn wrordb wrordk" data-w="ord:' + esc(c) + '" aria-label="Ordre des traits de ' + esc(c) + '">' + esc(c) + '</button>'; }).join('') : '<button type="button" class="btn wrordb" data-w="ord:' + esc(cs[0]) + '">Ordre des traits</button>') + '</div><div class="swhost" id="wrSwHost"></div></div>';
+    return '<div class="wrord" id="wrOrd"><div class="swmulti" style="justify-content:center;align-items:center">' + (cs.length > 1 ? '<span class="small muted">Voir comment tracer :</span>' + cs.map(function (c) { return '<button type="button" class="btn wrordb wrordk" data-w="ord:' + esc(c) + '" aria-label="Ordre des traits de ' + esc(c) + '">' + esc(c) + '</button>'; }).join('') : '<button type="button" class="btn wrordb" data-w="ord:' + esc(cs[0]) + '">Ordre des traits</button>') + '</div><div class="swhost" id="wrSwHost"></div></div>';
   }
   function wrOrder(ch) {
     var host = $('wrSwHost'); if (!host) return;
@@ -22870,8 +22876,8 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
     $('stageInfo').textContent = (sess.review ? 'Révision du tracé · ' : 'Écriture libre · ') + (sess.i + 1) + ' / ' + sess.items.length + ' · réussis ' + sess.ok;
     $('stage').innerHTML = '<div class="wrbox"><p class="wrlab">' + (it.kind === 'kanji' ? 'Écris le kanji qui se lit' : (it.lab || 'Écris le mot qui se lit')) + '</p><div class="wrread' + (it.kind === 'kanji' ? ' kj' : '') + '">' + esc(it.read) + '</div>' +
       '<div class="wrpad" id="wrPad" style="width:' + pw + 'px;height:' + cs + 'px"><canvas id="wrBg"></canvas><canvas id="wrCv" aria-label="Zone de tracé"></canvas></div>' +
-      '<p class="wrmsg" id="wrMsg" role="status">Trace au doigt, dans les cases. La forme compte, pas l\'ordre des traits.</p>' +
-      '<div class="row wrbtns" id="wrBtns"><button class="btn" type="button" data-w="undo">↶ Trait</button><button class="btn" type="button" data-w="clear">Effacer</button><button class="btn primary" type="button" data-w="check">Vérifier</button></div>' +
+      '<p class="wrmsg" id="wrMsg" role="status">' + (S && S.wrStrict ? 'Trace au doigt, dans les cases, <b>trait par trait dans le bon ordre</b> et le bon sens.' : 'Trace au doigt, dans les cases. La forme compte, pas l\'ordre des traits.') + '</p>' +
+      '<div class="row wrbtns" id="wrBtns"><button class="btn" type="button" data-w="undo">↶ Annuler</button><button class="btn" type="button" data-w="clear">Effacer</button><button class="btn primary" type="button" data-w="check">Vérifier</button></div>' +
       '<button class="btn wrrev" type="button" data-w="reveal" id="wrRev">Voir la réponse</button>' + wrOrdBtns(it) + '<div class="wrgr" id="wrGr"></div></div>';
     wrSetup(); wrDrawBg(false);
   }
@@ -22950,7 +22956,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
     var wlab = wsrsAuto(it.key, false); persist();
     var m = $('wrMsg'); m.className = 'wrmsg bad'; m.innerHTML = 'Réponse : ' + wrAnswerHTML(it) + '<br><small>Efface ton tracé si tu veux, recopie le modèle rouge pour t\'en souvenir, puis passe au suivant.</small>'; wrEnd(wlab);
     sess.modelHidden = false;
-    $('wrBtns').innerHTML = '<button class="btn" type="button" data-w="undo">↶ Trait</button><button class="btn" type="button" data-w="clear">Effacer</button><button class="btn" type="button" data-w="model" id="wrModelBtn">Cacher le modèle</button><button class="btn primary" type="button" data-w="check">Vérifier</button>';
+    $('wrBtns').innerHTML = '<button class="btn" type="button" data-w="undo">↶ Annuler</button><button class="btn" type="button" data-w="clear">Effacer</button><button class="btn" type="button" data-w="model" id="wrModelBtn">Cacher le modèle</button><button class="btn primary" type="button" data-w="check">Vérifier</button>';
   }
   /* entraînement après « Voir la réponse » : pas de points, juste un retour sur le tracé (modèle visible ou caché) */
   function wrPractice() {
@@ -35580,7 +35586,7 @@ AIによる自動翻訳の精度は、この数年で飛躍的に高まった。
   });
 
   /* ===== v353 : installer l'application + mises à jour automatiques ===== */
-  var APP_V = 'v1195', pwaEv = null, pwaChecked = 0;
+  var APP_V = 'v1197', pwaEv = null, pwaChecked = 0;
   function pwaStandalone() { try { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (e) { return false; } }
   function pwaIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
   function pwaSync() { var b = document.querySelector('.pwalink'); if (b) b.hidden = pwaStandalone(); }
@@ -38293,6 +38299,7 @@ var PAR="";
         if (lastOk) b.push(choice('w:last', 'Comme la dernière fois', '', 1));
         if (wn) b.push(choice('w:err', 'Ce que je dois revoir', '', !lastOk));
         b.push(choice('w:cours', 'Mon cours', ''));
+        b.push(choice('w:trace', 'M\'entraîner au tracé', ''));
         b.push(choice('w:jlpt', 'Le JLPT', ''));
         b.push(choice('w:kana', 'Hiragana et katakana', ''));
       } else if (A.step === 'yr') {
@@ -38364,8 +38371,9 @@ var PAR="";
         var st = order[i];
         if ((st === 'yr' || st === 'sem') && A.src !== 'cours') continue;
         if (st === 'part' && (A.src === 'err' || A.src === 'due' || A.surp)) continue;
+        if (st === 'how' && A.pre) continue;
         if (st === 'strk' && (A.mode !== 'draw' || A.vary)) continue;
-        if (st === 'ctx' && A.src === 'kana') continue;
+        if (st === 'ctx' && (A.src === 'kana' || A.mode === 'draw')) continue;
         if (st === 'dir' && (A.vary || A.mode === 'flash' && false)) continue;
         return st;
       }
@@ -38478,14 +38486,15 @@ var PAR="";
       }
       if (k === 'w') {
         A.errs = x === 'err'; A.surp = x === 'surp'; A.src = x === 'err' ? 'err' : x;
+        if (x === 'trace') { A.src = 'cours'; A.pre = 'draw'; A.mode = 'draw'; A.vary = false; go('yr'); return; }
         if (x === 'surp') { A.src = dueN() ? 'due' : 'cours'; A.vary = true; A.mode = 'qcm'; A.n = 10; go('go'); return; }
         go(nextAfter('what'));
       } else if (k === 'y') { A.yr = x; go('sem');
       } else if (k === 's') { A.lv = x; go('part');
-      } else if (k === 'wk') { A.wks = x.split(',').map(Number); go('how');
+      } else if (k === 'wk') { A.wks = x.split(',').map(Number); go(nextAfter('part'));
       } else if (k === 'p') {
         if (A.src === 'cours') A.wks = x === 'all' ? safe(function () { return lvWeeks(A.lv); }, []) : [isNaN(+x) ? x : +x]; else if (A.src === 'jlpt') A.jl = x; else A.kn = x;
-        go('how');
+        go(nextAfter('part'));
       } else if (k === 'h') {
         if (x === 'vary') { A.vary = true; A.mode = 'qcm'; go(nextAfter('dir')); } else { A.vary = false; A.mode = x; go(nextAfter('how')); }
       } else if (k === 'd') { A.dir = x; if (A.src === 'kana' && x === 'fr2jp' && A.mode === 'type') A.mode = 'draw'; go(nextAfter('dir')); }
