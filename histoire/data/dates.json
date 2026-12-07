@@ -1,0 +1,336 @@
+{
+"topics": [
+{
+"id": "shinto",
+"nom": "Le shintō",
+"kanji": "神",
+"desc": "Des cultes anciens au shintō d'État et à Yasukuni",
+"dossiers": [],
+"fiches": [],
+"fichetag": "shinto-bornes"
+},
+{
+"id": "religions",
+"nom": "Les religions",
+"kanji": "宗",
+"desc": "Shintō, bouddhisme, christianisme",
+"dossiers": [
+"bouddhisme-yamato",
+"nara-grand-bouddha",
+"zen",
+"namban",
+"shotoku"
+],
+"fiches": [
+"shotoku",
+"shinran",
+"kukai",
+"saicho",
+"honen",
+"nichiren",
+"dogen",
+"eisai",
+"xavier"
+],
+"fichetag": "shinto-bornes"
+}
+],
+"items": [
+{
+"q": "Selon la tradition, première reconstruction du Grand sanctuaire d'Ise, sous l'impératrice Jitō",
+"a": "690",
+"ep": "asuka",
+"topics": [
+"shinto",
+"religions"
+],
+"note": "Date traditionnelle du premier shikinen sengū : Ise est ensuite reconstruit tous les vingt ans."
+},
+{
+"q": "Code de Taihō : le Jingikan, bureau des affaires des kami, est placé à côté du Conseil d'État",
+"a": "701",
+"ep": "asuka",
+"topics": [
+"shinto",
+"religions"
+],
+"note": "Le Jingikan organise les rites d'État et tient la liste des sanctuaires.",
+"only": true
+},
+{
+"q": "Compilation du Kojiki, qui rassemble les mythes des kami",
+"a": "712",
+"ep": "nara",
+"topics": [
+"shinto",
+"religions"
+],
+"note": "Avec le Nihon shoki, c'est la source écrite principale sur les kami.",
+"only": true
+},
+{
+"q": "Compilation du Nihon shoki, où le mot « shintō » apparaît trois fois",
+"a": "720",
+"ep": "nara",
+"topics": [
+"shinto",
+"religions"
+],
+"note": "Le mot y désigne le culte des kami face à la « Loi du Bouddha ».",
+"only": true
+},
+{
+"q": "Achèvement de l'Engishiki, qui liste les sanctuaires officiels",
+"a": "927",
+"ep": "heian",
+"topics": [
+"shinto",
+"religions"
+],
+"note": "Appliqué à partir de 967. Il recense plus de 2 800 sanctuaires."
+},
+{
+"q": "Décrets de séparation des kami et des bouddhas (shinbutsu bunri)",
+"a": "1868",
+"ep": "meiji",
+"topics": [
+"shinto",
+"religions"
+],
+"note": "Début de la séparation forcée ; destructions de temples dans certaines régions."
+},
+{
+"q": "Fondation du sanctuaire Yasukuni, d'abord appelé Tōkyō Shōkonsha",
+"a": "1869",
+"ep": "meiji",
+"topics": [
+"shinto",
+"religions"
+],
+"note": "Il honore les morts de guerre."
+},
+{
+"q": "Le Jingikan, rétabli en 1868, est remplacé par un ministère des Rites",
+"a": "1871",
+"ep": "meiji",
+"topics": [
+"shinto",
+"religions"
+],
+"note": "Fin de l'ancien Bureau des kami (701)."
+},
+{
+"q": "Les prêtres de sanctuaires n'ont plus le droit d'enseigner : séparation entre sanctuaires et « sectes shintō »",
+"a": "1882",
+"ep": "meiji",
+"topics": [
+"shinto",
+"religions"
+],
+"note": "Les sanctuaires sont présentés comme non religieux (rites civiques)."
+},
+{
+"q": "Rescrit impérial sur l'éducation",
+"a": "1890",
+"ep": "meiji",
+"topics": [
+"shinto",
+"religions"
+],
+"note": "Base de l'enseignement moral centré sur l'empereur."
+},
+{
+"q": "Début de la politique de fusion des sanctuaires (jinja gōshi)",
+"a": "1906",
+"ep": "meiji",
+"topics": [
+"shinto",
+"religions"
+],
+"note": "Des dizaines de milliers de petits sanctuaires disparaissent, avec leurs bois ; Minakata Kumagusu proteste."
+},
+{
+"q": "Consécration du sanctuaire Meiji Jingū, au milieu d'une forêt plantée de main d'homme",
+"a": "1920",
+"ep": "taisho",
+"topics": [
+"shinto",
+"religions"
+],
+"note": "La forêt a été plantée à partir de 1915, avec des arbres venus de tout le pays."
+},
+{
+"q": "Publication du Kokutai no hongi, manuel de l'idéologie impériale",
+"a": "1937",
+"ep": "showa",
+"topics": [
+"shinto",
+"religions"
+],
+"note": "Il fait de la doctrine du kokutai un devoir national."
+},
+{
+"q": "Directive des Alliés qui met fin au shintō d'État",
+"a": "1945",
+"ep": "showa",
+"topics": [
+"shinto",
+"religions"
+],
+"note": "Directive du 15 décembre 1945 : plus de soutien public ni de dogme officiel."
+},
+{
+"q": "Déclaration de l'empereur qui renonce à sa nature divine",
+"a": "1946",
+"ep": "showa",
+"topics": [
+"shinto",
+"religions"
+],
+"note": "Prononcée le 1er janvier 1946."
+},
+{
+"q": "Des criminels de guerre de classe A sont intronisés à Yasukuni",
+"a": "1978",
+"ep": "showa",
+"topics": [
+"shinto",
+"religions"
+],
+"note": "Source de tensions avec la Chine et la Corée du Sud."
+},
+{
+"q": "Article de Kuroda Toshio, « Shinto in the History of Japanese Religion »",
+"a": "1981",
+"ep": "showa",
+"topics": [
+"shinto",
+"religions"
+],
+"note": "Il remet en cause l'idée d'un shintō continu depuis la préhistoire."
+},
+{
+"q": "Période du « shintō d'État »",
+"a": "1868–1945",
+"ep": "meiji",
+"topics": [
+"shinto",
+"religions"
+],
+"note": "De la Restauration de Meiji à la directive de 1945."
+},
+{
+"q": "Existence du Jingikan, de sa création à son remplacement",
+"a": "701–1871",
+"ep": "nara",
+"topics": [
+"shinto",
+"religions"
+],
+"note": "Bureau des affaires des kami."
+},
+{
+"q": "Introduction officielle du bouddhisme depuis la Corée (date traditionnelle, deux versions)",
+"a": "538",
+"ep": "kofun",
+"topics": [
+"religions"
+],
+"note": "Deux dates sont données : 538 ou 552. Les deux sont acceptées.",
+"alts": [
+552
+]
+},
+{
+"q": "Inauguration du Grand Bouddha de Nara (cérémonie d'ouverture des yeux)",
+"a": "752",
+"ep": "nara",
+"topics": [
+"religions"
+],
+"note": "Le Tōdai-ji est le centre des temples provinciaux."
+},
+{
+"q": "Kūkai reçoit le mont Kōya et fonde l'école Shingon",
+"a": "816",
+"ep": "heian",
+"topics": [
+"religions"
+],
+"note": "École du bouddhisme ésotérique."
+},
+{
+"q": "Hōnen fonde l'école de la Terre pure (Jōdo)",
+"a": "1175",
+"ep": "kamakura",
+"topics": [
+"religions"
+],
+"note": "Le salut devient accessible au grand nombre."
+},
+{
+"q": "Nichiren proclame son enseignement fondé sur le Sūtra du Lotus",
+"a": "1253",
+"ep": "kamakura",
+"topics": [
+"religions"
+],
+"note": ""
+},
+{
+"q": "Arrivée de François Xavier à Kagoshima",
+"a": "1549",
+"ep": "sengoku",
+"topics": [
+"religions"
+],
+"note": "Début de la mission jésuite au Japon.",
+"only": true
+},
+{
+"q": "Édit de Hideyoshi qui ordonne l'expulsion des missionnaires",
+"a": "1587",
+"ep": "sengoku",
+"topics": [
+"religions"
+],
+"note": "Première grande mesure contre le christianisme."
+},
+{
+"q": "Interdiction du christianisme par le shogunat Tokugawa",
+"a": "1614",
+"ep": "edo",
+"topics": [
+"religions"
+],
+"note": "Elle dure jusqu'en 1873."
+},
+{
+"q": "Rébellion de Shimabara",
+"a": "1637–1638",
+"ep": "edo",
+"topics": [
+"religions"
+],
+"note": "Révolte de paysans, dont beaucoup de chrétiens."
+},
+{
+"q": "Fin de l'interdiction du christianisme : retrait des panneaux d'interdiction",
+"a": "1873",
+"ep": "meiji",
+"topics": [
+"religions"
+],
+"note": ""
+},
+{
+"q": "Attentat au gaz sarin de la secte Aum Shinrikyō dans le métro de Tōkyō",
+"a": "1995",
+"ep": "heisei",
+"topics": [
+"religions"
+],
+"note": "Il provoque un débat sur le contrôle des mouvements religieux."
+}
+]
+}

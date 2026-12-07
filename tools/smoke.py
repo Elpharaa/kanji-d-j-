@@ -80,7 +80,7 @@ with sync_playwright() as p:
     go('hub'); pg.wait_for_timeout(2500)
     check(pg.evaluate("document.documentElement.scrollWidth<=innerWidth+1"), 'Accueil : pas de débordement horizontal')
     # histoire
-    for h in ['', '#l/', '#l/g2', '#e/jomon', '#e/heian', '#f/riziculture', '#f/himiko', '#c', '#p', '#r']:
+    for h in ['', '#l/', '#l/g2', '#e/jomon', '#e/heian', '#f/riziculture', '#f/himiko', '#c', '#p', '#r', '#j']:
         before = len(errs); pg.goto(U + 'histoire/index.html' + h); pg.wait_for_timeout(1300)
         w = pg.evaluate("document.documentElement.scrollWidth"); l = pg.evaluate("document.querySelector('#m').innerText.length")
         check(l > 30 and w <= 361 and len(errs) == before, 'Histoire %s%s' % (h or '(accueil)', '' if w <= 361 else ' : déborde (%d px)' % w))

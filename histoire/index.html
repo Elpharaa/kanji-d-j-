@@ -132,6 +132,58 @@ button.hchip{font-family:inherit}
 .htile i{color:#b2285b}.htile small{opacity:.75!important}
 .herah{background:#f1dcd2!important;color:#5a2a3a!important;border-bottom:1px solid #d9b98a}
 .hera{border-color:#c49a3a!important}
+/* jeu des dates (Mochi) */
+.jdp{padding:14px}
+.jdtop{display:flex;align-items:flex-end;gap:8px;margin:0 0 10px}
+.jdcatw{flex:none;width:112px}.jdcatw.hop{animation:rvHop .55s ease-out}.jdcatw.shake{animation:jdShake .45s}
+@keyframes jdShake{0%,100%{transform:none}20%{transform:translateX(-6px) rotate(-3deg)}40%{transform:translateX(6px) rotate(3deg)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+@keyframes rvHop{0%{transform:translateY(0) scale(1)}30%{transform:translateY(-10px) scale(1.04,.97)}60%{transform:translateY(0) scale(.97,1.04)}100%{transform:none}}
+.jdbub{position:relative;flex:1;background:#fffdf8;border:2.5px solid #c9a24a;border-radius:18px;padding:11px 13px;font-size:.98rem;line-height:1.4;color:#3b2438;margin-bottom:18px;box-shadow:0 3px 0 rgba(150,100,60,.25)}
+.jdbub::before{content:"";position:absolute;left:-10px;bottom:16px;width:16px;height:16px;background:#fffdf8;border-left:2.5px solid #c9a24a;border-bottom:2.5px solid #c9a24a;transform:rotate(45deg)}
+.jdbub small{color:#6a5470}.jdq{padding:12px 14px;border:2px solid #c9a24a;border-radius:12px;background:#fff;color:#181225;font-size:1.08rem;line-height:1.45}
+.jdres{margin-top:8px;padding-top:6px;border-top:1px dashed #c9a24a;font-weight:700}.jdres.ok{color:#14683a}.jdres.ko{color:#a11d3a}
+.jdbody{display:flex;flex-direction:column;gap:9px}
+.jdch{display:block;width:100%;text-align:left;padding:12px 14px;border:2.5px solid #c9a24a;border-radius:12px;background:#fff6dc;color:#3b2438;font:700 1rem "Zen Kaku Gothic New",sans-serif;box-shadow:0 3px 0 #d9b873;cursor:pointer}
+.jdch small{display:block;font-weight:500;color:#6a5470;margin-top:2px}
+.jdch i{font-style:normal;display:inline-block;width:1.6em;height:1.6em;line-height:1.6em;text-align:center;border-radius:50%;background:#b2285b;color:#fff;margin-right:8px;font-size:.95rem}
+.jdch.rec{background:#ffe1ea;border-color:#b2285b;box-shadow:0 3px 0 #f0a3b6}
+.jdch:active{transform:translateY(2px);box-shadow:0 1px 0 #d9b873}
+.jdgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.jdgrid .jdch{padding:10px 11px}
+.jdbk{align-self:flex-start;border:2px solid #c9a24a;background:#fffaf0;color:#3b2438;border-radius:99px;padding:7px 14px;font:700 .9rem "Zen Kaku Gothic New",sans-serif;cursor:pointer}
+.jdrules{margin:0;padding-left:20px;line-height:1.5;color:#181225}.jdrules li{margin:5px 0}
+.jdform{display:flex;gap:8px}
+.jdin{flex:1;min-width:0;padding:12px;border:2.5px solid #c9a24a;border-radius:12px;background:#fff;color:#181225;font:700 1.25rem "Zen Kaku Gothic New",sans-serif;text-align:center}
+.jdok{padding:0 18px;border:2.5px solid #b2285b;border-radius:12px;background:#b2285b;color:#fff;font:700 1rem "Zen Kaku Gothic New",sans-serif;cursor:pointer}
+.jdskip{align-self:center;border:0;background:none;color:#513d7c;text-decoration:underline;font:600 .95rem "Zen Kaku Gothic New",sans-serif;padding:6px;cursor:pointer}
+.jdmsg{padding:9px 12px;border-radius:10px;background:#efe6ff;color:#2d2147;line-height:1.4}.jdmsg.ko{background:#ffe9ed;color:#7a1630}
+.jdnote{padding:9px 12px;border-radius:10px;background:#f2ecdc;color:#3b2438;line-height:1.45;margin:0}
+.jdlist{margin:4px 0 6px;padding-left:20px;line-height:1.45;color:#181225}
+.jdlist li{margin:4px 0}
+
+@keyframes rvBlink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+@keyframes rvWave{0%,100%{transform:rotate(0)}50%{transform:rotate(-16deg)}}
+@keyframes rvHop{0%{transform:translateY(0) scale(1)}30%{transform:translateY(-10px) scale(1.04,.97)}60%{transform:translateY(0) scale(.97,1.04)}100%{transform:none}}
+@keyframes rvIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.rvcatw{flex:none;width:160px}.rvcatw.talk{animation:rvHop .55s ease-out}
+.rvcat{width:100%;height:auto;display:block;overflow:visible}
+.rvcat .rvblink{transform-origin:86px 108px;animation:rvBlink 4.2s infinite}
+@keyframes rvBreath{0%,100%{transform:scale(1,1)}50%{transform:scale(1.025,1.03)}}
+@keyframes rvTail{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(9deg)}}
+@keyframes rvTilt{0%,100%{transform:rotate(-2.5deg) translateY(0)}30%{transform:rotate(3deg) translateY(-1px)}60%{transform:rotate(-1deg) translateY(1px)}}
+@keyframes rvEar{0%,86%,100%{transform:rotate(0)}90%{transform:rotate(-9deg)}94%{transform:rotate(3deg)}}
+@keyframes rvEarR{0%,70%,100%{transform:rotate(0)}74%{transform:rotate(9deg)}78%{transform:rotate(-3deg)}}
+@keyframes rvBell{0%,88%,100%{transform:rotate(0)}91%{transform:rotate(14deg)}94%{transform:rotate(-12deg)}97%{transform:rotate(6deg)}}
+@keyframes rvChat{0%,100%{transform:scaleY(.25)}50%{transform:scaleY(1)}}
+.rvcat .rvbd{transform-origin:86px 188px;animation:rvBreath 3.2s ease-in-out infinite}
+.rvcat .rvtail{transform-origin:118px 176px;animation:rvTail 2.6s ease-in-out infinite}
+.rvcat .rvhead{transform-origin:86px 150px;animation:rvTilt 5.5s ease-in-out infinite}
+.rvcat .rvearL{transform-origin:56px 70px;animation:rvEar 6s infinite}
+.rvcat .rvearR{transform-origin:116px 70px;animation:rvEarR 7.3s infinite}
+.rvcat .rvbell{transform-origin:86px 134px;animation:rvBell 6s infinite}
+.rvcat .rvhappy,.rvcat .rvmo{display:none}
+.rvcat.happy .rveyes{display:none}.rvcat.happy .rvhappy{display:block}
+.rvcat.speak .rvmc{display:none}.rvcat.speak .rvmo{display:block;transform-origin:86px 126px;animation:rvChat .22s ease-in-out infinite}
+.rvcatw{cursor:pointer}
 </style></head>
 <body class="onhome inapp kddock hist">
 <div class="app">
@@ -170,7 +222,7 @@ function setDock(k){[].forEach.call(document.querySelectorAll('#kdDock .kdd'),fu
 function homeV(q){setDock('#');q=(q||'').toLowerCase();var h='<input id="q" class="hsearch" type="search" placeholder="Rechercher une époque, un nom…" value="'+e(q)+'" aria-label="Recherche">',n=0;
  if(!q){
   h+='<div class="hintro"><b>Histoire du Japon</b><span>De la préhistoire à aujourd\'hui. Choisis comment explorer :</span></div>';
-  h+='<div class="hhub"><button class="htile" data-fr=""><i>年</i><b>Frise</b><small>Les dates d\'un coup d\'œil</small></button>'+(DO.length?'<button class="htile" data-d=""><i>史</i><b>Dossiers</b><small>Les grands événements</small></button>':'')+'</div>';
+  h+='<div class="hhub"><button class="htile" data-fr=""><i>年</i><b>Frise</b><small>Les dates d\'un coup d\'œil</small></button>'+(DO.length?'<button class="htile" data-d=""><i>史</i><b>Dossiers</b><small>Les grands événements</small></button>':'')+'<button class="htile jd" data-gohash="j"><i>日</i><b>Jeu des dates</b><small>Avec Mochi : tape la date</small></button></div>';
   h+='<div class="hintro" style="margin:18px 2px 2px"><b style="font-size:1.15rem">Les grandes périodes</b></div><p class="hsub">Touche une période pour lire son cours.</p>';
   var G=[['Aux origines','jomon,yayoi,kofun'],['Naissance de l\'État','asuka,nara,heian'],['Le Japon des guerriers','kamakura,muromachi,sengoku'],['La paix d\'Edo','edo'],['Le Japon moderne','meiji,taisho,showa'],['Aujourd\'hui','heisei']],seen={};
   G.forEach(function(g){var rows=g[1].split(',').map(function(id){var p=D.filter(function(x){return x.id===id})[0];if(p)seen[id]=1;return p}).filter(Boolean);if(!rows.length)return;h+='<div class="hera"><div class="herah">'+e(g[0])+'</div>'+rows.map(function(p){return'<button class="herar" data-e="'+p.id+'"><span class="herak">'+e(p.kanji.split('・')[0])+'</span><span class="heran"><b>'+e(p.nom)+'</b><small>'+e(p.periode)+'</small></span><span class="herac">›</span></button>'}).join('')+'</div>'});
@@ -428,8 +480,166 @@ function mkQ0(c,all){var pool=all.filter(function(x){return x.t===c.t&&x!==c}).m
  if(c.t==='dos')return{q:'De quel dossier s\'agit-il ? '+c.q,a:c.a,o:pick(pool,c.a,3)};
  if(c.t==='fic')return{q:'De qui ou de quoi s\'agit-il ? '+c.q,a:c.a,o:pick(all.filter(function(x){return x.t==='fic'&&x.f.type===c.f.type&&x!==c}).map(function(x){return x.a}),c.a,3)};
  return null}
+/* ===== Jeu des dates : Mochi pose les règles, on tape l'année ou la borne ===== */
+var JDD=null,JG=null,JDCAT="<svg viewBox=\"0 0 180 200\" class=\"rvcat\" aria-hidden=\"true\" focusable=\"false\"><defs><clipPath id=\"rvHd\"><ellipse cx=\"86\" cy=\"104\" rx=\"58\" ry=\"48\"/></clipPath></defs><g class=\"rvtail\"><path d=\"M118 176 C168 182 176 138 152 126\" fill=\"none\" stroke=\"#3b2438\" stroke-width=\"17\" stroke-linecap=\"round\"/><path d=\"M118 176 C168 182 176 138 152 126\" fill=\"none\" stroke=\"#fffdf8\" stroke-width=\"12\" stroke-linecap=\"round\"/><path d=\"M162 160 C170 148 164 136 152 126\" fill=\"none\" stroke=\"#f2a65a\" stroke-width=\"12\" stroke-linecap=\"round\"/></g><g class=\"rvbd\"><path d=\"M48 186 C38 150 54 128 86 128 C118 128 134 150 124 186 Z\" fill=\"#fffdf8\" stroke=\"#3b2438\" stroke-width=\"2.5\" stroke-linejoin=\"round\"/><path d=\"M92 130 C112 134 124 150 122 170 C108 166 98 152 92 130 Z\" fill=\"#f2a65a\" opacity=\".9\"/><ellipse cx=\"68\" cy=\"188\" rx=\"14\" ry=\"8\" fill=\"#fffdf8\" stroke=\"#3b2438\" stroke-width=\"2.5\"/><ellipse cx=\"104\" cy=\"188\" rx=\"14\" ry=\"8\" fill=\"#fffdf8\" stroke=\"#3b2438\" stroke-width=\"2.5\"/><rect x=\"56\" y=\"126\" width=\"60\" height=\"10\" rx=\"5\" fill=\"#c8373f\" stroke=\"#3b2438\" stroke-width=\"2\"/><g class=\"rvbell\"><circle cx=\"86\" cy=\"142\" r=\"8\" fill=\"#f2c24b\" stroke=\"#8a5a10\" stroke-width=\"2\"/><path d=\"M78 142 H94\" stroke=\"#8a5a10\" stroke-width=\"1.6\"/><circle cx=\"86\" cy=\"146\" r=\"1.6\" fill=\"#8a5a10\"/></g></g><g class=\"rvhead\"><g class=\"rvearL\"><path d=\"M32 80 L38 30 L76 60 Z\" fill=\"#fffdf8\" stroke=\"#3b2438\" stroke-width=\"2.5\" stroke-linejoin=\"round\"/><path d=\"M42 68 L45 44 L62 57 Z\" fill=\"#ffb3c6\"/></g><g class=\"rvearR\"><path d=\"M140 80 L134 30 L96 60 Z\" fill=\"#fffdf8\" stroke=\"#3b2438\" stroke-width=\"2.5\" stroke-linejoin=\"round\"/><path d=\"M130 68 L127 44 L110 57 Z\" fill=\"#ffb3c6\"/></g><ellipse cx=\"86\" cy=\"104\" rx=\"58\" ry=\"48\" fill=\"#fffdf8\"/><g clip-path=\"url(#rvHd)\"><circle cx=\"52\" cy=\"72\" r=\"24\" fill=\"#f2a65a\"/><circle cx=\"130\" cy=\"68\" r=\"17\" fill=\"#3b2438\"/></g><ellipse cx=\"86\" cy=\"104\" rx=\"58\" ry=\"48\" fill=\"none\" stroke=\"#3b2438\" stroke-width=\"2.5\"/><g class=\"rveyes\"><g class=\"rvblink\"><ellipse cx=\"64\" cy=\"108\" rx=\"8.5\" ry=\"11\" fill=\"#2c2030\"/><circle cx=\"61\" cy=\"103\" r=\"3.4\" fill=\"#fff\"/><circle cx=\"67\" cy=\"112\" r=\"1.8\" fill=\"#fff\"/><ellipse cx=\"108\" cy=\"108\" rx=\"8.5\" ry=\"11\" fill=\"#2c2030\"/><circle cx=\"105\" cy=\"103\" r=\"3.4\" fill=\"#fff\"/><circle cx=\"111\" cy=\"112\" r=\"1.8\" fill=\"#fff\"/></g></g><g class=\"rvhappy\"><path d=\"M55 112 Q64 100 73 112\" fill=\"none\" stroke=\"#2c2030\" stroke-width=\"3.4\" stroke-linecap=\"round\"/><path d=\"M99 112 Q108 100 117 112\" fill=\"none\" stroke=\"#2c2030\" stroke-width=\"3.4\" stroke-linecap=\"round\"/></g><ellipse cx=\"44\" cy=\"122\" rx=\"9.5\" ry=\"6\" fill=\"#ff9fb8\" opacity=\".85\"/><ellipse cx=\"128\" cy=\"122\" rx=\"9.5\" ry=\"6\" fill=\"#ff9fb8\" opacity=\".85\"/><path d=\"M82.5 118 L89.5 118 L86 122.5 Z\" fill=\"#f4778f\"/><path class=\"rvmc\" d=\"M86 122.5 Q80 130 74 124 M86 122.5 Q92 130 98 124\" fill=\"none\" stroke=\"#3b2438\" stroke-width=\"2\" stroke-linecap=\"round\"/><g class=\"rvmo\"><path d=\"M76 126 Q86 144 96 126 Z\" fill=\"#e8607e\" stroke=\"#3b2438\" stroke-width=\"2\" stroke-linejoin=\"round\"/><ellipse cx=\"86\" cy=\"134\" rx=\"5\" ry=\"3.2\" fill=\"#ff9fb8\"/></g><path d=\"M36 118 L12 112 M36 124 L12 127 M136 118 L160 112 M136 124 L160 127\" stroke=\"#3b2438\" stroke-width=\"1.8\" stroke-linecap=\"round\"/></g></svg>";
+var JMOIS='janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre';
+function jdRoman(s){var t={I:1,V:5,X:10,L:50},n=0,p=0;s=String(s).toUpperCase();for(var i=s.length-1;i>=0;i--){var v=t[s[i]];if(!v)return 0;n+=v<p?-v:v;p=Math.max(p,v)}return n}
+function jdRomanOut(n){var r=[[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']],o='';r.forEach(function(x){while(n>=x[0]){o+=x[1];n-=x[0]}});return o}
+/* texte -> {units:[{v,ap,c}]} ou null */
+function jdParse(str,bc0){
+ var s=String(str).replace(/[  ]/g,' ').replace(/\([^)]*\)/g,' ');
+ s=s.replace(new RegExp('\\b\\d{1,2}(?:er)? ('+JMOIS+')\\b','gi'),' ');
+ var ap=/≈|environ|vers\b/i.test(s),bc=!!bc0||/av\.? ?J/i.test(s);
+ s=s.replace(/≈|environ|vers\b|av\.? ?J\.?-?C\.?|apr\.? ?J\.?-?C\.?/gi,' ');
+ if(/siècle/i.test(s)){var cs=(s.match(/\b[IVX]+(?=e\b|er\b)/g)||[]).map(jdRoman).filter(Boolean);if(!cs.length||cs.length>2)return null;return{units:cs.map(function(v){return{v:v,ap:ap,c:true}})}}
+ s=s.replace(/(\d) (?=\d{3}\b)/g,'$1').replace(/\b(et|à|né en|mort en|fin|vers)\b/gi,' ');
+ if(/[^\d\s\-–—\/,;.]/.test(s))return null;
+ var ns=s.match(/\d+/g);if(!ns||ns.length>2)return null;
+ var u=ns.map(Number);
+ if(u.length===2&&ns[1].length<ns[0].length&&u[1]<u[0])u[1]=Number(ns[0].slice(0,ns[0].length-ns[1].length)+ns[1]);
+ if(bc)u=u.map(function(v){return -v});
+ u.sort(function(a,b){return a-b});
+ return{units:u.map(function(v){return{v:v,ap:ap,c:false}})}}
+/* saisie de l'élève : mêmes unités ; kind = 'y' (années) ou 'c' (siècles) */
+function jdInput(str,wantC,wantBC){
+ var s=String(str).toLowerCase().replace(/[  ]/g,' ').trim();if(!s)return null;
+ if(wantC){var cs=[];(s.match(/\b[ivx]+(?:ème|eme|er|e)?(?![a-zà-ÿ])|\d{1,2}/g)||[]).forEach(function(t){t=t.replace(/(ème|eme|er|e)$/,'');var v=/^\d/.test(t)?Number(t):jdRoman(t);if(v>=1&&v<=21)cs.push(v)});if(!cs.length||cs.length>2)return null;return cs.sort(function(a,b){return a-b})}
+ var bc=/\bav|avant|\bbc\b|^\s*-\s*\d/.test(s)||(wantBC&&!/apr/.test(s));
+ s=s.replace(/(\d) (?=\d{3}\b)/g,'$1').replace(/av\.?\s*j\.?-?c\.?|avant\s*j\.?-?c\.?|apr\.?\s*j\.?-?c\.?|av\b|avant|bc\b|j\.?-?c\.?/g,' ');
+ var ns=s.match(/\d+/g);if(!ns||ns.length>2)return null;
+ var u=ns.map(Number);
+ if(u.length===2&&ns[1].length<ns[0].length&&u[1]<u[0])u[1]=Number(ns[0].slice(0,ns[0].length-ns[1].length)+ns[1]);
+ if(bc)u=u.map(function(v){return -Math.abs(v)});
+ return u.sort(function(a,b){return a-b})}
+function jdTol(u){if(u.c||!u.ap)return 0;var a=Math.abs(u.v);return a>=1000?Math.round(a*.1):Math.max(20,Math.round(a*.1))}
+function jdNb(n){return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,' ')}
+function jdUnitTxt(u){return u.c?jdRomanOut(u.v)+(u.v===1?'er':'e')+' siècle':(u.v<0?jdNb(-u.v)+' av. J.-C.':jdNb(u.v))}
+function jdStrip(t){return String(t).replace(/\s*[.;]\s*$/,'').replace(/\s+/g,' ').trim()}
+function jdLeak(q,units){var nums=(String(q).replace(/(\d) (?=\d{3}\b)/g,'$1').match(/\d{3,4}/g)||[]).map(Number);return units.some(function(u){return!u.c&&nums.indexOf(Math.abs(u.v))>=0})}
+/* ---- fabrication des questions ---- */
+function jdCard(src,q,aTxt,bc,ep,note,alts,kind0){
+ var p=jdParse(aTxt,bc);if(!p)return null;var U=p.units;if(!U.length)return null;
+ if(U.some(function(u){return!u.c&&(u.v<-20000||u.v>2100)}))return null;
+ if(jdLeak(q,U))return null;
+ var c=U[0].c,two=U.length===2,k=kind0||(two?'borne':'an');
+ var ask=c?(two?'Quels siècles (début – fin)':'Dans quel siècle'):(two?'Quelles dates (début – fin)':'À quelle date');
+ return{src:src,q:q,ask:ask,two:two,c:c,bc:U[0].v<0,U:U,aTxt:String(aTxt).replace(/\s+/g,' ').replace(/[\s;]+$/,'').replace(/^≈\s*/,'≈ ')+((U[0].v<0&&!/av\.? ?J/i.test(aTxt))?' av. J.-C.':''),ep:ep||'',note:note||'',alts:(alts||[]).map(Number),k:k}}
+function jdAll(){
+ var C=[];function add(x){if(x)C.push(x)}
+ var iso=function(a){return a};
+ D.forEach(function(p){
+  (p.evenements||[]).forEach(function(v){var q=jdStrip(v[1]);add(jdCard('ev',q,v[0],false,p.id,'',null))});
+  (p.tableaux||[]).forEach(function(tb){
+   var h0=tb.cols[0]||'',h1=tb.cols[1]||'',c0=/date|ann/i.test(h0),c1=/p.riode|r.gne|dates/i.test(h1),bc=/av\.? ?J/i.test(h1);
+   if(!c0&&!c1)return;
+   tb.rows.forEach(function(r){if(!r[0]||!r[1])return;
+    if(c0){add(jdCard('ev',jdStrip(r[1])+(r[2]?' ('+jdStrip(r[2])+')':''),r[0],false,p.id,'',null))}
+    else{var who=/shogun|souverain|dirigeant|premier ministre/i.test(h0),ph=/^(Phase)$/i.test(h0);
+     var q=ph?tb.t.replace(/\s*\(.*\)\s*$/,'')+' : dates de la phase « '+jdStrip(r[0])+' »':'Quelles dates '+(who?'du pouvoir de ':'pour ')+'« '+jdStrip(r[0])+' » ('+tb.t.charAt(0).toLowerCase()+tb.t.slice(1)+')';
+     add(jdCard('pe',q,r[1],bc,p.id,jdStrip(r[2]||''),null,'borne'))}})})});
+ DO.forEach(function(x){if(/\d{3}/.test(x.nom)||/débat/i.test(x.date))return;add(jdCard('do','Dossier « '+x.nom+' »',x.date,false,x.epoque,jdStrip(x.resume),null))});
+ FI.forEach(function(f){if(f.type!=='personnage'||!f.dates||/mytholog/i.test(f.dates))return;
+  var d=f.dates,q,k='vie';if(/^né en/i.test(d))q='En quelle année est né '+f.nom+' ('+f.kanji+') ?';else if(/^mort en/i.test(d))q='En quelle année est mort '+f.nom+' ('+f.kanji+') ?';else q='Quelles sont les dates de vie de '+f.nom+' ('+f.kanji+') (naissance – mort) ?';
+  var c=jdCard('vi',q,d,false,f.epoque,jdStrip(f.resume),null,'vie');if(c){c.ask='';c.f=f;add(c)}});
+ var seen={};return C.filter(function(c){var k=c.q+'|'+c.aTxt;if(seen[k])return false;seen[k]=1;return true})}
+function jdPool(){
+ if(!JDD)return[];var base=jdAll(),sc=JG.scope,out=[];
+ var cur=JDD.items.map(function(it){var c=jdCard('cu',it.q,it.a,false,it.ep,it.note,it.alts,null);if(c){c.only=!!it.only;c.topics=it.topics||[]}return c}).filter(Boolean);
+ if(sc.t==='all')out=base.concat(cur.filter(function(c){return!c.only}));
+ else if(sc.t==='ep')out=base.concat(cur.filter(function(c){return!c.only})).filter(function(c){return c.ep===sc.id});
+ else{var T=JDD.topics.filter(function(t){return t.id===sc.id})[0]||{dossiers:[],fiches:[]};
+  out=cur.filter(function(c){return c.topics.indexOf(sc.id)>=0});
+  base.forEach(function(c){if(c.src==='do'&&T.dossiers.some(function(id){var d=DO.filter(function(x){return x.id===id})[0];return d&&c.q==='Dossier « '+d.nom+' »'}))out.push(c);
+   if(c.src==='vi'&&c.f&&(T.fiches.indexOf(c.f.id)>=0||(T.fichetag&&(c.f.dossier||[]).indexOf(T.fichetag)>=0)))out.push(c)})}
+ return out}
+function jdKinds(pool){var n={an:0,borne:0,vie:0};pool.forEach(function(c){n[c.k==='vie'?'vie':(c.two?'borne':'an')]++});return n}
+function jdFilter(pool,kind){return kind==='mix'?pool:pool.filter(function(c){return(c.k==='vie'?'vie':(c.two?'borne':'an'))===kind})}
+/* ---- écrans ---- */
+var JOK=['Bravo !','Miaou, exact !','Parfait !','Tu la connais !','Bien joué !'],JKO=['Pas cette fois.','Aïe, raté.','Presque…','Ce sera pour la prochaine.'];
+function jdRender(say,body,opt){opt=opt||{};
+ m.innerHTML='<div class="hpanel jdp"><div class="jdtop"><div class="jdcatw'+(opt.hop?' hop':'')+'">'+JDCAT.replace('class="rvcat"','class="rvcat'+(opt.happy?' happy':'')+(opt.say===false?'':' speak')+'"')+'</div><div class="jdbub">'+say+'</div></div><div class="jdbody">'+body+'</div></div>';
+ setTimeout(function(){var c=m.querySelector('.rvcat');if(c)c.classList.remove('speak')},1400);
+ var fi=document.getElementById('jdin');if(fi&&!opt.nofocus)setTimeout(function(){try{fi.focus()}catch(x){}},120);scrollTo(0,0)}
+function jdCh(attr,html,rec){return'<button type="button" class="jdch'+(rec?' rec':'')+'" data-jd="'+attr+'">'+html+'</button>'}
+function jdBack(to){return'<button type="button" class="jdbk" data-jd="'+to+'">‹ Retour</button>'}
+function jdV(){setDock('#');
+ var go=function(){JG={scope:null,kind:'mix',n:10,step:'start'};jdStep('start')};
+ if(JDD){go();return}
+ fetch('data/dates.json').then(function(r){return r.json()}).then(function(j){JDD=j;go()}).catch(function(){JDD={topics:[],items:[]};go()})}
+function jdStep(s,extra){JG.step=s;
+ if(s==='start'){jdRender("Miaou ! Je suis <b>Mochi</b>. Voici les règles du <b>jeu des dates</b> : je te donne un événement, et tu tapes la <b>date</b> (par exemple <b>1868</b>) ou la <b>borne</b> (par exemple <b>645-701</b>). On commence : <b>sur quoi veux-tu travailler ?</b>",
+  jdCh('sc:all','<i>全</i> Tout le Japon <small>toutes les périodes mélangées</small>')+jdCh('sc:ep','<i>期</i> Une période <small>Jōmon, Heian, Edo, Meiji…</small>')+
+  (JDD.topics.map(function(t){return jdCh('tp:'+t.id,'<i>'+e(t.kanji)+'</i> '+e(t.nom)+' <small>'+e(t.desc)+'</small>')}).join('')),{hop:1});return}
+ if(s==='ep'){jdRender("Quelle <b>période</b> veux-tu réviser ?",'<div class="jdgrid">'+D.map(function(p){return'<button type="button" class="jdch" data-jd="ep:'+p.id+'"><b>'+e(p.nom)+'</b><small>'+e(p.periode)+'</small></button>'}).join('')+'</div>'+jdBack('start'),{});return}
+ if(s==='kind'){var pool=jdPool(),n=jdKinds(pool);JG.pool=pool;
+  if(pool.length<3){jdRender("Hmm, je n'ai pas assez de dates pour ce sujet. Choisis-en un autre ?",jdBack('start'),{});return}
+  var kd=[['an','Dates d\'événements',"J'écris une année : « Arrivée de Perry »",n.an],['borne','Bornes (début – fin)',"Règnes, guerres, périodes : « 1467-1477 »",n.borne],['vie','Dates de vie des personnages',"Naissance – mort de Nobunaga, de Shōtoku…",n.vie]].filter(function(x){return x[3]>=3});
+  jdRender("Quel <b>genre de questions</b> ? <small>("+pool.length+" au total sur « "+e(jdScopeName())+" »)</small>",
+   jdCh('kd:mix','Un mélange de tout <small>'+pool.length+' questions · conseillé</small>',true)+kd.map(function(x){return jdCh('kd:'+x[0],x[1]+' <small>'+x[2]+' · '+x[3]+'</small>')}).join('')+jdBack(JG.scope.t==='ep'?'ep':'start'),{});return}
+ if(s==='n'){var av=jdFilter(JG.pool,JG.kind).length,opts=[10,20].filter(function(x){return x<av});
+  jdRender("Combien de <b>questions</b> ? <small>("+av+" disponibles)</small>",opts.map(function(x){return jdCh('nn:'+x,x+' questions')}).join('')+jdCh('nn:'+av,'Toutes <small>'+av+' questions</small>')+jdBack('kind'),{});return}
+ if(s==='rules'){jdRender("Voici mes <b>règles</b> :",
+  '<ul class="jdrules"><li>Tape l\'<b>année en chiffres</b> : <b>1868</b>. Pour une <b>borne</b>, tape le début et la fin : <b>645-701</b>.</li><li>Avant J.-C. : ajoute <b>av</b> (<b>300 av</b>). Pour un siècle : <b>XIIe</b> ou <b>12</b>.</li><li>Quand la date est <b>approximative</b> (≈), j\'accepte une petite marge.</li><li><b>Deux essais</b> : après une erreur, je donne un indice (plus tôt, plus tard). <b>2 points</b> du premier coup, <b>1 point</b> au second.</li></ul>'+
+  jdCh('go','C\'est parti !',true)+jdBack('n'),{});return}}
+function jdScopeName(){var s=JG.scope;if(s.t==='all')return'Tout le Japon';if(s.t==='ep')return(D.filter(function(p){return p.id===s.id})[0]||{}).nom||'';return(JDD.topics.filter(function(t){return t.id===s.id})[0]||{}).nom||''}
+function jdStart(list){var qs=shuf(list).slice(0,list.length);JG.qs=qs;JG.i=0;JG.score=0;JG.miss=[];JG.max=qs.length*2;jdAsk()}
+function jdAsk(){var q=JG.qs[JG.i];if(!q)return jdEnd();JG.tries=0;JG.done=false;JG.q=q;
+ var asks=q.ask+(q.U.some(function(u){return u.ap})?' <small>(approximatif)</small>':'');
+ var plc=q.c?'ex. XIIe':q.two?'ex. 645-701':q.bc?'ex. 300 av':'ex. 1868';
+ jdRender('<div class="qbar"><i style="width:'+(JG.i/JG.qs.length*100)+'%"></i></div><small>Question '+(JG.i+1)+' / '+JG.qs.length+' · '+JG.score+' pt</small>',
+  '<div class="jdq">'+(q.ask?'<b>'+asks+' :</b> ':'')+e(q.q)+(/[?.]$/.test(q.q)?'':' ?')+(q.ask?'':(q.U.some(function(u){return u.ap})?' <small>(approximatif)</small>':''))+'</div><div class="jdfb" id="jdfb" aria-live="polite"></div><div class="jdform"><input id="jdin" class="jdin" type="text" inputmode="text" enterkeyhint="done" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="'+plc+'" aria-label="Ta réponse"><button type="button" class="jdok" data-jd="sub">Valider</button></div><button type="button" class="jdskip" data-jd="skip">Je ne sais pas</button><div id="jdnext"></div>',{say:false})}
+function jdHint(q,u){var E=q.U.map(function(x){return x.v}),t=q.U.map(jdTol);
+ function dir(a,i){var d=a-E[i];if(Math.abs(d)<=t[i])return'ok';return d<0?'late':'early'}
+ function near(a,i){var d=Math.abs(a-E[i]);return q.c?(d<=1?'tout près':'encore loin'):d<=10?'à moins de 10 ans':d<=50?'à moins de 50 ans':d<=200?'à moins de 200 ans':'encore loin'}
+ if(!q.two){var r=dir(u[0],0);return(r==='late'?'Plus <b>tard</b>':'Plus <b>tôt</b>')+' que ça. Tu es '+near(u[0],0)+'.'}
+ var o=['Début','Fin'],t2=[];u.forEach(function(a,i){var r=dir(a,i);t2.push(o[i]+' : '+(r==='ok'?'<b>correct</b>':r==='late'?'plus <b>tard</b> que ça':'plus <b>tôt</b> que ça'))});return t2.join(' · ')+'.'}
+function jdSub(){if(JG.done)return;var q=JG.q,inp=document.getElementById('jdin'),fb=document.getElementById('jdfb');var u=jdInput(inp.value,q.c,q.bc);
+ if(!u){fb.innerHTML='<div class="jdmsg">Je n\'ai pas compris. Tape '+(q.c?'un siècle (XIIe ou 12)':q.two?'deux nombres séparés par un tiret (645-701)':'une année en chiffres (1868)')+'.</div>';return}
+ if(q.two&&u.length<2){fb.innerHTML='<div class="jdmsg">C\'est une <b>borne</b> : tape le début <b>et</b> la fin, par exemple <b>645-701</b>.</div>';return}
+ if(!q.two&&u.length>1){fb.innerHTML='<div class="jdmsg">Une seule date est attendue ici, par exemple <b>1868</b>.</div>';return}
+ var ok=jdSame(q,u);
+ if(ok){var pts=JG.tries===0?2:1;JG.score+=pts;jdReveal(true,pts)}
+ else if(JG.tries===0){JG.tries=1;fb.innerHTML='<div class="jdmsg ko">'+jdHint(q,u)+' Il te reste <b>un essai</b>.</div>';inp.select();var c=m.querySelector('.jdcatw');if(c){c.classList.remove('hop');void c.offsetWidth;c.classList.add('shake')}}
+ else jdReveal(false,0)}
+function jdSame(q,u){function one(a,E){if(a===E.v)return true;return Math.abs(a-E.v)<=jdTol(E)}
+ var okMain=q.U.length===u.length&&q.U.every(function(E,i){return one(u[i],E)});
+ if(okMain)return true;if(!q.two&&q.alts.length)return q.alts.some(function(v){return u[0]===v});return false}
+function jdReveal(ok,pts){JG.done=true;var q=JG.q,inp=document.getElementById('jdin');if(inp)inp.disabled=true;
+ [].forEach.call(m.querySelectorAll('.jdok,.jdskip'),function(b){b.style.display='none'});
+ var say=ok?JOK[Math.floor(Math.random()*JOK.length)]+' <b>+'+pts+' pt</b>':JKO[Math.floor(Math.random()*JKO.length)]+' La réponse était <b>'+e(q.aTxt)+'</b>.';
+ if(!ok)JG.miss.push(q);
+ var c=m.querySelector('.jdcatw'),cat=m.querySelector('.rvcat');
+ if(c){c.classList.remove('hop','shake');void c.offsetWidth;c.classList.add(ok?'hop':'shake')}if(cat&&ok)cat.classList.add('happy');
+ var bub=m.querySelector('.jdbub');if(bub)bub.insertAdjacentHTML('beforeend','<div class="jdres '+(ok?'ok':'ko')+'">'+say+'</div>');
+ var fb=document.getElementById('jdfb');if(fb)fb.innerHTML=(q.note?'<div class="jdnote">'+e(q.note)+'</div>':'')+(ok&&JG.tries===0&&false?'':'');
+ var last=JG.i>=JG.qs.length-1;document.getElementById('jdnext').innerHTML='<button type="button" class="jdch rec" data-jd="next">'+(last?'Voir mon score':'Question suivante')+'</button>'}
+function jdEnd(){var S=JG,pc=Math.round(S.score/S.max*100),key='d:'+(S.scope.t==='all'?'all':S.scope.id);
+ try{PR.dj=PR.dj||{games:0,best:{}};PR.dj.games++;PR.dj.best[key]=Math.max(PR.dj.best[key]||0,S.score);prSaveLocal();prSync()}catch(x){}
+ var msg=pc>=80?'Magnifique, tu es un vrai historien !':pc>=50?'Pas mal du tout, continue comme ça !':'On y arrive petit à petit. Relis les cours et réessaie !';
+ jdRender(msg+' <b>'+S.score+' / '+S.max+' points</b>',
+  (S.miss.length?'<p class="jdnote">'+S.miss.length+' date'+(S.miss.length>1?'s':'')+' à revoir :</p><ul class="jdlist">'+S.miss.map(function(q){return'<li>'+e(q.q)+' → <b>'+e(q.aTxt)+'</b></li>'}).join('')+'</ul>':'<p class="jdnote">Aucune erreur : sans faute !</p>')+
+  (S.miss.length?jdCh('miss','Refaire mes erreurs',true):'')+jdCh('again','Rejouer le même sujet')+jdCh('start','Changer de sujet'),{hop:pc>=50,happy:pc>=50,nofocus:true})}
+m.addEventListener('click',function(ev){var b=ev.target.closest('[data-jd]');if(!b)return;var a=b.getAttribute('data-jd');ev.stopPropagation();if(!JG&&a!=='home'){return jdV()}
+ if(a==='home')return go('j');
+ if(a==='start')return jdStep('start');
+ if(a==='sc:all'){JG.scope={t:'all'};return jdStep('kind')}
+ if(a==='sc:ep')return jdStep('ep');
+ if(a.indexOf('tp:')===0){JG.scope={t:'topic',id:a.slice(3)};return jdStep('kind')}
+ if(a.indexOf('ep:')===0){JG.scope={t:'ep',id:a.slice(3)};return jdStep('kind')}
+ if(a==='kind')return jdStep('kind');
+ if(a.indexOf('kd:')===0){JG.kind=a.slice(3);return jdStep('n')}
+ if(a==='n')return jdStep('n');
+ if(a.indexOf('nn:')===0){JG.n=+a.slice(3);return jdStep('rules')}
+ if(a==='go')return jdStart(shuf(jdFilter(JG.pool,JG.kind)).slice(0,JG.n));
+ if(a==='sub')return jdSub();
+ if(a==='skip'){if(!JG.done)jdReveal(false,0);return}
+ if(a==='next'){JG.i++;return jdAsk()}
+ if(a==='again')return jdStart(shuf(jdFilter(JG.pool,JG.kind)).slice(0,JG.n));
+ if(a==='miss')return jdStart(JG.miss.slice())},true);
+m.addEventListener('keydown',function(ev){if(ev.key==='Enter'&&ev.target&&ev.target.id==='jdin'){ev.preventDefault();jdSub()}});
+
 function revV(){setDock('#r');var h='<div class="hpanel"><h3 class="hh" style="margin-top:0">Réviser</h3><p>Choisis une époque (ou tout), puis un mode.</p><select id="rs" class="hsearch" aria-label="Époque"><option value="all">Tout</option><optgroup label="Époques">'+D.map(function(p){return'<option value="'+p.id+'">'+e(p.nom)+' · '+e(p.periode)+'</option>'}).join('')+'</optgroup><optgroup label="Géographie"><option value="geo">Préfectures : capitales, régions, lectures</option></optgroup><optgroup label="Cours thématiques">'+TH.map(function(p){return'<option value="'+p.id+'">'+e(p.nom)+'</option>'}).join('')+'</optgroup>'+'</select>';
- h+='<button class="hbtn" style="width:100%;margin-top:10px" data-rv="qcm">QCM · 10 questions max</button><button class="hbtn" style="width:100%;margin-top:8px" data-rv="cartes">🃏 Flashcards · paquet de 20 cartes</button>';
+ h+='<button class="hbtn" style="width:100%;margin-top:10px;background:#ffe1ea;border-color:#b2285b" data-gohash="j">Jeu des dates avec Mochi · tape la date</button><button class="hbtn" style="width:100%;margin-top:8px" data-rv="qcm">QCM · 10 questions max</button><button class="hbtn" style="width:100%;margin-top:8px" data-rv="cartes">🃏 Flashcards · paquet de 20 cartes</button>';
  var st=PR.games?'<p class="hnote" style="color:#513d7c;text-shadow:none">'+PR.games+' QCM joués · '+Math.round(PR.ok/Math.max(1,PR.tot)*100)+' % de réussite · meilleur score (tout) : '+(PR.best.all||0)+'/10</p>':'';
  h+=st+'<p class="hnote" id="rsy" style="color:#513d7c;text-shadow:none">'+(UID?'Progression liée à ton compte.':'Connecte-toi sur le Dojo pour lier ta progression à ton compte.')+'</p>';
  m.innerHTML=h+'</div>';scrollTo(0,0);prSync(function(){var el=document.getElementById('rsy');if(el)el.textContent=UID?'Progression liée à ton compte.':'Connecte-toi sur le Dojo pour lier ta progression à ton compte.'})}
@@ -460,7 +670,7 @@ m.addEventListener('click',function(ev){var fj=ev.target.closest('[data-fj]');if
  else if(t.closest('[data-flip]')){QS.flip=!QS.flip;showC()}
  else if(b=t.closest('[data-cn]')){var S2=QS;S2.i=Math.max(0,S2.i+ +b.dataset.cn);S2.flip=false;showC()}});
 function route(){ATW=null;var h=decodeURIComponent(location.hash.slice(1)),a=h.split('/');
- if(!h)return homeV();if(a[0]==='e')return epV(a[1]);if(a[0]==='t')return themeV(a[1]);if(a[0]==='d')return a[1]?dosV(a[1]):dlV();if(a[0]==='l')return frV(a[1]||'');if(a[0]==='a')return atV(a[1]||'');if(a[0]==='g'){if(!a[1]&&!a[2])MVRESET=MVRESET||false;return mapV(a[1]||'',a[2]||'')}if(a[0]==='f')return fV(a[1]);if(a[0]==='p')return listV('personnage');if(a[0]==='c')return listV('concept');if(a[0]==='r')return revV();
+ if(!h)return homeV();if(a[0]==='e')return epV(a[1]);if(a[0]==='t')return themeV(a[1]);if(a[0]==='d')return a[1]?dosV(a[1]):dlV();if(a[0]==='l')return frV(a[1]||'');if(a[0]==='a')return atV(a[1]||'');if(a[0]==='g'){if(!a[1]&&!a[2])MVRESET=MVRESET||false;return mapV(a[1]||'',a[2]||'')}if(a[0]==='f')return fV(a[1]);if(a[0]==='p')return listV('personnage');if(a[0]==='c')return listV('concept');if(a[0]==='r')return revV();if(a[0]==='j')return jdV();
  var i=D.findIndex(function(x){return x.id===h});return i>=0?epV(h):homeV()}
 var first=true;
 function go(h){location.hash=h}
