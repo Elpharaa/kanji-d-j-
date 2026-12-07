@@ -9,9 +9,13 @@
 {
 "t": "1. Le shintō : kami, rites et sanctuaires",
 "p": [
-"Le shintō n'a ni fondateur ni texte sacré unique. Il repose sur le culte des kami, forces ou êtres sacrés liés à un lieu (montagne, arbre, rocher), à un clan ou à une personne. Les rites visent la pureté (harae, misogi) et la bonne relation avec les kami lors des fêtes (matsuri).",
-"Le sanctuaire (jinja) est marqué par un portique (torii) ; on y trouve le honden, où réside le kami. Le Grand sanctuaire d'Ise (Amaterasu) est reconstruit tous les vingt ans. Le mot « shintō » n'apparaît qu'en opposition au bouddhisme.",
-"Les historiens discutent de la date à partir de laquelle on peut parler de « shintō » comme d'une religion : les cultes des kami sont anciens, mais le mot et l'idée d'une religion indépendante sont plus tardifs (voir le dossier « Le shintō : de quand date-t-il ? »)."
+"Le shintō n'a ni fondateur ni texte sacré unique. Il repose sur le culte des kami, forces ou êtres sacrés liés à un lieu (montagne, arbre, rocher), à un clan ou à une personne. On ne « croit » pas surtout à une doctrine : on accomplit des rites au bon moment et au bon endroit.",
+"La pureté est au cœur de ces rites. Pour le shintō, le contraire du pur n'est pas le « péché » mais la souillure (kegare) : la mort, la maladie, le sang, le malheur. Elle n'est pas une faute morale ; elle empêche simplement d'approcher les kami et doit être chassée avant un rite ou une fête.",
+"Le harae (祓, « purification ») est le rite qui l'écarte. Un prêtre agite devant les fidèles un bâton orné de bandes de papier blanc (ōnusa) et récite une formule (norito). Deux grandes cérémonies nationales de harae ont lieu chaque année, fin juin et fin décembre, pour effacer les souillures des six mois écoulés.",
+"Le misogi (禊) est une purification par l'eau : on se baigne dans la mer, une rivière ou sous une cascade. Il vient du mythe : en revenant du royaume des morts, le dieu Izanagi se lave dans une rivière, et de ce bain naissent Amaterasu, Tsukuyomi et Susanoo. Quand on se rince les mains et la bouche à l'entrée d'un sanctuaire, on fait une version simplifiée du misogi.",
+"Après la purification viennent les fêtes (matsuri) : on offre aux kami du riz, du saké et des chants, puis le kami est souvent promené dans la ville dans un palanquin portatif (mikoshi).",
+"Le sanctuaire (jinja) est marqué à son entrée par un portique (torii), qui sépare le monde ordinaire de l'espace sacré. Au fond se trouve le honden, le bâtiment principal où réside le kami, généralement fermé au public. Le Grand sanctuaire d'Ise (Amaterasu) est reconstruit tous les vingt ans.",
+"Le mot « shintō » (« voie des kami ») sert d'abord à distinguer ces cultes du bouddhisme. Les historiens discutent de la date à partir de laquelle on peut parler de « shintō » comme d'une religion : les cultes des kami sont anciens, mais le mot et l'idée d'une religion indépendante sont plus tardifs (voir le dossier « Le shintō : de quand date-t-il ? »)."
 ]
 },
 {
@@ -92,6 +96,36 @@
 "kokugaku",
 "国学",
 "étude nationale"
+],
+[
+"harae",
+"祓",
+"rite de purification des souillures (formule + bâton orné de papier)"
+],
+[
+"misogi",
+"禊",
+"purification par l'eau (mer, rivière, cascade)"
+],
+[
+"kegare",
+"穢れ",
+"souillure rituelle : mort, maladie, sang, malheur"
+],
+[
+"honden",
+"本殿",
+"bâtiment principal d'un sanctuaire, où réside le kami"
+],
+[
+"jinja",
+"神社",
+"sanctuaire shintō"
+],
+[
+"mikoshi",
+"神輿",
+"palanquin portatif où l'on promène le kami pendant un matsuri"
 ]
 ]
 },
