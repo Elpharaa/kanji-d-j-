@@ -26266,6 +26266,8 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
     if (c === '時' && pnum) return 'じ';
     if (c === '人' && pnum && prev !== '一' && prev !== '二') return 'にん';
     if (next === '時') { if (c === '四') return 'よ'; if (c === '七') return 'しち'; if (c === '九') return 'く'; if (c === '何') return 'なん'; }
+    var ONN = { '一': 'いち', '二': 'に', '三': 'さん', '四': 'よん', '五': 'ご', '六': 'ろく', '七': 'なな', '八': 'はち', '九': 'きゅう', '十': 'じゅう', '百': 'ひゃく', '千': 'せん', '万': 'まん' };
+    if (num && ONN[c] && ((next && FURI_NUM.indexOf(next) >= 0 && next !== '何') || pnum)) return ONN[c];   // 二十 = にじゅう (pas ふた・とお)
     if (num || !KJ.test(c)) return r;
     if (c === '屋' && prev && KJ.test(prev)) return 'や';
     var tail = prev && KJ.test(prev) && (!next || /[はがをにでのともへやから、。！？「」）]/.test(next)) && '雨川山花犬町人店水寺金木口手目耳足道空海魚鳥肉物'.indexOf(c) < 0;
@@ -31961,12 +31963,29 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
     if (/(った|いた|いだ|した|んだ|ない|なかった|ている|てる|だった|じゃない)$/.test(m) && m.length > 2) return ' (forme courte, pas polie)';
     return '';
   }
-  function frMark(fr, sens) {                       // surligne dans la phrase française le mot à trouver (d'après le sens du mot)
-    var words = String(fr || '').match(/[A-Za-zÀ-ÿŒœ]+/g) || [], cand = [];
-    String(sens || '').replace(/\([^)]*\)/g, ' ').split(/[;,\/]/).slice(0, 3).forEach(function (part) { part.split(/\s+/).forEach(function (t) { t = frNorm(t).replace(/[^a-z]/g, ''); if (t.length >= 4 && !/^(avoir|etre|faire|quelqu|quelque|chose|dans|pour|avec|sans|entre|vers)$/.test(t)) cand.push(t); }); });
-    for (var i = 0; i < cand.length; i++) for (var j = 0; j < words.length; j++) {
-      var a = frNorm(words[j]), b = cand[i], k = Math.max(4, Math.min(a.length, b.length) - 2);
-      if (a.length >= 4 && a.slice(0, k) === b.slice(0, k)) { var at = fr.indexOf(words[j]); if (at >= 0) return esc(fr.slice(0, at)) + '<mark>' + esc(words[j]) + '</mark>' + esc(fr.slice(at + words[j].length)); }
+  function frMark(fr, sens) {                       // surligne dans la phrase française le mot (ou l'expression) à trouver, d'après le sens
+    fr = String(fr || '');
+    var wl = [], m, re = /[A-Za-zÀ-ÿŒœ]+/g;
+    while ((m = re.exec(fr))) wl.push({ a: m.index, b: m.index + m[0].length, n: frNorm(m[0]).replace(/[^a-z]/g, '') });
+    function eq(a, b) { if (!a || !b) return false; if (a.length <= 3 || b.length <= 3) return a === b; var k = Math.max(4, Math.min(a.length, b.length) - 2); return a.slice(0, k) === b.slice(0, k); }
+    function out(a, b) { return esc(fr.slice(0, a)) + '<mark>' + esc(fr.slice(a, b)) + '</mark>' + esc(fr.slice(b)); }
+    var parts = String(sens || '').replace(/\([^)]*\)/g, ' ').split(/[;,\/]/).slice(0, 3).map(function (x) { return x.trim(); }).filter(Boolean);
+    // 1) expression de plusieurs mots (« salle de classe », « petit-déjeuner ») : on surligne l'expression entière
+    for (var p = 0; p < parts.length; p++) {
+      var toks = parts[p].split(/[\s'’-]+/).map(function (t) { return frNorm(t).replace(/[^a-z]/g, ''); }).filter(Boolean);
+      while (toks.length > 1 && /^(se|s|l|la|le|les|un|une|etre|avoir|faire|d|de)$/.test(toks[0])) toks.shift();
+      if (toks.length > 1 && toks.length <= 5) {
+        for (var j = 0; j + toks.length <= wl.length; j++) {
+          var ok = true; for (var k = 0; k < toks.length; k++) if (!eq(wl[j + k].n, toks[k])) { ok = false; break; }
+          if (ok) return out(wl[j].a, wl[j + toks.length - 1].b);
+        }
+      }
+    }
+    // 2) un seul mot
+    var cand = [];
+    parts.forEach(function (part) { part.split(/\s+/).forEach(function (t) { t = frNorm(t).replace(/[^a-z]/g, ''); if (t.length >= 4 && !/^(avoir|etre|faire|quelqu|quelque|chose|dans|pour|avec|sans|entre|vers)$/.test(t)) cand.push(t); }); });
+    for (var i2 = 0; i2 < cand.length; i2++) for (var j2 = 0; j2 < wl.length; j2++) {
+      if (wl[j2].n.length >= 4 && eq(wl[j2].n, cand[i2])) return out(wl[j2].a, wl[j2].b);
     }
     return null;
   }
@@ -32140,6 +32159,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
       }
     }
     if (sent && (!sent.full || sent.full.indexOf(w.mot) < 0)) sent = null;
+    if (sent && c.dir === 'fr2jp' && (!sent.fr || !frMark(sent.fr, w.sens))) sent = null;   /* phrase française sans mot repérable : on pose la question sans phrase plutôt que de mal surligner */
     if (c.dir === 'fr2jp') {
       q = buildQ(w, 'rev', 'input');
       q.prompt = 'Comment dit-on ceci en japonais ?'; q.hint = 'Écris le mot en japonais (kana, romaji ou kanji)'; q.ph = 'ex. nihon';
@@ -35612,7 +35632,7 @@ AIによる自動翻訳の精度は、この数年で飛躍的に高まった。
   });
 
   /* ===== v353 : installer l'application + mises à jour automatiques ===== */
-  var APP_V = 'v1207', pwaEv = null, pwaChecked = 0;
+  var APP_V = 'v1209', pwaEv = null, pwaChecked = 0;
   function pwaStandalone() { try { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (e) { return false; } }
   function pwaIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
   function pwaSync() { var b = document.querySelector('.pwalink'); if (b) b.hidden = pwaStandalone(); }
