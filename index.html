@@ -31857,7 +31857,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
     return out;
   }
   function revKanaQ(w, c) {
-    var mcq = c.mode === 'qcm', isK = w.sc === 'k', scName = isK ? 'katakana' : 'hiragana';
+    var mcq = c.mode === 'qcm' || c.dir === 'fr2jp', isK = w.sc === 'k', scName = isK ? 'katakana' : 'hiragana';
     var ok = function (v) {
       var t = normJP(v), hasK = /[゠-ヿ]/.test(t), hasH = /[ぁ-ゖ]/.test(t);
       if (isK && hasH) return false; if (!isK && hasK) return false;          // le bon alphabet est exigé
@@ -35580,7 +35580,7 @@ AIによる自動翻訳の精度は、この数年で飛躍的に高まった。
   });
 
   /* ===== v353 : installer l'application + mises à jour automatiques ===== */
-  var APP_V = 'v1194', pwaEv = null, pwaChecked = 0;
+  var APP_V = 'v1195', pwaEv = null, pwaChecked = 0;
   function pwaStandalone() { try { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (e) { return false; } }
   function pwaIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
   function pwaSync() { var b = document.querySelector('.pwalink'); if (b) b.hidden = pwaStandalone(); }
