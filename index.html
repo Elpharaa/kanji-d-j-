@@ -7373,6 +7373,9 @@ body.rvsess #vSession .qcard{touch-action:none;cursor:grab;user-select:none}
 .kdfact.hasimg{flex-wrap:wrap}.kdfact .kdfimg{order:-1;flex:1 1 100%;width:100%;height:132px;object-fit:cover;border-radius:12px;border:2px solid #c9a24a;margin-bottom:2px}
 .kmxn1{display:flex;align-items:center;gap:12px;margin:12px 0 4px}.kmxn1 .knc{flex:none}.kmxn1 span{font-size:.85rem;color:#7a5a6a}
 /* v1196 : lisibilité */
+.dcfl{font-size:.82rem !important;letter-spacing:.08em;text-transform:uppercase;font-weight:800}
+.kmx .knh{display:inline-block;background:rgba(255,253,248,.94);color:#2c2452 !important;text-shadow:none !important;padding:4px 14px;border-radius:99px;border:1.5px solid rgba(201,162,74,.6);font-size:.95rem}
+
 .wrbox:not(.done) #wrOrd{display:none !important}
 body.rvsess #testCheer{display:none !important}
 .wrlab{color:#2c2452 !important;font-weight:800;font-size:.95rem !important;letter-spacing:.06em}
@@ -32301,7 +32304,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
     body.innerHTML = h;
   }
   function mastOpen() {
-    openModal('Mots maîtrisés', '<div class="mast"><p class="small muted" style="margin:0 0 8px">La maîtrise se suit <b>séparément</b> dans chaque sens : <b>🇯🇵 → 🇫🇷</b> (je comprends), <b>🇫🇷 → 🇯🇵</b> (je le retrouve) et <b>✍️ Tracé</b> (je sais le tracer). Un mot est maîtrisé dans un sens quand il y est réussi jusqu\'à <b>' + FS_NAMES[FS_MASTER] + '</b>, ou quand tu l\'ajoutes toi-même. Touche un sens ✓ pour le retirer.</p><input id="mastQ" type="search" placeholder="Chercher ou ajouter un mot (japonais, kana, romaji, français)" autocomplete="off"><div id="mastStats"></div><div id="mastBody"></div></div>', 'kmodal');
+    openModal('Mots maîtrisés', '<div class="mast"><p class="small muted" style="margin:0 0 8px">La maîtrise se suit <b>séparément</b> dans chaque sens : <b>🇯🇵 → 🇫🇷</b> (je comprends), <b>🇫🇷 → 🇯🇵</b> (je le retrouve) et <b>✍️ Tracé</b> (je sais le tracer). Un mot est maîtrisé dans un sens quand il y est réussi jusqu\'à <b>' + FS_NAMES[FS_MASTER] + '</b>, ou quand tu l\'ajoutes toi-même. Touche un sens ✓ pour le retirer.</p><input id="mastQ" type="search" placeholder="Chercher un mot…" autocomplete="off"><div id="mastStats"></div><div id="mastBody"></div></div>', 'kmodal');
     mastRender();
   }
   var MG = null;
@@ -35609,7 +35612,7 @@ AIによる自動翻訳の精度は、この数年で飛躍的に高まった。
   });
 
   /* ===== v353 : installer l'application + mises à jour automatiques ===== */
-  var APP_V = 'v1202', pwaEv = null, pwaChecked = 0;
+  var APP_V = 'v1205', pwaEv = null, pwaChecked = 0;
   function pwaStandalone() { try { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (e) { return false; } }
   function pwaIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
   function pwaSync() { var b = document.querySelector('.pwalink'); if (b) b.hidden = pwaStandalone(); }
@@ -39975,8 +39978,11 @@ var PAR="";
     var base = fxL1();
     if (!hx) return base;
     if (base.indexOf('class="dcempty"') >= 0) base = '';
-    return hx + base;
+    if (!base) return hx;
+    /* les vrais mots d'abord ; les expressions françaises en dessous, avec un raccourci */
+    return '<button type="button" class="dcch fxjump" data-fxj="1">🇫🇷 ' + fx.length + (ja ? ' フランス語の表現 ↓' : ' expression' + (fx.length > 1 ? 's' : '') + ' française' + (fx.length > 1 ? 's' : '') + ' ↓') + '</button>' + base + '<div id="dcFxSec">' + hx + '</div>';
   };
+  document.addEventListener('click', function (ev) { var b = ev.target.closest && ev.target.closest('[data-fxj]'); if (!b) return; var t = document.getElementById('dcFxSec'); if (t) try { t.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { t.scrollIntoView(); } });
   function dcJaUI2(h) {
     [['Tous niveaux', '全レベル'], ['Type', '種類'], ['Niveau', 'レベル'], ['Tous', 'すべて'], ['Verbes', '動詞'], ['Adjectifs', '形容詞'], ['Expressions', '表現'], ['Autres', 'その他'], ['Hors JLPT', 'JLPT外'], ['Cours', '授業'], ['Bonus', 'ボーナス'], ['Tri', '並び順'], ['Mot du jour', '今日の単語']].forEach(function (p) { h = h.split('>' + p[0] + '<').join('>' + p[1] + '<'); });
     return h.split('⚙ Filtres').join('⚙ フィルター').split('🎯 S’entraîner aux kanji').join('🎯 漢字を練習する').split('placeholder="食べる · たべる · manger…"').join('placeholder="食べる · manger · avoir le seum…"').split('Cours de Lille · semestre').join('授業 · 学期');
