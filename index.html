@@ -35549,7 +35549,7 @@ AIによる自動翻訳の精度は、この数年で飛躍的に高まった。
   });
 
   /* ===== v353 : installer l'application + mises à jour automatiques ===== */
-  var APP_V = 'v1184', pwaEv = null, pwaChecked = 0;
+  var APP_V = 'v1185', pwaEv = null, pwaChecked = 0;
   function pwaStandalone() { try { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (e) { return false; } }
   function pwaIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
   function pwaSync() { var b = document.querySelector('.pwalink'); if (b) b.hidden = pwaStandalone(); }
@@ -38256,9 +38256,7 @@ var PAR="";
       if (A.step === 'what') {
         var wn = weakPool().length;
         var lastOk = !!(S && S.rvAs);
-        if (lastOk) m = 'Nyan ! On refait comme la dernière fois, ou tu préfères autre chose ?';
-        else if (wn) m = 'Nyan ! J\'ai repéré ' + wn + ' mot' + (wn > 1 ? 's' : '') + ' à revoir pour toi. On s\'y met, ou tu préfères autre chose ?';
-        else m = 'Nyan ! Qu\'est-ce qu\'on révise aujourd\'hui ?';
+        m = 'Que veux-tu réviser ?';
         if (lastOk) b.push(choice('w:last', 'Comme la dernière fois', '', 1));
         if (wn) b.push(choice('w:err', 'Ce que je dois revoir', '', !lastOk));
         b.push(choice('w:cours', 'Mon cours', ''));
