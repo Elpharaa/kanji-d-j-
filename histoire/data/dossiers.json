@@ -1009,5 +1009,82 @@
 "Tsunami",
 "Fukushima"
 ]
+},
+{
+"id": "shinto-bornes",
+"nom": "Le shintō : de quand date-t-il ?",
+"kanji": "神道",
+"epoque": "nara",
+"date": "VIIIe–XXe siècles (débat)",
+"resume": "Les cultes des kami sont très anciens, mais le mot « shintō » et l'idée d'une religion à part sont plus tardifs. Les historiens ne s'accordent pas sur la date à laquelle on peut vraiment parler de shintō.",
+"chapitres": [
+{
+"t": "Le problème : un mot, des pratiques",
+"p": [
+"Presque personne ne conteste que les Japonais honorent des kami depuis très longtemps : rites agraires, sites sacrés, fêtes (matsuri), sanctuaires (jinja). La discussion porte sur autre chose : à partir de quand peut-on dire que tout cela forme une religion, et la nommer « shintō » ?",
+"Pour une religion continue depuis la préhistoire, il faudrait que les gens aient eu conscience d'appartenir à un même ensemble. Or les sources écrites n'apparaissent qu'au VIIIe siècle, et le mot « shintō » n'a pas toujours eu le même sens."
+]
+},
+{
+"t": "Des cultes sans nom (Jōmon – Kofun)",
+"p": [
+"L'archéologie montre des rites : figurines dogū du Jōmon, cérémonies agraires du Yayoi, miroirs, épées et joyaux déposés dans les tombes ou offerts aux kami à l'époque des Kofun. Des sites comme l'île d'Okinoshima ou le mont Miwa servent de lieux de culte.",
+"On parle parfois de « proto-shintō », mais ce terme est rétrospectif : il suppose que ces pratiques mènent déjà à ce que l'on appellera plus tard ainsi. Aucun texte de l'époque ne dit ce que croyaient ces gens."
+]
+},
+{
+"t": "Le mot et l'État des rites (VIIe – Xe siècle)",
+"p": [
+"Le mot 神道 apparaît trois fois dans le Nihon shoki (720), notamment à propos des règnes de Yōmei et de Kōtoku. Il est d'origine chinoise, et sert à désigner « le culte des kami » face à « la Loi du Bouddha » : on y croit ou on le respecte, mais il ne s'agit pas encore d'une religion organisée.",
+"Avec les codes ritsuryō (701), l'État crée le Jingikan, qui s'occupe des rites. L'Engishiki (927) dresse la liste des sanctuaires officiels. L'unification des cultes locaux est donc en partie l'œuvre du pouvoir. Pour certains historiens, c'est le moment où l'on peut parler d'un shintō institutionnel."
+]
+},
+{
+"t": "Kami et bouddhas (Heian – Muromachi)",
+"p": [
+"Dès le VIIIe siècle et jusqu'en 1868, kami et bouddhas sont associés (shinbutsu shūgō). Le principe honji suijaku fait des kami des manifestations des bouddhas. Des écoles produisent des doctrines : Ryōbu Shintō (lié au Shingon), Sannō Shintō (lié au Tendai), Shintō d'Ise (famille Watarai).",
+"Au XVe siècle, Yoshida Kanetomo fonde le Shintō Yoshida, qui se dit indépendant du bouddhisme et supérieur aux autres religions. C'est pour beaucoup de spécialistes la première doctrine « shintō » autonome, mais elle reste l'œuvre d'un groupe de prêtres, pas une religion vécue par tous."
+]
+},
+{
+"t": "Edo : des doctrines concurrentes",
+"p": [
+"Sous les Tokugawa, tout le monde est inscrit dans un temple bouddhique : la vie religieuse des Japonais reste dominée par le bouddhisme. En même temps, des savants (Yamazaki Ansai, puis le kokugaku de Motoori Norinaga et Hirata Atsutane) cherchent une « voie » des kami débarrassée des influences chinoises et bouddhiques.",
+"Cette quête d'une essence japonaise ancienne crée la thèse continuiste : le shintō serait la religion naturelle du Japon, venue du fond des âges. Les historiens y voient plutôt un discours né à l'époque d'Edo."
+]
+},
+{
+"t": "Meiji : une religion d'État ? (1868 – 1945)",
+"p": [
+"En 1868, les décrets de séparation (shinbutsu bunri) coupent les kami des bouddhas. Dans les années suivantes, l'État organise les sanctuaires en réseau hiérarchisé, au sommet duquel se trouvent Ise et l'empereur. En 1882, les sanctuaires sont déclarés non religieux (rites civiques) et le shintō de secte, lui, est reconnu comme religion.",
+"Ce « shintō d'État » est aboli par la directive de décembre 1945. Le nom lui-même est discuté : certains historiens y voient un système cohérent, d'autres parlent d'un ensemble de politiques moins unifiées que ne le laisse penser le terme."
+]
+},
+{
+"t": "Les grandes lectures des historiens",
+"p": [
+"Lecture continuiste (traditionnelle) : le shintō est la religion native du Japon, continue depuis la préhistoire. Elle vient du kokugaku, du shintō d'État et de milieux de sanctuaires, et a longtemps dominé l'enseignement. Critique : elle projette dans le passé une notion tardive.",
+"Lecture de Kuroda Toshio (1981) : jusqu'à l'époque médiévale, les cultes des kami font partie du système dominant du bouddhisme (kenmitsu). Le shintō comme religion indépendante est une création de l'époque moderne. Cette thèse domine aujourd'hui la recherche en anglais (Teeuwen, Grapard, Rambelli).",
+"Lectures intermédiaires : on peut dater le shintō du VIIIe siècle (le mot, le Jingikan, un système de rites d'État), ou du XVe siècle (Shintō Yoshida), parfois en distinguant plusieurs « shintō » successifs (de cour, médiéval, d'Edo, d'État).",
+"Chaque borne retenue (Yayoi, VIIIe siècle, XVe siècle, 1868) correspond à une définition différente de ce qu'est le shintō : un ensemble de rites, une institution, une doctrine ou une religion à part entière."
+]
+},
+{
+"t": "Où en est-on ?",
+"p": [
+"Accord assez large : les cultes des kami sont très anciens ; le mot est attesté dès le VIIIe siècle mais avec un sens différent ; une religion shintō indépendante n'est pas clairement attestée avant la fin du Moyen Âge, et se met en place surtout à l'époque moderne.",
+"Débats ouverts : le rôle de l'État de Nara dans la création d'un système unifié, la part de continuité réelle des rites (Ise, Kamo, Izumo), l'emploi du mot « shintō » pour les époques anciennes, et les enjeux politiques actuels (Yasukuni, nationalisme, patrimoine).",
+"Prudence pour un devoir : écrire « les cultes des kami » pour les époques anciennes, « shintō » à partir de l'usage du mot, et préciser « selon les historiens » quand on parle de bornes."
+]
+}
+],
+"retenir": [
+"Cultes des kami : très anciens ; mot « shintō » : Nihon shoki (720)",
+"Jingikan (701), Engishiki (927) : le système rituel d'État",
+"Yoshida Kanetomo (XVe siècle) : première doctrine se voulant indépendante du bouddhisme",
+"1868 : séparation des kami et des bouddhas ; 1945 : fin du shintō d'État",
+"Thèse de Kuroda (1981) : le shintō indépendant est moderne",
+"Borne choisie = définition choisie du shintō"
+]
 }
 ]

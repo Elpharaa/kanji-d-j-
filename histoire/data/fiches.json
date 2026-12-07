@@ -997,7 +997,8 @@
 "shotoku",
 "soga_umako",
 "todaiji",
-"zen"
+"zen",
+"shinbutsu_shugo"
 ]
 },
 {
@@ -2024,7 +2025,8 @@
 ],
 "voir": [
 "kojiki",
-"jimmu"
+"jimmu",
+"ise"
 ]
 },
 {
@@ -2033,7 +2035,7 @@
 "nom": "Shintō",
 "kanji": "神道",
 "lecture": "しんとう",
-"dates": "depuis les temps anciens",
+"dates": "cultes très anciens ; mot attesté au VIIIe siècle ; bornes débattues",
 "epoque": "yayoi",
 "alias": [
 "Shintō",
@@ -2041,15 +2043,20 @@
 "shintō",
 "kami"
 ],
-"resume": "Ensemble de croyances et de rites japonais centrés sur les kami, forces ou divinités liées à la nature, aux lieux et aux ancêtres. Il n'a ni fondateur ni texte canonique unique.",
+"resume": "Ensemble de croyances et de rites japonais centrés sur les kami, forces ou divinités liées à la nature, aux lieux et aux ancêtres. Il n'a ni fondateur ni texte canonique unique. Les historiens discutent du moment où l'on peut parler de « shintō » comme d'une religion.",
 "points": [
-"Le mot « shintō » (voie des kami) apparaît en contraste avec le bouddhisme.",
+"Le mot « shintō » (voie des kami) apparaît dans le Nihon shoki (720), par opposition à la « Loi du Bouddha » : il ne désigne pas encore une religion organisée.",
+"Bornes débattues : cultes anciens (Yayoi-Kofun), État des rites (VIIIe siècle), doctrine de Yoshida Kanetomo (XVe siècle) ou époque moderne (1868 – 1882), selon les historiens.",
 "Syncrétisme shintō-bouddhique (shinbutsu shūgō) jusqu'en 1868, puis séparation forcée (shinbutsu bunri).",
 "Shintō d'État de 1868 à 1945, aboli par l'occupation américaine (directive de décembre 1945)."
 ],
 "voir": [
 "bouddhisme",
-"amaterasu"
+"amaterasu",
+"kuroda_toshio",
+"shinbutsu_shugo",
+"kokka_shinto",
+"jingikan"
 ]
 },
 {
@@ -2122,7 +2129,8 @@
 ],
 "voir": [
 "minobe",
-"hirohito"
+"hirohito",
+"kokka_shinto"
 ]
 },
 {
@@ -2348,7 +2356,8 @@
 ],
 "voir": [
 "tojo",
-"tokyo_trial"
+"tokyo_trial",
+"kokka_shinto"
 ]
 },
 {
@@ -8363,6 +8372,296 @@
 "satsuma_rebellion",
 "reg_kyushu",
 "clan_toyotomi"
+]
+},
+{
+"id": "jingikan",
+"type": "concept",
+"nom": "Jingikan (Bureau des kami)",
+"kanji": "神祇官",
+"lecture": "じんぎかん",
+"dates": "701 – 1871",
+"epoque": "nara",
+"alias": [
+"Jingikan",
+"神祇官",
+"Bureau des kami"
+],
+"resume": "Administration impériale chargée des rites d'État et des sanctuaires, placée par le code de Taihō à côté du Conseil d'État (Dajōkan).",
+"points": [
+"Il organise les grands rites du calendrier de cour et tient la liste des sanctuaires officiels.",
+"Son existence montre que l'État de Nara traite déjà les cultes des kami comme une affaire publique.",
+"Il perd son pouvoir réel à l'époque de Heian ; la famille Shirakawa en garde les charges. Rétabli en 1868, il est remplacé en 1871 par un ministère des Rites (Jingishō)."
+],
+"voir": [
+"ritsuryo",
+"taiho",
+"engishiki",
+"shinto"
+]
+},
+{
+"id": "engishiki",
+"type": "concept",
+"nom": "Engishiki",
+"kanji": "延喜式",
+"lecture": "えんぎしき",
+"dates": "achevé en 927",
+"epoque": "heian",
+"alias": [
+"Engishiki",
+"延喜式"
+],
+"resume": "Recueil de règlements d'application des codes ritsuryō, compilé à l'ère Engi. Ses livres 1 à 10 décrivent les rites des kami et dressent la liste des sanctuaires officiels.",
+"points": [
+"Compilé à partir de 905, achevé en 927, appliqué à partir de 967.",
+"La liste des sanctuaires (jinmyōchō) recense plus de 2 800 sanctuaires et plus de 3 000 kami.",
+"C'est la source la plus complète sur le système rituel d'État, souvent invoquée par les historiens qui voient un « shintō institutionnel » dès l'époque de Nara-Heian."
+],
+"voir": [
+"jingikan",
+"ritsuryo",
+"shinto"
+]
+},
+{
+"id": "shinbutsu_shugo",
+"type": "concept",
+"nom": "Shinbutsu shūgō (syncrétisme kami-bouddhas)",
+"kanji": "神仏習合",
+"lecture": "しんぶつしゅうごう",
+"dates": "VIIIe siècle – 1868",
+"epoque": "heian",
+"alias": [
+"Shinbutsu shūgō",
+"神仏習合",
+"honji suijaku",
+"本地垂迹",
+"syncrétisme shintō-bouddhique"
+],
+"resume": "Mélange des cultes des kami et du bouddhisme, qui structure la vie religieuse du Japon pendant plus d'un millénaire.",
+"points": [
+"Temples-sanctuaires (jingūji) : on lit des sūtras devant les kami et des prêtres bouddhistes desservent des sanctuaires.",
+"Honji suijaku : les kami sont compris comme des manifestations locales de bouddhas ou de bodhisattvas ; Hachiman devient bodhisattva.",
+"Pour Kuroda Toshio, ce système empêche de parler d'un shintō indépendant avant l'époque moderne."
+],
+"voir": [
+"bouddhisme",
+"shinto",
+"shinbutsu_bunri",
+"kuroda_toshio"
+]
+},
+{
+"id": "yoshida_kanetomo",
+"type": "personnage",
+"nom": "Yoshida Kanetomo",
+"kanji": "吉田兼倶",
+"lecture": "よしだかねとも",
+"dates": "1435 – 1511",
+"epoque": "muromachi",
+"alias": [
+"Yoshida Kanetomo",
+"吉田兼倶",
+"Shintō Yoshida",
+"Yuiitsu Shintō",
+"唯一神道"
+],
+"resume": "Prêtre de Kyōto qui fonde le Shintō Yoshida (Yuiitsu Shintō, « shintō unique ») et affirme que les kami sont à l'origine de toutes les religions.",
+"points": [
+"Il présente le shintō comme la racine, le confucianisme comme la tige et le bouddhisme comme les fleurs et les fruits.",
+"Considéré comme la première doctrine qui se veut indépendante du bouddhisme, avec son corpus, ses rites et son initiation.",
+"À l'époque d'Edo, ses descendants obtiennent du shogunat un pouvoir de licence sur de nombreux prêtres de sanctuaires."
+],
+"voir": [
+"shinto",
+"shinbutsu_shugo",
+"kokugaku"
+]
+},
+{
+"id": "kokugaku",
+"type": "concept",
+"nom": "Kokugaku (« études nationales »)",
+"kanji": "国学",
+"lecture": "こくがく",
+"dates": "XVIIe – XIXe siècle",
+"epoque": "edo",
+"alias": [
+"Kokugaku",
+"国学",
+"études nationales"
+],
+"resume": "Courant de savants d'Edo qui étudient la poésie, la langue et les mythes anciens pour retrouver une « voie » japonaise antérieure à l'influence chinoise et bouddhique.",
+"points": [
+"Figures : Kada no Azumamaro, Kamo no Mabuchi, Motoori Norinaga, Hirata Atsutane.",
+"Hirata Atsutane fait du culte des kami une doctrine religieuse complète, avec une réflexion sur l'au-delà.",
+"Leur idée d'un shintō ancien et pur nourrit la thèse continuiste, puis l'idéologie de la Restauration de Meiji."
+],
+"voir": [
+"motoori_norinaga",
+"kojiki",
+"shinto"
+]
+},
+{
+"id": "motoori_norinaga",
+"type": "personnage",
+"nom": "Motoori Norinaga",
+"kanji": "本居宣長",
+"lecture": "もとおりのりなが",
+"dates": "1730 – 1801",
+"epoque": "edo",
+"alias": [
+"Motoori Norinaga",
+"本居宣長",
+"Norinaga"
+],
+"resume": "Médecin et savant de Matsusaka, figure majeure du kokugaku et auteur du Kojiki-den, grand commentaire du Kojiki.",
+"points": [
+"Il lit le Kojiki comme un texte à prendre à la lettre, sans le filtre chinois.",
+"Il oppose le « cœur japonais » (yamato-gokoro) à l'esprit chinois (karagokoro).",
+"Ses idées sont reprises par le nationalisme de Meiji, mais le « shintō » qu'il décrit reste une reconstruction de savant."
+],
+"voir": [
+"kokugaku",
+"kojiki",
+"amaterasu"
+]
+},
+{
+"id": "shinbutsu_bunri",
+"type": "événement",
+"nom": "Shinbutsu bunri (séparation du shintō et du bouddhisme)",
+"kanji": "神仏分離",
+"lecture": "しんぶつぶんり",
+"dates": "1868",
+"epoque": "meiji",
+"alias": [
+"Shinbutsu bunri",
+"神仏分離",
+"shinbutsu hanzen",
+"séparation du shintō et du bouddhisme"
+],
+"resume": "Décrets du nouveau gouvernement de Meiji qui ordonnent de séparer les kami des bouddhas dans les sanctuaires.",
+"points": [
+"Dès 1868, il faut retirer statues et rituels bouddhiques des sanctuaires, et moines et prêtres sont distingués.",
+"Cette politique déclenche en certains lieux un mouvement de destruction de temples et d'objets bouddhiques (haibutsu kishaku).",
+"Pour Kuroda, le shintō devient alors, pour la première fois, une religion indépendante."
+],
+"voir": [
+"shinbutsu_shugo",
+"kokka_shinto",
+"restauration_meiji",
+"bouddhisme"
+]
+},
+{
+"id": "kokka_shinto",
+"type": "concept",
+"nom": "Shintō d'État (kokka shintō)",
+"kanji": "国家神道",
+"lecture": "こっかしんとう",
+"dates": "1868 – 1945",
+"epoque": "meiji",
+"alias": [
+"Shintō d'État",
+"国家神道",
+"kokka shintō",
+"shintō de sanctuaire",
+"jinja shintō"
+],
+"resume": "Désigne l'organisation des sanctuaires par l'État de Meiji à la défaite de 1945, présentée comme un rite national et non comme une religion.",
+"points": [
+"1882 : les prêtres de sanctuaires n'enseignent plus ; les doctrines passent aux « sectes shintō » (kyōha shintō), tandis que les sanctuaires deviennent officiellement non religieux.",
+"Le Kokutai no hongi (1937) et le culte rendu à l'empereur font de l'idéologie impériale un devoir national.",
+"Le terme est débattu : Murakami Shigeyoshi ou Hardacre y voient un système cohérent, d'autres historiens en contestent l'unité."
+],
+"voir": [
+"kokutai",
+"yasukuni",
+"directive_shinto",
+"shinbutsu_bunri"
+]
+},
+{
+"id": "directive_shinto",
+"type": "événement",
+"nom": "Directive shintō",
+"kanji": "神道指令",
+"lecture": "しんとうしれい",
+"dates": "15 décembre 1945",
+"epoque": "showa",
+"alias": [
+"Directive shintō",
+"神道指令",
+"Shintō Directive"
+],
+"resume": "Ordre du commandement allié (SCAP) qui supprime le soutien, la supervision et la diffusion du shintō par l'État.",
+"points": [
+"Elle met fin au « shintō d'État » : plus de financement public, plus de dogme officiel dans les écoles.",
+"Le 1er janvier 1946, l'empereur renonce publiquement à sa nature divine.",
+"La Constitution de 1947 (article 20) pose la séparation de l'État et de la religion."
+],
+"voir": [
+"kokka_shinto",
+"yasukuni",
+"kokutai"
+]
+},
+{
+"id": "kuroda_toshio",
+"type": "personnage",
+"nom": "Kuroda Toshio",
+"kanji": "黒田俊雄",
+"lecture": "くろだとしお",
+"dates": "1926 – 1993",
+"epoque": "showa",
+"alias": [
+"Kuroda Toshio",
+"黒田俊雄",
+"Kuroda",
+"kenmitsu taisei",
+"顕密体制"
+],
+"resume": "Historien du Moyen Âge dont l'article « Shinto in the History of Japanese Religion » (1981) remet en cause l'idée d'un shintō continu depuis la préhistoire.",
+"points": [
+"Il montre que le culte des kami était intégré au système dominant du bouddhisme exotérique-ésotérique (kenmitsu taisei).",
+"Selon lui, le shintō en tant que religion indépendante n'existe qu'à l'époque moderne.",
+"Sa thèse est très influente, surtout en anglais (Teeuwen, Rambelli, Grapard) ; elle est aussi discutée et nuancée."
+],
+"voir": [
+"shinto",
+"shinbutsu_shugo",
+"shinbutsu_bunri"
+]
+},
+{
+"id": "ise",
+"type": "concept",
+"nom": "Grand sanctuaire d'Ise",
+"kanji": "伊勢神宮",
+"lecture": "いせじんぐう",
+"dates": "tradition : 690 (reconstructions)",
+"epoque": "asuka",
+"alias": [
+"Grand sanctuaire d'Ise",
+"伊勢神宮",
+"Ise Jingū",
+"shikinen sengū",
+"式年遷宮"
+],
+"resume": "Principal sanctuaire du Japon, consacré à Amaterasu (Naikū) et à Toyouke (Gekū). Il est reconstruit tous les vingt ans.",
+"points": [
+"La tradition fait remonter la reconstruction régulière (shikinen sengū) à 690, sous l'impératrice Jitō.",
+"Il est un modèle de continuité pour les défenseurs d'un shintō ancien, mais les historiens notent que ses rites et son organisation ont fortement changé selon les époques.",
+"Au Moyen Âge, le Shintō d'Ise (famille Watarai) produit sa propre doctrine, en dialogue avec le bouddhisme."
+],
+"voir": [
+"amaterasu",
+"jingikan",
+"jito",
+"shinto"
 ]
 }
 ]
