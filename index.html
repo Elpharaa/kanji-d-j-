@@ -7399,6 +7399,10 @@ body.rvsess #vSession .qcard{touch-action:none;cursor:grab;user-select:none}
 .rvbr b{display:block;color:#ffe08a;font-size:1rem;text-shadow:0 1px 0 #5a3318}
 .rvbr u{text-decoration:none;font-size:.7rem;font-weight:800;margin-left:6px;padding:2px 8px;border-radius:99px;background:#e0224f;color:#fff;vertical-align:1px}
 .rvbr span{display:block;font-size:.92rem;line-height:1.35;color:#fff6e6}
+.rvboard button.rvbr{display:block;width:100%;text-align:left;font:inherit;color:inherit;background:none;border:0;border-top:2px dashed rgba(255,241,201,.45);border-radius:0;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .15s,transform .1s}
+.rvboard button.rvbr:active,.rvboard button.rvbr.pick{background:rgba(255,241,201,.28);transform:scale(.99)}
+.rvboard button.rvbr::after{content:"›";float:right;margin-top:-34px;font-size:1.6rem;color:#ffe08a}
+.rvopts:empty{display:none}
 .rvbr.rec{background:rgba(255,241,201,.14);border-radius:8px}
 .rvtop.long{flex-wrap:wrap;align-items:flex-start}.rvtop.long .rvcatw{width:96px}
 .rvtop.long .rvm{flex:1 1 100%;max-width:100%;margin:20px 0 0;font-size:.97rem;border-radius:34px;padding:16px 22px}
@@ -35576,7 +35580,7 @@ AIによる自動翻訳の精度は、この数年で飛躍的に高まった。
   });
 
   /* ===== v353 : installer l'application + mises à jour automatiques ===== */
-  var APP_V = 'v1191', pwaEv = null, pwaChecked = 0;
+  var APP_V = 'v1193', pwaEv = null, pwaChecked = 0;
   function pwaStandalone() { try { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (e) { return false; } }
   function pwaIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
   function pwaSync() { var b = document.querySelector('.pwalink'); if (b) b.hidden = pwaStandalone(); }
@@ -38275,9 +38279,9 @@ var PAR="";
     function dueN() { return safe(function () { return dueWords(false).length; }, 0); }
     function reset() { A = { step: 'what', hist: [], src: '', yr: '', lv: '', ctx: 'word', say: '', log: [], curM: '', wks: [], jl: 'n5', kn: 'h', mode: 'qcm', dir: 'jp2fr', n: 100, vary: false, errs: false }; }
     function choice(id, t, sub, rec) { return '<button type="button" class="rvch' + (rec ? ' rec' : '') + '" data-as="' + id + '">' + t + '</button>'; }
-    function boardHTML(title, rows, rec) {
+    function boardHTML(title, rows, rec, ch) {
       var h = '<div class="rvboard"><i class="rvpaw l"></i><i class="rvpaw r"></i><div class="rvbt">' + title + '</div>';
-      rows.forEach(function (r0, i) { h += '<div class="rvbr' + (i === rec ? ' rec' : '') + '"><b>' + r0[0] + (i === rec ? ' <u>mon conseil</u>' : '') + '</b><span>' + r0[1] + '</span></div>'; });
+      rows.forEach(function (r0, i) { var c0 = ch && ch[i]; h += '<' + (c0 ? 'button type="button" data-as="' + c0[0] + '" data-lbl="' + esc(c0[1]) + '"' : 'div') + ' class="rvbr' + (i === rec ? ' rec' : '') + '"><b>' + r0[0] + (i === rec ? ' <u>mon conseil</u>' : '') + '</b><span>' + r0[1] + '</span></' + (c0 ? 'button' : 'div') + '>'; });
       return h + '</div>';
     }
     function screen() {
@@ -38312,20 +38316,16 @@ var PAR="";
         }
       } else if (A.step === 'how') {
         m = 'Super ! Comment tu veux t\'y prendre ?';
-        bd = boardHTML('Les façons de réviser', [['QCM', 'quand tu ne veux pas te prendre la tête : tu choisis la bonne réponse.'], ['Clavier', 'pour bien retenir l\'écriture : tu tapes la réponse.'], ['Flashcards', 'tu retournes les cartes à ton rythme, sans pression.'], ['Tracé', 'si tu veux te concentrer sur le dessin des kanji.'], ['Un peu de tout', 'on mélange les exercices pour mieux retenir !']], 4);
-        b.push(choice('h:qcm', 'En QCM', ''), choice('h:type', 'Au clavier', ''), choice('h:flash', 'En flashcards', ''), choice('h:draw', 'En tracé', ''), choice('h:vary', 'Un peu de tout', '', 1));
+        bd = boardHTML('Les façons de réviser', [['QCM', 'quand tu ne veux pas te prendre la tête : tu choisis la bonne réponse.'], ['Clavier', 'pour bien retenir l\'écriture : tu tapes la réponse.'], ['Flashcards', 'tu retournes les cartes à ton rythme, sans pression.'], ['Tracé', 'si tu veux te concentrer sur le dessin des kanji.'], ['Un peu de tout', 'on mélange les exercices pour mieux retenir !']], 4, [['h:qcm', 'En QCM'], ['h:type', 'Au clavier'], ['h:flash', 'En flashcards'], ['h:draw', 'En tracé'], ['h:vary', 'Un peu de tout']]);
       } else if (A.step === 'dir') {
         m = 'Dans quel sens ?';
-        bd = A.src === 'kana' ? boardHTML('Les sens', [['あ → a', 'tu lis le kana et tu donnes sa prononciation.'], ['a → あ', 'tu vois le son et tu écris le kana.']], 1) : boardHTML('Les sens', [['Japonais → français', 'tu comprends le mot : le plus facile pour démarrer.'], ['Français → japonais', 'tu retrouves le mot toi-même : plus difficile.'], ['La lecture du kanji', 'tu t\'entraînes à bien le lire.'], ['Sens et lecture mélangés', 'les deux à la fois pour être complet.']], 3);
-        if (A.src === 'kana') b.push(choice('d:jp2fr', 'あ → a', ''), choice('d:fr2jp', 'a → あ', ''));
-        else b.push(choice('d:jp2fr', 'Japonais → français', ''), choice('d:fr2jp', 'Français → japonais', ''), choice('d:read', 'La lecture du kanji', ''), choice('d:mix', 'Sens et lecture mélangés', ''));
+        bd = A.src === 'kana' ? boardHTML('Les sens', [['あ → a', 'tu lis le kana et tu donnes sa prononciation.'], ['a → あ', 'tu vois le son et tu écris le kana.']], 1, [['d:jp2fr', 'あ → a'], ['d:fr2jp', 'a → あ']]) : boardHTML('Les sens', [['Japonais → français', 'tu comprends le mot : le plus facile pour démarrer.'], ['Français → japonais', 'tu retrouves le mot toi-même : plus difficile.'], ['La lecture du kanji', 'tu t\'entraînes à bien le lire.'], ['Sens et lecture mélangés', 'les deux à la fois pour être complet.']], 3, [['d:jp2fr', 'Japonais → français'], ['d:fr2jp', 'Français → japonais'], ['d:read', 'La lecture du kanji'], ['d:mix', 'Sens et lecture mélangés']]);
       } else if (A.step === 'strk') {
         m = 'Pour le tracé, tu veux suivre l\'ordre des traits ?';
         b.push(choice('t:y', 'Oui, l\'ordre et le sens des traits', '', 1), choice('t:n', 'Non, juste la forme du kanji', ''));
       } else if (A.step === 'ctx') {
         m = 'Tu veux voir les mots dans des phrases de contexte ?';
-        bd = boardHTML('Avec ou sans phrase', [['Oui', 'le mot est dans une phrase : tu le comprends en situation.'], ['Non', 'le mot seul : plus rapide, idéal pour enchaîner.']], 0);
-        b.push(choice('c:sent', 'Oui, dans une phrase', '', 1), choice('c:word', 'Non, les mots seuls', ''));
+        bd = boardHTML('Avec ou sans phrase', [['Oui', 'le mot est dans une phrase : tu le comprends en situation.'], ['Non', 'le mot seul : plus rapide, idéal pour enchaîner.']], 0, [['c:sent', 'Oui, dans une phrase'], ['c:word', 'Non, les mots seuls']]);
       } else if (A.step === 'n') {
         m = 'Combien de questions pour cette série ?';
         b.push(choice('n:10', '10 questions', ''), choice('n:20', '20 questions', ''), choice('n:30', '30 questions', ''));
@@ -38351,7 +38351,7 @@ var PAR="";
       if (A.log.length) h += '<p class="rvhint">Touche une de tes réponses pour la modifier</p>';
       A.log.forEach(function (en, i) { h += '<div class="rvrow m">' + miniCat() + '<div class="rvm">' + esc(en.q) + '</div></div><div class="rvrow u"><button type="button" class="rvu" data-lg="' + i + '">' + esc(en.a) + '</button>' + miniMe() + '</div>'; });
       h += '<div class="rvtop"><div class="rvcatw">' + CAT + '</div><div class="rvm cur"></div></div>' + (sc.bd || '');
-      h += '<div class="rvopts"><div class="rvme" aria-hidden="true">' + safe(function () { return avatarHTML(avatarOf(user.name, user.avatar), 'md'); }, '') + '</div>' + sc.h + '</div>';
+      h += '<div class="rvopts">' + (sc.h ? '<div class="rvme" aria-hidden="true">' + safe(function () { return avatarHTML(avatarOf(user.name, user.avatar), 'md'); }, '') + '</div>' + sc.h : '') + '</div>';
       body.innerHTML = h; cat = root.querySelector('.rvcatw'); A.curM = sc.m; A.hasBd = !!sc.bd; var rt = body.querySelector('.rvtop'); body.scrollTop = sc.bd && rt ? Math.max(0, rt.offsetTop - 6) : body.scrollHeight; typeMsg(root.querySelector('.rvtop .rvm.cur'), sc.m, cat);
       var sv = cat.querySelector('.rvcat'); if (sv) sv.classList.toggle('happy', A.step === 'go');
       root.querySelector('.rvback').hidden = !A.log.length;
@@ -38459,7 +38459,7 @@ var PAR="";
       if (v === 'back') { jump(A.log.length - 1); return; }
       if (v === 'go') { start(); return; }
       if (root._lk) return;
-      var label = b.textContent.trim();
+      var label = b.getAttribute('data-lbl') || b.textContent.trim();
       if (v === 'wk:ok') {
         var sel = [].slice.call(root.querySelectorAll('.rvwk.sel')).map(function (q) { return +q.getAttribute('data-wk'); }).sort(function (a1, b1) { return a1 - b1; });
         if (!sel.length) return; x = sel.join(','); label = (sel.length > 1 ? 'Semaines ' : 'Semaine ') + sel.map(wkNum).join(', ');
@@ -38488,7 +38488,7 @@ var PAR="";
         go('how');
       } else if (k === 'h') {
         if (x === 'vary') { A.vary = true; A.mode = 'qcm'; go(nextAfter('dir')); } else { A.vary = false; A.mode = x; go(nextAfter('how')); }
-      } else if (k === 'd') { A.dir = x; go(nextAfter('dir')); }
+      } else if (k === 'd') { A.dir = x; if (A.src === 'kana' && x === 'fr2jp' && A.mode === 'type') A.mode = 'draw'; go(nextAfter('dir')); }
       else if (k === 't') { safe(function () { S.wrStrict = x === 'y'; persist(); }); go(nextAfter('strk')); }
       else if (k === 'c') { A.ctx = x; go('go'); }
       else if (k === 'n') { A.n = +x; go('go'); }
