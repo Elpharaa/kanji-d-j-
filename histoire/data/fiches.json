@@ -2046,9 +2046,11 @@
 "resume": "Ensemble de croyances et de rites japonais centrés sur les kami, forces ou divinités liées à la nature, aux lieux et aux ancêtres. Il n'a ni fondateur ni texte canonique unique. Les historiens discutent du moment où l'on peut parler de « shintō » comme d'une religion.",
 "points": [
 "Le mot « shintō » (voie des kami) apparaît dans le Nihon shoki (720), par opposition à la « Loi du Bouddha » : il ne désigne pas encore une religion organisée.",
+"Il évolue avec le temps : sa place, ses rites, ses doctrines et même ce qu'on met sous ce mot ne sont pas les mêmes à Nara, à Muromachi, à Edo ou aujourd'hui.",
 "Bornes débattues : cultes anciens (Yayoi-Kofun), État des rites (VIIIe siècle), doctrine de Yoshida Kanetomo (XVe siècle) ou époque moderne (1868 – 1882), selon les historiens.",
 "Syncrétisme shintō-bouddhique (shinbutsu shūgō) jusqu'en 1868, puis séparation forcée (shinbutsu bunri).",
-"Shintō d'État de 1868 à 1945, aboli par l'occupation américaine (directive de décembre 1945)."
+"Shintō d'État de 1868 à 1945, aboli par l'occupation américaine (directive de décembre 1945).",
+"Le lien avec la nature (bois sacrés, montagnes) est ancien, mais l'image d'un shintō « religion de la nature » s'est surtout affirmée au XXe siècle."
 ],
 "voir": [
 "bouddhisme",
@@ -2056,7 +2058,8 @@
 "kuroda_toshio",
 "shinbutsu_shugo",
 "kokka_shinto",
-"jingikan"
+"jingikan",
+"chinju_no_mori"
 ]
 },
 {
@@ -8661,6 +8664,85 @@
 "amaterasu",
 "jingikan",
 "jito",
+"shinto"
+]
+},
+{
+"id": "chinju_no_mori",
+"type": "concept",
+"nom": "Chinju no mori (forêt de sanctuaire)",
+"kanji": "鎮守の森",
+"lecture": "ちんじゅのもり",
+"dates": "ancien ; notion mise en avant au XXe siècle",
+"epoque": "showa",
+"alias": [
+"Chinju no mori",
+"鎮守の森",
+"chinju-no-mori",
+"forêt de sanctuaire",
+"forêts sacrées"
+],
+"resume": "Bois qui entoure beaucoup de sanctuaires. L'idée d'un shintō « religion de la nature » s'est construite autour de cette notion, surtout au XXe siècle.",
+"points": [
+"Les montagnes, arbres et bois sont depuis longtemps des lieux où l'on honore les kami.",
+"Au début du XXe siècle, la politique de fusion des sanctuaires menace ces bois ; le naturaliste Minakata Kumagusu la combat.",
+"Aujourd'hui, l'Association des sanctuaires shintō (Jinja Honchō) en fait un symbole de protection de l'environnement. Selon le chercheur Aike Rots, ce discours est récent."
+],
+"voir": [
+"minakata_kumagusu",
+"jinja_goshi",
+"shinto",
+"ise"
+]
+},
+{
+"id": "jinja_goshi",
+"type": "événement",
+"nom": "Fusion des sanctuaires (jinja gōshi)",
+"kanji": "神社合祀",
+"lecture": "じんじゃごうし",
+"dates": "à partir de 1906",
+"epoque": "meiji",
+"alias": [
+"Fusion des sanctuaires",
+"神社合祀",
+"jinja gōshi",
+"jinja goshi"
+],
+"resume": "Politique du gouvernement de Meiji qui regroupe les petits sanctuaires locaux en un seul par commune. Beaucoup de bois sacrés sont abattus.",
+"points": [
+"Lancée en 1906 par le ministère de l'Intérieur, pour renforcer le réseau officiel de sanctuaires.",
+"Des dizaines de milliers de petits sanctuaires disparaissent, avec les bois qui les entourent.",
+"Minakata Kumagusu proteste en défendant ces bois comme patrimoine naturel et communautaire."
+],
+"voir": [
+"kokka_shinto",
+"minakata_kumagusu",
+"chinju_no_mori"
+]
+},
+{
+"id": "minakata_kumagusu",
+"type": "personnage",
+"nom": "Minakata Kumagusu",
+"kanji": "南方熊楠",
+"lecture": "みなかたくまぐす",
+"dates": "1867 – 1941",
+"epoque": "meiji",
+"alias": [
+"Minakata Kumagusu",
+"南方熊楠",
+"Minakata"
+],
+"resume": "Naturaliste et érudit de la région de Kumano, spécialiste des champignons (myxomycètes). Il s'oppose à la fusion des sanctuaires.",
+"points": [
+"Son texte « Opinion sur la fusion des sanctuaires » défend les bois sacrés pour leur valeur écologique, locale et spirituelle.",
+"Il est parfois présenté comme un précurseur de l'écologie japonaise.",
+"Ses arguments sont à l'origine de l'idée que le sanctuaire et son bois forment un tout."
+],
+"voir": [
+"jinja_goshi",
+"chinju_no_mori",
 "shinto"
 ]
 }
