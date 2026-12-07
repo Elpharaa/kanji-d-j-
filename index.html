@@ -35609,7 +35609,7 @@ AIによる自動翻訳の精度は、この数年で飛躍的に高まった。
   });
 
   /* ===== v353 : installer l'application + mises à jour automatiques ===== */
-  var APP_V = 'v1201', pwaEv = null, pwaChecked = 0;
+  var APP_V = 'v1202', pwaEv = null, pwaChecked = 0;
   function pwaStandalone() { try { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (e) { return false; } }
   function pwaIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
   function pwaSync() { var b = document.querySelector('.pwalink'); if (b) b.hidden = pwaStandalone(); }
@@ -38426,6 +38426,7 @@ var PAR="";
       function endDrag() { if (ghost && ghost.parentNode) ghost.parentNode.removeChild(ghost); ghost = null; if (bin) { bin.classList.remove('on', 'hot'); } if (drag && drag.card) drag.card.style.opacity = ''; drag = null; }
       document.addEventListener('pointerdown', function (e) {
         var card = e.target.closest && e.target.closest('#vSession .qcard'); if (!card || !document.body.classList.contains('rvsess')) return;
+        if (!/[\u3040-\u30ff\u4e00-\u9fff]/.test(card.textContent || '')) return; /* carte en français (phrase, FR → JP) : on ne glisse pas, ça montrerait la réponse */
         var w = curW(); if (!w) return; drag = { x: e.clientX, y: e.clientY, card: card, w: w, on: false };
       });
       document.addEventListener('pointermove', function (e) {
