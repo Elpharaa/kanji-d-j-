@@ -7373,6 +7373,7 @@ body.rvsess #vSession .qcard{touch-action:none;cursor:grab;user-select:none}
 .kdfact.hasimg{flex-wrap:wrap}.kdfact .kdfimg{order:-1;flex:1 1 100%;width:100%;height:132px;object-fit:cover;border-radius:12px;border:2px solid #c9a24a;margin-bottom:2px}
 .kmxn1{display:flex;align-items:center;gap:12px;margin:12px 0 4px}.kmxn1 .knc{flex:none}.kmxn1 span{font-size:.85rem;color:#7a5a6a}
 /* v1196 : lisibilité */
+.wrbox:not(.done) #wrOrd{display:none !important}
 body.rvsess #testCheer{display:none !important}
 .wrlab{color:#2c2452 !important;font-weight:800;font-size:.95rem !important;letter-spacing:.06em}
 
@@ -22941,7 +22942,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
   function wrAnswerHTML(it) { return '<b class="wrans">' + esc(it.mot) + '</b> · ' + esc(it.sens); }
   function wrEnd(lab) {
     $('wrBtns').innerHTML = '';
-    $('wrRev').hidden = true;
+    $('wrRev').hidden = true; var wb = document.querySelector('.wrbox'); if (wb) wb.classList.add('done');
     var g = $('wrGr'); if (g) g.innerHTML = wrGradeHTML(lab);
   }
   function wrSuccess() {
@@ -22956,7 +22957,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
     var wlab = wsrsAuto(it.key, false); persist();
     var m = $('wrMsg'); m.className = 'wrmsg bad'; m.innerHTML = 'Réponse : ' + wrAnswerHTML(it) + '<br><small>Efface ton tracé si tu veux, recopie le modèle rouge pour t\'en souvenir, puis passe au suivant.</small>'; wrEnd(wlab);
     sess.modelHidden = false;
-    $('wrBtns').innerHTML = '<button class="btn" type="button" data-w="undo">↶ Annuler</button><button class="btn" type="button" data-w="clear">Effacer</button><button class="btn" type="button" data-w="model" id="wrModelBtn">Cacher le modèle</button><button class="btn primary" type="button" data-w="check">Vérifier</button>';
+    $('wrBtns').innerHTML = '<button class="btn" type="button" data-w="undo">↶ Annuler</button><button class="btn" type="button" data-w="clear">Effacer</button><button class="btn" type="button" data-w="model" id="wrModelBtn">Cacher le modèle</button>';
   }
   /* entraînement après « Voir la réponse » : pas de points, juste un retour sur le tracé (modèle visible ou caché) */
   function wrPractice() {
@@ -35586,7 +35587,7 @@ AIによる自動翻訳の精度は、この数年で飛躍的に高まった。
   });
 
   /* ===== v353 : installer l'application + mises à jour automatiques ===== */
-  var APP_V = 'v1197', pwaEv = null, pwaChecked = 0;
+  var APP_V = 'v1198', pwaEv = null, pwaChecked = 0;
   function pwaStandalone() { try { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (e) { return false; } }
   function pwaIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
   function pwaSync() { var b = document.querySelector('.pwalink'); if (b) b.hidden = pwaStandalone(); }
