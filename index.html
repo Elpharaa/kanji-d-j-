@@ -7360,6 +7360,11 @@ body.rvsess .sbar{position:relative;top:0 !important;background:none !important;
 #rvPet.on{opacity:1;transform:none}
 #rvPet.hop{animation:rvHop .55s ease-out}
 #rvPet.sad{animation:rvSad .5s ease-in-out}
+#rvPet.dance{animation:rvDance 1.7s ease-in-out}
+@keyframes rvDance{0%,100%{transform:none}10%{transform:translateY(-10px) rotate(-10deg)}25%{transform:translateY(0) rotate(9deg)}40%{transform:translateY(-12px) rotate(-9deg)}55%{transform:translateY(0) rotate(10deg)}70%{transform:translateY(-10px) rotate(-8deg)}85%{transform:translateY(0) rotate(6deg)}}
+#rvPet .rvSign{position:absolute;right:92%;top:20px;min-width:74px;padding:6px 10px;border-radius:8px;background:#e7c488;border:3px solid #7a4d28;color:#3a2314;font:800 1.05rem/1.1 "Noto Sans JP","Noto Serif JP",sans-serif;text-align:center;white-space:nowrap;box-shadow:2px 3px 0 rgba(44,32,48,.25);transform-origin:100% 60%;opacity:0;transform:rotate(-8deg) scale(.5);transition:opacity .2s,transform .28s cubic-bezier(.3,1.6,.5,1)}
+#rvPet .rvSign::after{content:"";position:absolute;right:-14px;top:50%;width:14px;height:5px;background:#7a4d28;transform:translateY(-50%) rotate(12deg);border-radius:3px}
+#rvPet .rvSign.on{opacity:1;transform:rotate(-5deg) scale(1)}
 @keyframes rvSad{0%,100%{transform:translateX(0)}20%{transform:translateX(-5px) rotate(-3deg)}50%{transform:translateX(5px) rotate(3deg)}80%{transform:translateX(-3px)}}
 body.rvsess #vSession .qcard{touch-action:none;cursor:grab;user-select:none}
 #rvBin{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);transform:translate(-50%,120px);display:flex;align-items:center;gap:10px;padding:12px 22px;border-radius:99px;background:#2c2030;color:#fdf3e6;border:3px solid #c9a24a;font-weight:700;z-index:99990;opacity:0;pointer-events:none;transition:transform .25s,opacity .25s,background .2s}
@@ -31857,7 +31862,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
     var q = { w: w, key: w.key, type: 'lecture', fmt: mcq ? 'mcq' : 'input', sub: '', bigCls: '', tag: w.sc === 'k' ? 'Katakana' : 'Hiragana', card: w.mot + ' · ' + w.disp, extra: '' };
     var pool = revKanaPool(c.kn, c.kx).filter(function (x) { return x.key !== w.key; });
     if (c.dir === 'fr2jp') {
-      q.big = w.disp; q.prompt = 'Écris ce son en ' + scName; q.hint = 'Écris en ' + scName + ' (ou tape le romaji)'; q.sub = (isK ? 'ア' : 'あ') + ' ' + scName; q.ph = 'ex. ka'; q.type = 'ortho';
+      q.big = w.disp; q.prompt = 'Écris ce son en ' + scName; q.hint = 'Écris en ' + scName + ' (ou tape le romaji)'; q.sub = ''; q.ph = 'ex. ka'; q.type = 'ortho';
       q.correct = w.mot; q.check = ok;
       if (mcq) q.options = takeOptions(w.mot, [shuffle(pool).slice(0, 6).map(function (x) { return x.mot; })]);
     } else {
@@ -32197,7 +32202,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
   function srsWhen(q, ok) {
     var key = String(q && q.key || ''); if (!key) return '';
     if (key.indexOf('k:') === 0) key = 'kj:' + key.slice(2);
-    if (ok && q.fmt === 'mcq') return '🔘 Un QCM ne valide pas le mot : passe en Clavier, Tracé ou Carte pour le valider';
+    if (ok && q.fmt === 'mcq') return '';
     var e = S.srs && S.srs[key + srsSfx(q)]; if (!e) return '';
     return ok ? '⏱ Reviendra dans ' + fsDur(Math.max(0, e.due - Date.now())) : '⏱ Repart à 2 min';
   }
@@ -35571,7 +35576,7 @@ AIによる自動翻訳の精度は、この数年で飛躍的に高まった。
   });
 
   /* ===== v353 : installer l'application + mises à jour automatiques ===== */
-  var APP_V = 'v1190', pwaEv = null, pwaChecked = 0;
+  var APP_V = 'v1191', pwaEv = null, pwaChecked = 0;
   function pwaStandalone() { try { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (e) { return false; } }
   function pwaIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
   function pwaSync() { var b = document.querySelector('.pwalink'); if (b) b.hidden = pwaStandalone(); }
@@ -38416,7 +38421,22 @@ var PAR="";
       function ensure() { if (pet) return pet; pet = document.createElement('div'); pet.id = 'rvPet'; pet.setAttribute('aria-hidden', 'true'); pet.innerHTML = CAT; var qb = $('btnQuit'); (qb && qb.parentNode ? qb.parentNode : document.body).appendChild(pet); return pet; }
       function want() { var v = $('vSession'); return !!(v && !v.hidden && typeof sess !== 'undefined' && sess && !sess.live && (sess.game === 'rev' || sess.revc || sess.kind === 'flash')); }
       setInterval(function () { var w = want(); document.body.classList.toggle('rvsess', w); if (!w && !pet) return; ensure().classList.toggle('on', w); }, 400);
-      function react(c, ms) { if (!pet || !pet.classList.contains('on')) return; var sv = pet.querySelector('.rvcat'); pet.classList.remove('hop', 'sad'); void pet.offsetWidth; pet.classList.add(c); if (c === 'hop' && sv) { sv.classList.add('happy'); setTimeout(function () { sv.classList.remove('happy'); }, ms || 900); } }
+      var streak = 0, sgT = 0, OKS = ['がんばれ！', 'すごい！', 'いいね！', 'やった！', 'その調子！', 'さすが！'], BADS = ['ドンマイ！', 'だいじょうぶ', 'もう一回！'];
+      function sign(txt) {
+        var sg = pet.querySelector('.rvSign'); if (!sg) { sg = document.createElement('div'); sg.className = 'rvSign'; pet.appendChild(sg); }
+        sg.textContent = txt; void sg.offsetWidth; sg.classList.add('on'); clearTimeout(sgT); sgT = setTimeout(function () { sg.classList.remove('on'); }, 1900);
+      }
+      function react(c, ms) {
+        if (!pet || !pet.classList.contains('on')) return;
+        var sv = pet.querySelector('.rvcat'); pet.classList.remove('hop', 'sad', 'dance'); void pet.offsetWidth;
+        function glad(t) { if (sv) { sv.classList.add('happy'); setTimeout(function () { sv.classList.remove('happy'); }, t); } }
+        if (c === 'hop') {
+          streak++; var r = Math.random();
+          if (streak % 4 === 0 || r < .22) { pet.classList.add('dance'); glad(1700); if (r < .6) sign('やった！'); }
+          else if (r < .6) { pet.classList.add('hop'); glad(ms || 900); sign(streak === 3 ? 'その調子！' : OKS[Math.floor(Math.random() * OKS.length)]); }
+          else { pet.classList.add('hop'); glad(ms || 900); }
+        } else { streak = 0; pet.classList.add('sad'); if (Math.random() < .45) sign(BADS[Math.floor(Math.random() * BADS.length)]); }
+      }
       var _sfx0 = sfx; sfx = function (k) { try { if (k === 'ok' || k === 'win') react('hop'); else if (k === 'bad' || k === 'lose' || k === 'hurt') react('sad'); } catch (e) {} return _sfx0.apply(this, arguments); };
     })();
     function open() {
