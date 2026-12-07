@@ -7355,8 +7355,8 @@ body.rvasopen{overflow:hidden}
 body.rvsess header.bar,body.rvsess #userbox,body.rvsess #combo,body.rvsess #stageInfo,body.rvsess #testLv,body.rvsess #testEnc{display:none !important}
 body.rvsess #timerBar{display:none !important}
 body.rvsess.inapp .app{padding-top:calc(env(safe-area-inset-top,0px) + 14px) !important}
-body.rvsess .sbar{position:relative;top:0 !important;background:none !important;border:0 !important;box-shadow:none !important}
-#rvPet{position:absolute;right:6px;top:-12px;width:64px;z-index:60;pointer-events:none;opacity:0;transform:translateY(-16px);transition:opacity .3s,transform .3s}
+body.rvsess .sbar{margin-bottom:52px !important;position:relative;top:0 !important;background:none !important;border:0 !important;box-shadow:none !important}
+#rvPet{position:absolute;right:2px;top:-18px;width:108px;z-index:60;pointer-events:none;opacity:0;transform:translateY(-16px);transition:opacity .3s,transform .3s}
 #rvPet.on{opacity:1;transform:none}
 #rvPet.hop{animation:rvHop .55s ease-out}
 #rvPet.sad{animation:rvSad .5s ease-in-out}
@@ -31866,7 +31866,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
     var q = { w: w, key: w.key, type: 'lecture', fmt: mcq ? 'mcq' : 'input', sub: '', bigCls: '', tag: w.sc === 'k' ? 'Katakana' : 'Hiragana', card: w.mot + ' · ' + w.disp, extra: '' };
     var pool = revKanaPool(c.kn, c.kx).filter(function (x) { return x.key !== w.key; });
     if (c.dir === 'fr2jp') {
-      q.big = w.disp; q.prompt = 'Écris ce son en ' + scName; q.hint = 'Écris en ' + scName + ' (ou tape le romaji)'; q.sub = ''; q.ph = 'ex. ka'; q.type = 'ortho';
+      q.big = w.disp; q.prompt = 'Écris ce son en ' + scName; q.hint = isK ? 'Katakana : écris le romaji en MAJUSCULES' : 'Écris en ' + scName + ' (ou tape le romaji)'; q.sub = ''; q.ph = isK ? 'ex. KA' : 'ex. ka'; q.type = 'ortho';
       q.correct = w.mot; q.check = ok;
       if (mcq) q.options = takeOptions(w.mot, [shuffle(pool).slice(0, 6).map(function (x) { return x.mot; })]);
     } else {
@@ -35580,7 +35580,7 @@ AIによる自動翻訳の精度は、この数年で飛躍的に高まった。
   });
 
   /* ===== v353 : installer l'application + mises à jour automatiques ===== */
-  var APP_V = 'v1193', pwaEv = null, pwaChecked = 0;
+  var APP_V = 'v1194', pwaEv = null, pwaChecked = 0;
   function pwaStandalone() { try { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (e) { return false; } }
   function pwaIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
   function pwaSync() { var b = document.querySelector('.pwalink'); if (b) b.hidden = pwaStandalone(); }
