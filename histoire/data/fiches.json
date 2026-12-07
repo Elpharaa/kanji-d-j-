@@ -2060,6 +2060,9 @@
 "kokka_shinto",
 "jingikan",
 "chinju_no_mori"
+],
+"dossier": [
+"shinto-bornes"
 ]
 },
 {
@@ -8401,6 +8404,9 @@
 "taiho",
 "engishiki",
 "shinto"
+],
+"dossier": [
+"shinto-bornes"
 ]
 },
 {
@@ -8425,6 +8431,9 @@
 "jingikan",
 "ritsuryo",
 "shinto"
+],
+"dossier": [
+"shinto-bornes"
 ]
 },
 {
@@ -8453,6 +8462,9 @@
 "shinto",
 "shinbutsu_bunri",
 "kuroda_toshio"
+],
+"dossier": [
+"shinto-bornes"
 ]
 },
 {
@@ -8480,6 +8492,9 @@
 "shinto",
 "shinbutsu_shugo",
 "kokugaku"
+],
+"dossier": [
+"shinto-bornes"
 ]
 },
 {
@@ -8505,6 +8520,9 @@
 "motoori_norinaga",
 "kojiki",
 "shinto"
+],
+"dossier": [
+"shinto-bornes"
 ]
 },
 {
@@ -8530,6 +8548,9 @@
 "kokugaku",
 "kojiki",
 "amaterasu"
+],
+"dossier": [
+"shinto-bornes"
 ]
 },
 {
@@ -8557,6 +8578,9 @@
 "kokka_shinto",
 "restauration_meiji",
 "bouddhisme"
+],
+"dossier": [
+"shinto-bornes"
 ]
 },
 {
@@ -8585,6 +8609,9 @@
 "yasukuni",
 "directive_shinto",
 "shinbutsu_bunri"
+],
+"dossier": [
+"shinto-bornes"
 ]
 },
 {
@@ -8637,6 +8664,9 @@
 "shinto",
 "shinbutsu_shugo",
 "shinbutsu_bunri"
+],
+"dossier": [
+"shinto-bornes"
 ]
 },
 {
@@ -8665,6 +8695,9 @@
 "jingikan",
 "jito",
 "shinto"
+],
+"dossier": [
+"shinto-bornes"
 ]
 },
 {
@@ -8693,6 +8726,9 @@
 "jinja_goshi",
 "shinto",
 "ise"
+],
+"dossier": [
+"shinto-bornes"
 ]
 },
 {
@@ -8719,6 +8755,9 @@
 "kokka_shinto",
 "minakata_kumagusu",
 "chinju_no_mori"
+],
+"dossier": [
+"shinto-bornes"
 ]
 },
 {
@@ -8744,6 +8783,9 @@
 "jinja_goshi",
 "chinju_no_mori",
 "shinto"
+],
+"dossier": [
+"shinto-bornes"
 ]
 }
 ]

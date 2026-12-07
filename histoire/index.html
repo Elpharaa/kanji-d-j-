@@ -330,10 +330,11 @@ function dosV(id){var i=DO.findIndex(function(x){return x.id===id}),p=DO[i];if(!
 function dlV(){setDock('#');var h='<button class="hbtn hback" data-back="1">‹ Retour</button><div class="hpanel"><h3 class="hh" style="margin-top:0">Dossiers sur les grands événements</h3><p>'+DO.length+' dossiers : contexte, déroulé, conséquences et débats.</p></div><div class="hlist">',cur='';
  DO.slice().sort(function(a,b){return D.findIndex(function(x){return x.id===a.epoque})-D.findIndex(function(x){return x.id===b.epoque})}).forEach(function(x){var ep=D.filter(function(y){return y.id===x.epoque})[0];if(ep&&ep.id!==cur){cur=ep.id;h+='<div class="hgrp">'+e(ep.nom)+' · '+e(ep.periode)+'</div>'}h+='<button class="hrow" data-d="'+x.id+'"><span class="rk">'+e(x.kanji.slice(0,4))+'</span><span><b>'+e(x.nom)+'</b><small>'+e(x.date)+'</small></span></button>'});
  m.innerHTML=h+'</div>';scrollTo(0,0)}
+function dosSec(ids){var l=(ids||[]).map(function(id){return DO.filter(function(x){return x.id===id})[0]}).filter(Boolean);return l.length?sec('Dossier à lire','<div>'+l.map(function(x){return'<button class="hchip" data-d="'+x.id+'">'+e(x.nom)+'</button> '}).join('')+'</div>'):''}
 function themeV(id){var i=TH.findIndex(function(x){return x.id===id}),p=TH[i];if(!p)return homeV();setDock('#');var s={};
  var h='<button class="hbtn hback" data-back="1">‹ Retour</button><div class="hpanel">'+himg('t:'+id)+'<div class="hhero"><div class="hseal'+sc(p.kanji)+'">'+e(p.kanji)+'</div><div><h2 class="htitle">'+e(p.nom)+'</h2><div class="hmeta">Cours thématique</div></div></div>'+hadm('t:'+id)+'<p>'+lk(p.resume,null,s)+'</p>';
  h+=sec('Cours détaillé',p.chapitres.map(function(c,k){return'<details class="hdet"'+(k===0?' open':'')+'><summary>'+e(c.t)+'</summary>'+c.p.map(function(x){return'<p>'+lk(x,null,{})+'</p>'}).join('')+'</details>'}).join(''));
- h+=sec('À retenir','<div class="hbox"><ul>'+p.retenir.map(function(x){return'<li>'+lk(x,null,s)+'</li>'}).join('')+'</ul></div>');
+ h+=dosSec(p.dossiers);h+=sec('À retenir','<div class="hbox"><ul>'+p.retenir.map(function(x){return'<li>'+lk(x,null,s)+'</li>'}).join('')+'</ul></div>');
  h+=sec('Vocabulaire','<ul>'+p.mots.map(function(x){return'<li><b>'+e(x[0])+'</b> <span class="hmeta">'+e(x[1])+'</span> : '+e(x[2])+'</li>'}).join('')+'</ul>');
  h+='</div><div class="hnav">'+(i>0?'<button class="hbtn" data-t="'+TH[i-1].id+'">‹ '+e(TH[i-1].nom)+'</button>':'')+(i<TH.length-1?'<button class="hbtn" data-t="'+TH[i+1].id+'">'+e(TH[i+1].nom)+' ›</button>':'')+'</div>';m.innerHTML=h;scrollTo(0,0)}
 function fV(id){var f=FM[id];if(!f)return homeV();setDock(f.type==='personnage'?'#p':'#c');var s={};s[id]=1;var ep=D.filter(function(x){return x.id===f.epoque})[0];
@@ -342,7 +343,7 @@ function fV(id){var f=FM[id];if(!f)return homeV();setDock(f.type==='personnage'?
  h+=hadm('f:'+id)+'<p style="margin-top:12px">'+lk(f.resume,id,s)+'</p>'+(f.points.length?sec('À savoir','<div class="hbox"><ul>'+f.points.map(function(x){return'<li>'+lk(x,id,s)+'</li>'}).join('')+'</ul></div>'):'');
  if(f.voir.length)h+=sec('Voir aussi','<div>'+f.voir.map(function(v){return FM[v]?'<button class="hchip" data-f="'+v+'">'+e(FM[v].nom)+'</button> ':''}).join('')+'</div>');
  var eps=[];if(ep)eps.push(ep);ment.forEach(function(x){if(eps.indexOf(x)<0)eps.push(x)});
- if(eps.length)h+=sec('Dans le cours d\'histoire','<div>'+eps.map(function(x){return'<button class="hchip" data-e="'+x.id+'">'+e(x.nom)+'</button> '}).join('')+'</div>');
+ h+=dosSec(f.dossier);if(eps.length)h+=sec('Dans le cours d\'histoire','<div>'+eps.map(function(x){return'<button class="hchip" data-e="'+x.id+'">'+e(x.nom)+'</button> '}).join('')+'</div>');
  h+='</div>';m.innerHTML=h;scrollTo(0,0)}
 function listV(type,q){var isP=type==='personnage';setDock(isP?'#p':'#c');q=(q||'').toLowerCase();
  var arr=FI.filter(function(f){return isP?f.type==='personnage':f.type!=='personnage'}).filter(function(f){return !q||(f.nom+' '+f.alias.join(' ')+' '+f.resume+' '+f.dates).toLowerCase().indexOf(q)>=0}).sort(function(a,b){return epOf(a.id)-epOf(b.id)});
