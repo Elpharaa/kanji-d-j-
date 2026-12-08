@@ -1007,24 +1007,31 @@
 "nom": "Ritsuryō",
 "kanji": "律令",
 "lecture": "りつりょう",
-"dates": "VIIe – Xe siècle",
+"dates": "VIIe – Xe siècle (codes : 701, 718)",
 "epoque": "asuka",
 "alias": [
 "ritsuryō",
 "Ritsuryō",
 "律令"
 ],
-"resume": "Système juridique et administratif inspiré de la Chine des Tang : ritsu (code pénal) et ryō (code administratif).",
+"resume": "Système de gouvernement du Japon antique, inspiré de la Chine des Tang. Il repose sur deux séries de lois : les ritsu (code pénal : quelles peines pour quels crimes) et les ryō (code administratif : comment l'État fonctionne, qui paie quoi, quels rites). On parle d'« État ritsuryō » pour le Japon des VIIIe-Xe siècles.",
 "points": [
-"Le code de Taihō (701) en est la première forme achevée.",
-"Recensements, répartition des rizières (handen), impôts en nature et corvées.",
-"Déclin progressif à Heian avec les shōen.",
-"Le code de Yōrō (718) remplace progressivement celui de Taihō."
+"Le code de Taihō (701) en est la première forme achevée ; le code de Yōrō (718, mis en œuvre en 757) le remplace progressivement.",
+"Les ritsu prévoient cinq peines, du coup de bâton léger à la mort, en passant par les travaux forcés et l'exil.",
+"Les ryō règlent tout le reste : les rangs et les charges des fonctionnaires, les terres, les impôts et même les rites (une partie est consacrée aux kami, d'où le Jingikan).",
+"Exemple : les rizières. Tous les six ans, l'État fait un recensement (koseki) et attribue à chaque homme libre une rizière d'environ 2 tan (près de 24 ares), aux femmes les deux tiers. Elle est prêtée, non possédée : à la mort de l'exploitant, elle revient à l'État (système handen).",
+"En échange, la famille paie un impôt en riz, un tissu ou un produit local, et fournit des jours de travail (corvées) à l'État. Elle doit souvent apporter elle-même l'impôt jusqu'à la capitale, après un voyage de plusieurs jours.",
+"Des registres de 702 (Mino, Chikuzen, Buzen) ont été conservés au Shōsōin, à Nara : ils nous montrent des familles réelles, avec leurs membres et leurs terres.",
+"Intérêt : on passe d'un pouvoir fondé sur les clans (uji) à un État centralisé autour de l'empereur, qui compte les gens et les terres.",
+"Déclin progressif à Heian : les grands domaines privés (shōen) échappent à l'impôt, et le système handen s'effondre."
 ],
 "voir": [
 "taika",
+"taiho",
+"handen",
 "shotoku",
-"shoen"
+"shoen",
+"jingikan"
 ]
 },
 {
