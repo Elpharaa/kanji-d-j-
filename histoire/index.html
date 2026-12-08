@@ -184,6 +184,9 @@ button.hchip{font-family:inherit}
 .rvcat.happy .rveyes{display:none}.rvcat.happy .rvhappy{display:block}
 .rvcat.speak .rvmc{display:none}.rvcat.speak .rvmo{display:block;transform-origin:86px 126px;animation:rvChat .22s ease-in-out infinite}
 .rvcatw{cursor:pointer}
+.jdlinks{display:flex;flex-wrap:wrap;align-items:center;gap:6px;color:#3b2438;font-weight:600;font-size:.92rem}
+.jdlk{border:2px solid #c9a24a;background:#fffaf0;color:#3b2438;border-radius:99px;padding:6px 12px;font:700 .88rem "Zen Kaku Gothic New",sans-serif;cursor:pointer}
+.jdsh{padding:11px 13px;border:2px solid #c9a24a;border-radius:12px;background:#fff;color:#181225;line-height:1.45}.jdsh p{margin:6px 0}.jdsh ul{margin:4px 0;padding-left:18px}.jdshb{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 </style></head>
 <body class="onhome inapp kddock hist">
 <div class="app">
@@ -604,6 +607,14 @@ function jdSub(){if(JG.done)return;var q=JG.q,inp=document.getElementById('jdin'
 function jdSame(q,u){function one(a,E){if(a===E.v)return true;return Math.abs(a-E.v)<=jdTol(E)}
  var okMain=q.U.length===u.length&&q.U.every(function(E,i){return one(u[i],E)});
  if(okMain)return true;if(!q.two&&q.alts.length)return q.alts.some(function(v){return u[0]===v});return false}
+function jdLinks(q){var out=[],seen={};function add(t,id){if(!seen[t+id]){seen[t+id]=1;out.push([t,id])}}
+ if(q.f)add('f',q.f.id);
+ var txt=q.q+' '+(q.note||'');if(RX&&RX.re){RX.re.lastIndex=0;var mm;while((mm=RX.re.exec(txt))){var id=RX.map[mm[0]];if(id&&!/^w\d/.test(id)&&(!q.f||id!==q.f.id))add('f',id)}}
+ DO.forEach(function(x){if(q.q==='Dossier « '+x.nom+' »')add('d',x.id)});
+ return out.slice(0,3)}
+function jdSheet(t,id){var h='';if(t==='d'){var d=DO.filter(function(x){return x.id===id})[0];if(!d)return'';h='<b>'+e(d.nom)+'</b> <span class="hmeta">'+e(d.date)+'</span><p>'+e(d.resume)+'</p><ul>'+(d.retenir||[]).slice(0,4).map(function(x){return'<li>'+e(x)+'</li>'}).join('')+'</ul>'}
+ else{var f=FM[id];if(!f)return'';h='<b>'+e(f.nom)+'</b> <span class="hmeta">'+e(f.kanji)+' · '+e(f.dates)+'</span><p>'+e(f.resume)+'</p>'+(f.points.length?'<ul>'+f.points.slice(0,3).map(function(x){return'<li>'+e(x)+'</li>'}).join('')+'</ul>':'')}
+ return'<div class="jdsh">'+h+'<div class="jdshb"><button type="button" class="jdlk" data-jd="open:'+t+'/'+id+'">Ouvrir la fiche complète</button><button type="button" class="jdlk" data-jd="shut">Fermer</button></div></div>'}
 function jdReveal(ok,pts){JG.done=true;var q=JG.q,inp=document.getElementById('jdin');if(inp)inp.disabled=true;
  [].forEach.call(m.querySelectorAll('.jdok,.jdskip'),function(b){b.style.display='none'});
  var say=ok?JOK[Math.floor(Math.random()*JOK.length)]+' <b>+'+pts+' pt</b>':JKO[Math.floor(Math.random()*JKO.length)]+' La réponse était <b>'+e(q.aTxt)+'</b>.';
@@ -612,7 +623,7 @@ function jdReveal(ok,pts){JG.done=true;var q=JG.q,inp=document.getElementById('j
  if(c){c.classList.remove('hop','shake');void c.offsetWidth;c.classList.add(ok?'hop':'shake')}if(cat&&ok)cat.classList.add('happy');
  var bub=m.querySelector('.jdbub');if(bub)bub.insertAdjacentHTML('beforeend','<div class="jdres '+(ok?'ok':'ko')+'">'+say+'</div>');
  var fb=document.getElementById('jdfb');if(fb)fb.innerHTML=(q.note?'<div class="jdnote">'+e(q.note)+'</div>':'')+(ok&&JG.tries===0&&false?'':'');
- var last=JG.i>=JG.qs.length-1;document.getElementById('jdnext').innerHTML='<button type="button" class="jdch rec" data-jd="next">'+(last?'Voir mon score':'Question suivante')+'</button>'}
+ var last=JG.i>=JG.qs.length-1;var lks=jdLinks(q);document.getElementById('jdnext').innerHTML=(lks.length?'<div class="jdlinks"><span>Voir la fiche :</span>'+lks.map(function(x){var o=x[0]==='d'?(DO.filter(function(y){return y.id===x[1]})[0]||{}).nom:(FM[x[1]]||{}).nom;return'<button type="button" class="jdlk" data-jd="fi:'+x[0]+'/'+x[1]+'">'+e(o||'')+'</button>'}).join('')+'</div><div id="jdsheet"></div>':'')+'<button type="button" class="jdch rec" data-jd="next">'+(last?'Voir mon score':'Question suivante')+'</button>'}
 function jdEnd(){var S=JG,pc=Math.round(S.score/S.max*100),key='d:'+(S.scope.t==='all'?'all':S.scope.id);
  try{PR.dj=PR.dj||{games:0,best:{}};PR.dj.games++;PR.dj.best[key]=Math.max(PR.dj.best[key]||0,S.score);prSaveLocal();prSync()}catch(x){}
  var msg=pc>=80?'Magnifique, tu es un vrai historien !':pc>=50?'Pas mal du tout, continue comme ça !':'On y arrive petit à petit. Relis les cours et réessaie !';
@@ -631,7 +642,7 @@ m.addEventListener('click',function(ev){var b=ev.target.closest('[data-jd]');if(
  if(a==='n')return jdStep('n');
  if(a.indexOf('nn:')===0){JG.n=+a.slice(3);return jdStep('rules')}
  if(a==='go')return jdStart(shuf(jdFilter(JG.pool,JG.kind)).slice(0,JG.n));
- if(a==='sub')return jdSub();
+ if(a==='sub')return jdSub();if(a.indexOf('fi:')===0){var p=a.slice(3).split('/'),sh=document.getElementById('jdsheet');if(sh)sh.innerHTML=jdSheet(p[0],p[1]);return}if(a==='shut'){var sh2=document.getElementById('jdsheet');if(sh2)sh2.innerHTML='';return}if(a.indexOf('open:')===0)return go(a.slice(5));
  if(a==='skip'){if(!JG.done)jdReveal(false,0);return}
  if(a==='next'){JG.i++;return jdAsk()}
  if(a==='again')return jdStart(shuf(jdFilter(JG.pool,JG.kind)).slice(0,JG.n));
