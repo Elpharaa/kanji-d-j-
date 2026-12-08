@@ -2059,7 +2059,9 @@
 "shinbutsu_shugo",
 "kokka_shinto",
 "jingikan",
-"chinju_no_mori"
+"chinju_no_mori",
+"yomei",
+"kotoku"
 ],
 "dossier": [
 "shinto-bornes"
@@ -9065,6 +9067,67 @@
 "harae",
 "honden",
 "shinto"
+]
+},
+{
+"id": "yomei",
+"type": "personnage",
+"nom": "Empereur Yōmei",
+"kanji": "用明天皇",
+"lecture": "ようめいてんのう",
+"dates": "règne : 585 – 587",
+"epoque": "asuka",
+"alias": [
+"Yōmei",
+"用明",
+"empereur Yōmei"
+],
+"resume": "31e empereur du Japon, père du prince Shōtoku. Son règne court est marqué par la querelle entre le clan Soga, favorable au bouddhisme, et le clan Mononobe, qui défend les cultes des kami.",
+"points": [
+"Sa mère appartient au clan Soga, ce qui le rend proche des partisans du bouddhisme.",
+"Le Nihon shoki écrit qu'il « croit à la Loi du Bouddha et révère la voie des kami » (shintō) : c'est l'un des premiers emplois du mot.",
+"Après sa mort (587), les Soga battent les Mononobe : le bouddhisme s'impose à la cour."
+],
+"voir": [
+"shotoku",
+"soga_umako",
+"clan_soga",
+"nihon_shoki",
+"bouddhisme",
+"shinto"
+],
+"dossier": [
+"shinto-bornes"
+]
+},
+{
+"id": "kotoku",
+"type": "personnage",
+"nom": "Empereur Kōtoku",
+"kanji": "孝徳天皇",
+"lecture": "こうとくてんのう",
+"dates": "596 – 654 ; règne : 645 – 654",
+"epoque": "asuka",
+"alias": [
+"Kōtoku",
+"孝徳",
+"empereur Kōtoku"
+],
+"resume": "36e empereur, placé sur le trône après la chute des Soga en 645. Son règne est celui des réformes de Taika.",
+"points": [
+"Il déplace la capitale à Naniwa (actuelle Ōsaka).",
+"Le Nihon shoki dit qu'il « honore la Loi du Bouddha et néglige la voie des kami » (shintō) : un des rares emplois anciens du mot.",
+"Les réformes de Taika visent à bâtir un État centralisé sur le modèle chinois, avec un système de rites d'État qui aboutira au Jingikan."
+],
+"voir": [
+"taika",
+"clan_soga",
+"nihon_shoki",
+"jingikan",
+"shinto"
+],
+"dossier": [
+"shinto-bornes"
 ]
 }
 ]
