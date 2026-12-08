@@ -125,7 +125,8 @@
 "voir": [
 "todaiji",
 "kokubunji",
-"bouddhisme"
+"bouddhisme",
+"shosoin"
 ]
 },
 {
@@ -1021,7 +1022,7 @@
 "Les ryō règlent tout le reste : les rangs et les charges des fonctionnaires, les terres, les impôts et même les rites (une partie est consacrée aux kami, d'où le Jingikan).",
 "Exemple : les rizières. Tous les six ans, l'État fait un recensement (koseki) et attribue à chaque homme libre une rizière d'environ 2 tan (près de 24 ares), aux femmes les deux tiers. Elle est prêtée, non possédée : à la mort de l'exploitant, elle revient à l'État (système handen).",
 "En échange, la famille paie un impôt en riz, un tissu ou un produit local, et fournit des jours de travail (corvées) à l'État. Elle doit souvent apporter elle-même l'impôt jusqu'à la capitale, après un voyage de plusieurs jours.",
-"Des registres de 702 (Mino, Chikuzen, Buzen) ont été conservés au Shōsōin, à Nara : ils nous montrent des familles réelles, avec leurs membres et leurs terres.",
+"Des registres de 702 (Mino, Chikuzen, Buzen) ont été conservés au Shōsōin, le trésor du temple Tōdai-ji, à Nara : ils nous montrent des familles réelles, avec leurs membres et leurs terres.",
 "Intérêt : on passe d'un pouvoir fondé sur les clans (uji) à un État centralisé autour de l'empereur, qui compte les gens et les terres.",
 "Déclin progressif à Heian : les grands domaines privés (shōen) échappent à l'impôt, et le système handen s'effondre."
 ],
@@ -1031,7 +1032,8 @@
 "handen",
 "shotoku",
 "shoen",
-"jingikan"
+"jingikan",
+"shosoin"
 ]
 },
 {
@@ -1983,7 +1985,8 @@
 ],
 "voir": [
 "shomu",
-"bouddhisme"
+"bouddhisme",
+"shosoin"
 ]
 },
 {
@@ -9135,6 +9138,33 @@
 ],
 "dossier": [
 "shinto-bornes"
+]
+},
+{
+"id": "shosoin",
+"type": "concept",
+"nom": "Shōsōin (trésor de Nara)",
+"kanji": "正倉院",
+"lecture": "しょうそういん",
+"dates": "depuis 756",
+"epoque": "nara",
+"alias": [
+"Shōsōin",
+"正倉院",
+"trésor du Shōsōin"
+],
+"resume": "Entrepôt du temple Tōdai-ji, à Nara, qui conserve depuis le VIIIe siècle des milliers d'objets de l'époque de Nara. C'est l'une des plus riches collections de l'Antiquité asiatique.",
+"points": [
+"Fondation : en 756, l'impératrice Kōmyō offre au Tōdai-ji les objets personnels de son mari, l'empereur Shōmu, mort cette année-là.",
+"Il abrite plus de 9 000 objets : instruments de musique, miroirs, verres, tissus, armes, laques, objets venus de Chine, de Corée, de Perse ou d'Inde via la route de la soie.",
+"Il contient aussi des documents : des registres administratifs, dont des recensements de 702 (Mino, Chikuzen, Buzen), qui nous renseignent sur la vie des familles de l'époque.",
+"Le bâtiment est un grand entrepôt en bois sur pilotis. Il a protégé les objets pendant plus de mille ans. Les objets sont conservés par l'Agence de la Maison impériale et quelques-uns sont exposés chaque automne au musée national de Nara.",
+"Il fait partie des « Monuments historiques de l'ancienne Nara », inscrits au patrimoine mondial de l'UNESCO en 1998."
+],
+"voir": [
+"shomu",
+"todaiji",
+"ritsuryo"
 ]
 }
 ]
