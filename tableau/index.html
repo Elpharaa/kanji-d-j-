@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="fr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Tableau · Kanji Dōjō</title>
+<title>Prise de note · Kanji Dōjō</title>
 <meta name="theme-color" content="#fbf8f0">
 <link rel="icon" href="../icon-192.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Klee+One:wght@400;600&family=Shippori+Mincho:wght@500;700&family=Yuji+Syuku&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
@@ -25,6 +25,7 @@ button:disabled{opacity:.35;cursor:default}
 #cv{position:absolute;left:0;top:0;width:100%;height:100%;touch-action:none;display:block}
 #pager,#zoom{position:absolute;top:8px;display:flex;align-items:center;gap:2px;background:rgba(251,248,240,.94);border:1.5px solid var(--gold);border-radius:999px;padding:2px;box-shadow:0 2px 8px rgba(60,30,40,.18);z-index:3}
 #pager{left:8px}#zoom{right:8px}
+#pager svg{display:block;margin:auto}
 #pager button,#zoom button{min-width:34px;height:32px;border:0;border-radius:999px;background:none;font-weight:700;padding:0 8px;font-size:.85rem}
 #pager button:active,#zoom button:active{background:rgba(196,154,58,.25)}
 #pager span,#zoom span{min-width:40px;text-align:center;font-weight:700;font-size:.85rem}
@@ -70,11 +71,11 @@ button:disabled{opacity:.35;cursor:default}
 .mb button{padding:10px 16px;border-radius:12px;border:1.5px solid var(--gold);background:#fffaf0;font-weight:700}
 .mb button.pri{height:auto;border-color:#e2b85a;background:linear-gradient(#cf3d72,#a52a58);color:#fff}
 .fnt{font-size:.95rem}
-@media(max-width:420px){#top h1 small{display:none}#top{gap:5px;padding-left:8px;padding-right:8px}.ib{width:38px}.tx,.pri{padding:0 10px}.tb{font-size:.56rem}}
+@media(max-width:420px){#zOut,#zIn{display:none}#top h1{font-size:1rem}#top{gap:4px}.ib{width:36px!important}#top h1 small{display:none}#top{gap:5px;padding-left:8px;padding-right:8px}.ib{width:38px}.tx,.pri{padding:0 10px}.tb{font-size:.56rem}}
 </style></head><body>
 <header id="top">
   <a class="ib" id="bBack" href="../" aria-label="Retour au site"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></a>
-  <h1>Tableau<small>黒板</small></h1>
+  <h1>Prise de note<small>ノート</small></h1>
   <button class="ib" id="bUndo" aria-label="Annuler"></button>
   <button class="ib" id="bRedo" aria-label="Rétablir"></button>
   <button class="tx" id="bPage">Page</button>
@@ -82,7 +83,7 @@ button:disabled{opacity:.35;cursor:default}
 </header>
 <main id="stage">
   <canvas id="cv"></canvas>
-  <div id="pager"><button id="pPrev" aria-label="Page précédente">‹</button><span id="pgn">1/1</span><button id="pNext" aria-label="Page suivante">›</button><button id="pAdd" aria-label="Nouvelle page">+</button></div>
+  <div id="pager"><button id="pPrev" aria-label="Page précédente">‹</button><span id="pgn">1/1</span><button id="pNext" aria-label="Page suivante">›</button><button id="pAdd" aria-label="Nouvelle page">+</button><button id="pClr" aria-label="Tout effacer" title="Tout effacer"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M9 7V4.5h6V7"/><path d="M6.5 7l1 13h9l1-13"/><path d="M10 11v6M14 11v6"/></svg></button></div>
   <div id="zoom"><button id="zOut" aria-label="Zoom arrière">−</button><span id="zl">100%</span><button id="zIn" aria-label="Zoom avant">+</button><button id="zFit" aria-label="Page entière">⤢</button></div>
   <textarea id="ted" hidden spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
   <div id="tedBar" hidden><button class="ok" id="tOk">Valider</button><button id="tNo">Annuler</button></div>
@@ -516,7 +517,7 @@ function applyDup(){var o=selObj();if(!o)return;var n=moved(o,24,24);n.id=nid();
 function delSel(){var o=selObj();if(!o)return;UI.sel=0;UI.sheet=false;commit(pg().objs.filter(function(x){return x.id!==o.id}))}
 
 function pageSheet(){
- sheet.appendChild(sheetHead('Page et tableau'));
+ sheet.appendChild(sheetHead('Page et fond'));
  sheet.appendChild(row('Format',seg(Object.keys(FMT).map(function(k){return [k,FMT[k][2]]}),DOC.fmt,function(k){DOC.fmt=k;save();fit()})));
  var w=el('div','sw');
  PAPERS.forEach(function(p){var b=el('button','swb'+(p[0]===DOC.paper?' on':''));b.style.background=p[0];b.title=p[1];b.setAttribute('aria-label','Fond '+p[1]);b.onclick=function(){setPaper(p[0])};w.appendChild(b)});
@@ -533,9 +534,9 @@ function pageSheet(){
  a.appendChild(btn('Page après ›',function(){movePage(1)}));
  a.appendChild(btn('Vider la page',function(){ask('Vider la page ?','Tout ce qui est écrit sur cette page sera effacé. Tu pourras annuler juste après.',[['Vider',function(){commit([])},'pri'],['Annuler']])},'dng'));
  a.appendChild(btn('Supprimer la page',function(){delPage()},'dng'));
- a.appendChild(btn('Nouveau tableau',function(){ask('Nouveau tableau ?','Toutes les pages actuelles seront effacées de cet appareil. Pense à enregistrer le PDF avant.',[['Tout effacer',function(){DOC.pages=[newPage([])];DOC.cur=0;DOC.paper='#ffffff';DOC.pat='none';DOC.fmt='a4p';UI.sel=0;save();fit();renderSheet()},'pri'],['Annuler']])},'dng'));
+ a.appendChild(btn('Nouvelle prise de note',function(){ask('Nouvelle prise de note ?','Toutes les pages actuelles seront effacées de cet appareil. Pense à enregistrer le PDF avant.',[['Tout effacer',function(){DOC.pages=[newPage([])];DOC.cur=0;DOC.paper='#ffffff';DOC.pat='none';DOC.fmt='a4p';UI.sel=0;save();fit();renderSheet()},'pri'],['Annuler']])},'dng'));
  sheet.appendChild(a);
- sheet.appendChild(el('p','note','Ton tableau est gardé automatiquement sur cet appareil. Le PDF, lui, est le fichier à conserver.'));
+ sheet.appendChild(el('p','note','Tes notes sont gardées automatiquement sur cet appareil. Le PDF, lui, est le fichier à conserver.'));
 }
 function setPaper(c){
  var wasDark=dark();DOC.paper=c;var nd=dark();
@@ -544,6 +545,11 @@ function setPaper(c){
 }
 function addPage(dup){commitEd(true);var P=pg(),n=newPage(dup?P.objs.slice():[]);DOC.pages.splice(DOC.cur+1,0,n);DOC.cur++;UI.sel=0;V.ty=pageTy(DOC.cur);save();inv(1);ui();toast(dup?'Page dupliquée.':'Nouvelle page.')}
 function movePage(d){var j=DOC.cur+d;if(j<0||j>=DOC.pages.length){toast('Déjà au bout.');return}var t=DOC.pages[j];DOC.pages[j]=DOC.pages[DOC.cur];DOC.pages[DOC.cur]=t;DOC.cur=j;V.ty=pageTy(j);save();inv(1);ui()}
+function clearAll(){
+ commitEd(true);var n=DOC.pages.length,P=pg();
+ if(n===1){if(!P.objs.length){toast('Il n\u2019y a rien à effacer.');return}ask('Tout effacer ?','Tout ce qui est écrit sur la page sera effacé. Tu pourras annuler juste après avec la flèche en haut.',[['Tout effacer',function(){commit([])},'pri'],['Annuler']]);return}
+ ask('Tout effacer ?','Tu peux effacer seulement cette page (annulable), ou tout le contenu des '+n+' pages (impossible à annuler). Pense à enregistrer le PDF avant.',[['Cette page',function(){commit([])},'pri'],['Les '+n+' pages',function(){DOC.pages=[newPage([])];DOC.cur=0;UI.sel=0;V.ty=pageTy(0);save();inv(1);ui();renderSheet()},'pri'],['Annuler']]);
+}
 function delPage(){
  if(DOC.pages.length===1){ask('Une seule page','C’est la dernière page : je la vide à la place.',[['Vider',function(){commit([])},'pri'],['Annuler']]);return}
  ask('Supprimer cette page ?','Page '+(DOC.cur+1)+' sur '+DOC.pages.length+'. Cette action ne peut pas être annulée.',[['Supprimer',function(){DOC.pages.splice(DOC.cur,1);DOC.cur=Math.min(DOC.cur,DOC.pages.length-1);UI.sel=0;V.ty=pageTy(DOC.cur);save();inv(1);ui()},'pri'],['Annuler']]);
@@ -572,6 +578,7 @@ $('#bUndo').innerHTML=svg('undo',22);$('#bRedo').innerHTML=svg('redo',22);
 $('#bUndo').onclick=undo;$('#bRedo').onclick=redo;
 $('#bPage').onclick=function(){commitEd(true);if(UI.panel==='page'&&UI.sheet){UI.sheet=false;UI.panel=null}else{UI.panel='page';UI.sheet=true}renderSheet();ui()};
 $('#pPrev').onclick=function(){gotoPage(DOC.cur-1)};$('#pNext').onclick=function(){gotoPage(DOC.cur+1)};$('#pAdd').onclick=function(){addPage(false)};
+$('#pClr').onclick=clearAll;
 $('#zIn').onclick=function(){zoomAt(CW/2,CH/2,1.25)};$('#zOut').onclick=function(){zoomAt(CW/2,CH/2,.8)};$('#zFit').onclick=fit;
 $('#bBack').addEventListener('click',function(){saveNow()});
 
@@ -618,11 +625,11 @@ function buildPdf(pages,title){
  push('trailer\n<< /Size '+(infoN+1)+' /Root 1 0 R /Info '+infoN+' 0 R >>\nstartxref\n'+xr+'\n%%EOF\n');
  return new Blob(parts,{type:'application/pdf'});
 }
-function cleanName(s){s=(s||'').trim().replace(/\.(pdf|png)$/i,'').replace(/[\\\/:*?"<>|]+/g,'-');return s||'tableau'}
+function cleanName(s){s=(s||'').trim().replace(/\.(pdf|png)$/i,'').replace(/[\\\/:*?"<>|]+/g,'-');return s||'notes'}
 function saveBlob(blob,name){var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){a.remove();URL.revokeObjectURL(a.href)},5000)}
 function canShare(blob,name,type){try{return navigator.canShare&&navigator.canShare({files:[new File([blob],name,{type:type})]})}catch(e){return false}}
 function exportDialog(){
- commitEd(true);var d=new Date(),def='tableau-'+d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);
+ commitEd(true);var d=new Date(),def='notes-'+d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);
  var cfg={scope:DOC.pages.length>1?'all':'cur',q:2};
  function draw(){
   mbox.innerHTML='';mbox.appendChild(el('h3','','Enregistrer en PDF'));

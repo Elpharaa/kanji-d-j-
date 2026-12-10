@@ -87,7 +87,7 @@ with sync_playwright() as p:
     before = len(errs); pg.goto(U + 'tableau/index.html'); pg.wait_for_timeout(900)
     pg.mouse.move(120, 300); pg.mouse.down(); pg.mouse.move(220, 360, steps=5); pg.mouse.up(); pg.wait_for_timeout(200)
     n = pg.evaluate("KDBOARD.DOC.pages[0].objs.length"); w = pg.evaluate("document.documentElement.scrollWidth")
-    check(n == 1 and w <= 361 and len(errs) == before, 'Tableau : un trait se dessine%s' % ('' if w <= 361 else ' : déborde (%d px)' % w))
+    check(n == 1 and w <= 361 and len(errs) == before, 'Prise de note : un trait se dessine%s' % ('' if w <= 361 else ' : déborde (%d px)' % w))
     b.close()
 httpd.shutdown()
 for e in sorted(set(errs)): print('  erreur :', e)
