@@ -7216,6 +7216,10 @@ body.xvmode #next{width:100%;padding:13px}
 .hubgo{display:flex;align-items:center;justify-content:center;gap:14px;width:calc(100% - 28px);margin:14px;padding:20px 18px;border-radius:22px;border:2px solid var(--gold);background:linear-gradient(180deg,#d9446f,#b02358);color:#fff;font:inherit;font-weight:800;font-size:1.5rem;letter-spacing:.02em;box-shadow:0 5px 0 #7d1538,0 10px 22px rgba(176,35,88,.28);cursor:pointer}
 .hubgo i{font-style:normal;font-size:1.9rem}.hubgo em{font-style:normal;font-size:1.8rem}
 .hubgo:active{transform:translateY(3px);box-shadow:0 2px 0 #7d1538}
+.hubtab{display:flex;align-items:center;gap:12px;margin:0 14px 12px;padding:10px 14px;border-radius:16px;border:1.5px solid var(--gold);background:#fffaf0;color:var(--fg);text-decoration:none}
+.hubtab i{flex:none;width:42px;height:42px;border-radius:12px;background:var(--gold-soft);color:var(--torii);display:grid;place-items:center;font:normal 1.4rem var(--font-brush)}
+.hubtab span{flex:1;min-width:0}.hubtab b{display:block}.hubtab small{display:block;color:var(--muted);font-size:.78rem}.hubtab em{font-style:normal;color:var(--gold);font-size:1.5rem}
+.hubtab:active{transform:scale(.985)}
 #vHub #hubCar{position:static !important;width:auto !important;max-width:none !important;margin:0 14px !important;z-index:auto}
 #vHub .hubl{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 #vHub .hubli .hubc{display:none}#vHub .hubli .hubt b{font-size:.95rem}#vHub .hubli:last-child:nth-child(odd){grid-column:1/-1}
@@ -35632,7 +35636,7 @@ AIによる自動翻訳の精度は、この数年で飛躍的に高まった。
   });
 
   /* ===== v353 : installer l'application + mises à jour automatiques ===== */
-  var APP_V = 'v1226', pwaEv = null, pwaChecked = 0;
+  var APP_V = 'v1227', pwaEv = null, pwaChecked = 0;
   function pwaStandalone() { try { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (e) { return false; } }
   function pwaIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
   function pwaSync() { var b = document.querySelector('.pwalink'); if (b) b.hidden = pwaStandalone(); }
@@ -38597,6 +38601,7 @@ var PAR="";
         if (!more && document.getElementById('hubCar')) { more = document.createElement('button'); more.type = 'button'; more.id = 'hubOther'; more.className = 'hubother'; more.textContent = 'Autres sections'; document.getElementById('hubCar').parentNode.insertBefore(more, document.getElementById('hubCar')); more.addEventListener('click', function () { var c = document.getElementById('hubCar'); openModal('Autres sections', c ? c.innerHTML : '', 'moremodal'); }); }
         var host = document.getElementById('kdFact'), strk = document.getElementById('kdStrk'), go = document.getElementById('hubGo');
         if (!go && strk) { go = document.createElement('button'); go.type = 'button'; go.id = 'hubGo'; go.className = 'hubgo'; go.setAttribute('data-rvas', '1'); go.innerHTML = '<i aria-hidden="true">練</i><span>Réviser</span><em aria-hidden="true">›</em><s class="sp a" aria-hidden="true"></s><s class="sp b" aria-hidden="true"></s><s class="sp c" aria-hidden="true"></s>'; strk.parentNode.insertBefore(go, strk.nextSibling); }
+        if (go && !document.getElementById('hubTab')) { var tb = document.createElement('a'); tb.id = 'hubTab'; tb.className = 'hubtab'; tb.href = 'tableau/'; tb.innerHTML = '<i aria-hidden="true">板</i><span><b>Tableau</b><small>Écris, dessine, enregistre en PDF</small></span><em aria-hidden="true">›</em>'; go.parentNode.insertBefore(tb, go.nextSibling); }
         if (!host) { host = document.createElement('div'); host.id = 'kdFact'; var anc = document.getElementById('hubGo'); if (anc && anc.parentNode) anc.parentNode.insertBefore(host, anc); else if (strk && strk.parentNode) strk.parentNode.insertBefore(host, strk.nextSibling); else hub.insertBefore(host, hub.firstChild); }
         if (!host.firstChild) load(draw);
       } catch (e) {}
