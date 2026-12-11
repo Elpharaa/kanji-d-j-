@@ -16259,6 +16259,17 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
     var s = S.stats[key] || { ok: 0, ko: 0, run: 0 };
     return Math.max(0.4, 1 + s.ko * 2 + (s.run < MASTER_RUN ? 2 : 0) - Math.min(s.run, MASTER_RUN) * 0.3);
   }
+  // Mot raté en quiz : « À revoir dans 2 min » est tenu pour de bon, le mot revient dans la série dès que les 2 minutes sont passées
+  function reqPick() {
+    if (!sess || !sess.req || !sess.req.length) return null;
+    var now = Date.now();
+    for (var i = 0; i < sess.req.length; i++) if (sess.req[i].t <= now && sess.req[i].w.key !== sess.prev) return sess.req.splice(i, 1)[0].w;
+    return null;
+  }
+  function reqAdd(w) {
+    if (!sess || !w) return; sess.req = (sess.req || []).filter(function (r) { return r.w.key !== w.key; });
+    sess.req.push({ w: w, t: Date.now() + 120000 });
+  }
   function pickItem(items, prevKey) {
     var p = items;
     if (p.length > 1 && prevKey) p = p.filter(function (w) { return w.key !== prevKey; });
@@ -16656,6 +16667,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
       S.best = Math.max(S.best, sess.combo);
     } else {
       st.ko++; st.run = 0; sess.combo = 0; errLog(q.key);
+      if (sess.lastW && String(q.key || '').indexOf(sess.lastW.key) >= 0) reqAdd(sess.lastW);
       if (costHeart) loseHeart();
     }
     if (!q.flashNeutral) skillNote(st, skOf(q), ok);
@@ -17083,9 +17095,9 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
     if (cfg.weekly) { q = sess.wq[sess.qn]; }
     else if (cfg.custom === 'phrase') { q = phraseQ(sess.kpool, sess.prev); sess.prev = q.kk; }
     else if (cfg.custom === 'kstudy') { q = kStudyQ(sess.forceK ? [sess.forceK] : sess.kpool, sess, cfg.kmode); sess.forceK = null; sess.prev = q.kk; if (sess.live) { XV.curK = (typeof KMAP !== 'undefined' && KMAP[q.kk]) || (function () { try { return jlKObj(q.kk); } catch (e) { return null; } })(); XV.curW = null; } }
-    else if (cfg.custom === 'rev') { var rw = sess.forceW || pickItem(sess.pool, sess.prev); sess.forceW = null; sess.prev = rw.key; XV.curW = rw; XV.curK = null; q = revQ(rw, cfg.rev); if (cfg.rev.dir === 'fr2jp') q.prod = 1; }
+    else if (cfg.custom === 'rev') { var rw = sess.forceW || reqPick() || pickItem(sess.pool, sess.prev); sess.forceW = null; sess.prev = rw.key; sess.lastW = rw; XV.curW = rw; XV.curK = null; q = revQ(rw, cfg.rev); if (cfg.rev.dir === 'fr2jp') q.prod = 1; }
     else {
-      var w = pickItem(sess.pool, sess.prev); sess.prev = w.key;
+      var w = reqPick() || pickItem(sess.pool, sess.prev); sess.prev = w.key; sess.lastW = w;
       var type = cfg.types[Math.floor(Math.random() * cfg.types.length)];
       if (cfg.rot) {   // rotation par mot : réussi → on passe au type suivant (lecture → sens → écriture), raté → on recommence le même
         var rq = (S.qrot || {})[w.key], oi = rq ? cfg.types.indexOf(rq.t) : -1;
@@ -35636,7 +35648,7 @@ AIによる自動翻訳の精度は、この数年で飛躍的に高まった。
   });
 
   /* ===== v353 : installer l'application + mises à jour automatiques ===== */
-  var APP_V = 'v1231', pwaEv = null, pwaChecked = 0;
+  var APP_V = 'v1232', pwaEv = null, pwaChecked = 0;
   function pwaStandalone() { try { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (e) { return false; } }
   function pwaIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
   function pwaSync() { var b = document.querySelector('.pwalink'); if (b) b.hidden = pwaStandalone(); }
