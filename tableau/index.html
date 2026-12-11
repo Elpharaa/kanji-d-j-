@@ -9,7 +9,7 @@
 :root{--bg:#f3dde3;--ws:#e6cdd5;--cream:#fbf8f0;--gold:#c49a3a;--torii:#bf3668;--ink:#1b1a22;--mut:#6b6459}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0;overscroll-behavior:none}
-body{height:100vh;height:100dvh;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:500 15px/1.35 "Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",system-ui,sans-serif;-webkit-user-select:none;user-select:none;overflow:hidden}
+body{position:fixed;left:0;top:0;width:100%;height:100vh;height:100dvh;height:var(--ah,100dvh);display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:500 15px/1.35 "Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",system-ui,sans-serif;-webkit-user-select:none;user-select:none;overflow:hidden}
 [hidden]{display:none!important}
 button{font:inherit;color:inherit;cursor:pointer}
 button:disabled{opacity:.35;cursor:default}
@@ -687,6 +687,8 @@ window.addEventListener('pagehide',saveNow);document.addEventListener('visibilit
 window.addEventListener('resize',function(){var o=V.s;resize();if(!window.__keepView){clampView()}ui()});
 document.addEventListener('gesturestart',function(e){e.preventDefault()});
 
+function setAH(){var h=Math.round(window.visualViewport?window.visualViewport.height:window.innerHeight);if(h>200)document.documentElement.style.setProperty('--ah',h+'px')}
+setAH();window.addEventListener('resize',function(){setAH();setTimeout(function(){setAH();resize();clampView();ui()},120)});window.addEventListener('orientationchange',function(){setTimeout(function(){setAH();resize();fit()},300)});if(window.visualViewport)window.visualViewport.addEventListener('resize',function(){setAH();resize();ui()});
 /* ---------- démarrage ---------- */
 load();resize();fit();ui();
 DOC.pages.forEach(function(P){P.objs.forEach(function(o){if(o.t==='x')ensureFont(o)})});
