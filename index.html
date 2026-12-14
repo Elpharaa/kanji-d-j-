@@ -5850,6 +5850,7 @@ span.kxcp{cursor:default}
 #stage .kanji,.qcard .kanji{cursor:pointer}
 #stage .kanji:hover,.qcard .kanji:hover{text-decoration:none}
 #stage .qcard,.xvcard,.xvmodes{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#stage .qcard .kanji.sent,#stage .qcard .kanji.sent *,#stage .qcard .fb,#stage .qcard .fb *,#vSession .fb,#vSession .fb *{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 .frbox{margin:8px 0;padding:8px 10px;border-radius:12px;background:#fff7e3;border:1.5px solid #c49a3a;color:#30244a}
 .frbox summary{cursor:pointer}.frh small{background:#d0587f;color:#fff;border-radius:9px;padding:0 6px;margin-left:4px}
 .frrow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 0}.frrow>span:first-child{cursor:pointer}
@@ -26997,6 +26998,8 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
     if (s) return { full: s.full, fr: s.fr || (e ? e[1] : '') };
     return null;
   }
+  /* La voix du téléphone lit mal les petits kana isolés (りょ → びょ, しょう → ちょう) : on lui donne le mot écrit, qu'elle sait lire en contexte */
+  function aidSayWord(w) { if (!w) return ''; return (w.mot && /[\u4e00-\u9fff]/.test(w.mot)) ? w.mot : (w.lecture || w.disp || w.mot || ''); }
   var aidVoice = null;
   function aidSpeak(text, rate) {
     if (!text) return;
@@ -27013,14 +27016,14 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
   }
   document.addEventListener('click', function (e) {          // toucher la réponse affichée = la réécouter
     var b = e.target.closest && e.target.closest('.fbsay'); if (!b || !sess || !sess.q || !sess.q.w) return;
-    var q = sess.q, t = q.sayJa || q.w.lecture || q.w.disp; if (t) aidSpeak(t, 0.85);
+    var q = sess.q, t = q.sayJa || aidSayWord(q.w); if (t) aidSpeak(t, 0.85);
   });
   function autoSay(q, when) {                      // audio automatique : à l'apparition (si le japonais est visible) et à la validation
     try {
       if (!q || !q.w || !aidPref('sp')) return;
       var jpShown = !q.prod && q.type !== 'ortho' && q.type !== 'rev';
       if (when === 'show') return;                  // le son ne se joue qu'au moment de la réponse
-      var t = q.sayJa || q.w.lecture || q.w.disp;
+      var t = q.sayJa || aidSayWord(q.w);
       if (t) setTimeout(function () { aidSpeak(t, 0.9); }, when === 'show' ? 250 : 120);
     } catch (e) {}
   }
@@ -35730,7 +35733,7 @@ AIによる自動翻訳の精度は、この数年で飛躍的に高まった。
   });
 
   /* ===== v353 : installer l'application + mises à jour automatiques ===== */
-  var APP_V = 'v1238', pwaEv = null, pwaChecked = 0;
+  var APP_V = 'v1240', pwaEv = null, pwaChecked = 0;
   function pwaStandalone() { try { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (e) { return false; } }
   function pwaIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
   function pwaSync() { var b = document.querySelector('.pwalink'); if (b) b.hidden = pwaStandalone(); }
@@ -38444,6 +38447,7 @@ var PAR="";
         if (wn) b.push(choice('w:err', 'Ce que je dois revoir', '', !lastOk));
         b.push(choice('w:cours', 'Mon cours', ''));
         if (safe(function () { return lstAll().some(function (l) { return lstCount(l); }); }, false)) b.push(choice('w:list', 'Mes listes', ''));
+        b.push(choice('w:kanji', 'Les kanjis seuls, sans les mots', ''));
         b.push(choice('w:trace', 'M\'entraîner au tracé', ''));
         b.push(choice('w:jlpt', 'Le JLPT', ''));
         b.push(choice('w:kana', 'Hiragana et katakana', ''));
@@ -38471,7 +38475,7 @@ var PAR="";
         }
       } else if (A.step === 'how') {
         m = 'Super ! Comment tu veux t\'y prendre ?';
-        bd = boardHTML('Les façons de réviser', [['QCM', 'quand tu ne veux pas te prendre la tête : tu choisis la bonne réponse.'], ['Clavier', 'pour bien retenir l\'écriture : tu tapes la réponse.'], ['Flashcards', 'tu retournes les cartes à ton rythme, sans pression.'], ['Tracé', 'si tu veux te concentrer sur le dessin des kanji.'], ['Un peu de tout', 'on mélange les exercices pour mieux retenir !']], 4, [['h:qcm', 'En QCM'], ['h:type', 'Au clavier'], ['h:flash', 'En flashcards'], ['h:draw', 'En tracé'], ['h:vary', 'Un peu de tout']]);
+        bd = boardHTML('Les façons de réviser', [['QCM', 'quand tu ne veux pas te prendre la tête : tu choisis la bonne réponse.'], ['Clavier', 'pour bien retenir l\'écriture : tu tapes la réponse.'], ['Flashcards', 'tu retournes les cartes à ton rythme, sans pression.'], ['Tracé', 'si tu veux te concentrer sur le dessin des kanji.'], ['Un peu de tout', 'on mélange les exercices pour mieux retenir !']], 4, [['h:qcm', 'En QCM'], ['h:type', 'Au clavier'], ['h:flash', 'En flashcards'], ['h:draw', 'En tracé']].concat(A.what === 'kanji' ? [] : [['h:vary', 'Un peu de tout']]));
       } else if (A.step === 'dir') {
         m = 'Dans quel sens ?';
         bd = A.src === 'kana' ? boardHTML('Les sens', [['あ → a', 'tu lis le kana et tu donnes sa prononciation.'], ['a → あ', 'tu vois le son et tu écris le kana.']], 1, [['d:jp2fr', 'あ → a'], ['d:fr2jp', 'a → あ']]) : boardHTML('Les sens', [['Japonais → français', 'tu comprends le mot : le plus facile pour démarrer.'], ['Français → japonais', 'tu retrouves le mot toi-même : plus difficile.'], ['La lecture du kanji', 'tu t\'entraînes à bien le lire.'], ['Sens et lecture mélangés', 'les deux à la fois pour être complet.']], 3, [['d:jp2fr', 'Japonais → français'], ['d:fr2jp', 'Français → japonais'], ['d:read', 'La lecture du kanji'], ['d:mix', 'Sens et lecture mélangés']]);
@@ -38485,7 +38489,7 @@ var PAR="";
         m = 'Combien de questions pour cette série ?';
         b.push(choice('n:10', '10 questions', ''), choice('n:20', '20 questions', ''), choice('n:30', '30 questions', ''));
       } else {
-        var what = A.errs ? 'les mots à revoir' : A.src === 'due' ? 'les mots à revoir' : A.src === 'kana' ? (A.kn === 'h' ? 'les hiragana' : A.kn === 'k' ? 'les katakana' : 'les kana') : A.src === 'list' ? 'ta liste « ' + safe(function () { return (lstGet(A.lid) || { n: '' }).n; }, '') + ' »' : A.src === 'jlpt' ? 'le JLPT ' + A.jl.toUpperCase() : A.surp ? 'un mélange varié' : (A.wks.length ? 'la semaine ' + wkNum(A.wks[0]) : 'ton cours');
+        var what = A.what === 'kanji' ? 'les kanjis seuls' : A.errs ? 'les mots à revoir' : A.src === 'due' ? 'les mots à revoir' : A.src === 'kana' ? (A.kn === 'h' ? 'les hiragana' : A.kn === 'k' ? 'les katakana' : 'les kana') : A.src === 'list' ? 'ta liste « ' + safe(function () { return (lstGet(A.lid) || { n: '' }).n; }, '') + ' »' : A.src === 'jlpt' ? 'le JLPT ' + A.jl.toUpperCase() : A.surp ? 'un mélange varié' : (A.wks.length ? 'la semaine ' + wkNum(A.wks[0]) : 'ton cours');
         var how = A.vary ? 'un peu de tout' : ({ qcm: 'en QCM', type: 'au clavier', flash: 'en flashcards', draw: 'en tracé' })[A.mode];
         m = 'Parfait ! On révise ' + what + ', ' + how + (A.src !== 'kana' && A.ctx === 'sent' ? ', avec des phrases' : '') + '. Tu peux t\'arrêter quand tu veux. On y va ?';
         b.push('<button type="button" class="rvgo" data-as="go"><span>C\'est parti</span></button>');
@@ -38522,8 +38526,8 @@ var PAR="";
         if (st === 'part' && (A.src === 'err' || A.src === 'due' || A.src === 'list' || A.surp)) continue;
         if (st === 'how' && A.pre) continue;
         if (st === 'strk' && (A.mode !== 'draw' || A.vary)) continue;
-        if (st === 'ctx' && (A.src === 'kana' || A.mode === 'draw')) continue;
-        if (st === 'dir' && (A.vary || A.mode === 'flash' && false)) continue;
+        if (st === 'ctx' && (A.src === 'kana' || A.mode === 'draw' || A.what === 'kanji')) continue;
+        if (st === 'dir' && (A.vary || A.what === 'kanji' || A.mode === 'flash' && false)) continue;
         return st;
       }
       return 'go';
@@ -38536,7 +38540,7 @@ var PAR="";
     }
     function go(to) { A.hist.push(A.step); A.step = to; paint(); }
     function start() {
-      var c = { src: 'cours', wks: [], jl: A.jl, kn: A.kn, what: 'vocab', mode: A.mode, dir: A.dir, n: A.n, vary: !!A.vary, ctx: A.src === 'kana' ? 'word' : A.ctx };
+      var c = { src: 'cours', wks: [], jl: A.jl, kn: A.kn, what: A.what === 'kanji' ? 'kanji' : 'vocab', kt: ['sens', 'lect'], mode: A.mode, dir: A.dir, n: A.n, vary: !!A.vary, ctx: A.src === 'kana' ? 'word' : A.ctx };
       if (A.src === 'list') { c.src = 'list'; c.lid = A.lid; } else if (A.src === 'due') c.src = 'due'; else if (A.src === 'jlpt') c.src = 'jlpt'; else if (A.src === 'kana') c.src = 'kana'; else c.wks = A.wks.slice();
       var only = null;
       if (A.errs) { only = shuffle(weakPool()); if (!only.length) { safe(function () { toast('Rien à revoir pour l\'instant : bravo !'); }); return; } }
@@ -38637,7 +38641,7 @@ var PAR="";
         close(); safe(function () { revStart(null, oo); }); return;
       }
       if (k === 'w') {
-        A.errs = x === 'err'; A.surp = x === 'surp'; A.src = x === 'err' ? 'err' : x;
+        A.errs = x === 'err'; A.surp = x === 'surp'; A.src = x === 'err' ? 'err' : x; A.what = x === 'kanji' ? 'kanji' : 'vocab'; if (x === 'kanji') { A.src = 'cours'; A.vary = false; }
         if (x === 'trace') { A.src = 'cours'; A.pre = 'draw'; A.mode = 'draw'; A.vary = false; go('yr'); return; }
         if (x === 'surp') { A.src = dueN() ? 'due' : 'cours'; A.vary = true; A.mode = 'qcm'; A.n = 10; go('go'); return; }
         go(nextAfter('what'));
