@@ -35733,7 +35733,7 @@ AIによる自動翻訳の精度は、この数年で飛躍的に高まった。
   });
 
   /* ===== v353 : installer l'application + mises à jour automatiques ===== */
-  var APP_V = 'v1240', pwaEv = null, pwaChecked = 0;
+  var APP_V = 'v1241', pwaEv = null, pwaChecked = 0;
   function pwaStandalone() { try { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (e) { return false; } }
   function pwaIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
   function pwaSync() { var b = document.querySelector('.pwalink'); if (b) b.hidden = pwaStandalone(); }
@@ -37128,8 +37128,12 @@ var KXE={};
   /* ===== v363 : moyens mémo des kanji (composants KanjiVG, CC BY-SA 3.0 + histoires de l'app) ===== */
   function kxMemoHTML(c) {
     var comp = KXC[c], story = KXT[c], ety = (typeof KXE === 'object') ? KXE[c] : ''; if (!comp && !story && !ety) return '';
+    /* 月 « chair » (partie du corps) : les bases le notent 肉 (viande) ou ⺼, glyphe absent de beaucoup de polices : on affiche 月 et on précise que ce n'est pas la lune */
+    var nik = /⺼/.test((story || '') + (ety || '')) || (!!comp && comp.indexOf('肉') >= 0 && '朝朋朔勝朕'.indexOf(c) < 0), moon = '朝朋朔勝朕'.indexOf(c) >= 0;
+    if (moon && comp) comp = comp.replace('肉', '月');
+    if (story) story = story.replace(/⺼/g, '月'); if (ety) ety = ety.replace(/⺼/g, '月');
     var h = '<div class="kxmemo"><p class="dcsec">Moyen mémo 💡</p>';
-    if (comp) h += '<p class="kxform">' + Array.from(comp).map(function (p) { var s = kxSens(p), g = s && !s.en ? String(s.t).split(/[;,]/)[0].trim() : ''; var b = (KX[p] || (typeof KMAP === 'object' && KMAP[p])) ? '<button type="button" class="kxcp jp" data-kx="open:' + esc(p) + '">' + esc(p) + '</button>' : '<span class="kxcp jp">' + esc(p) + '</span>'; return '<span class="kxpart">' + b + (g ? '<small>' + esc(g) + '</small>' : '') + '</span>'; }).join('<span class="kxplus">+</span>') + '</p>';
+    if (comp) h += '<p class="kxform">' + Array.from(comp).map(function (p) { var s = kxSens(p), g = s && !s.en ? String(s.t).split(/[;,]/)[0].trim() : ''; var b = (KX[p] || (typeof KMAP === 'object' && KMAP[p])) ? '<button type="button" class="kxcp jp" data-kx="open:' + esc(p) + '">' + esc(p) + '</button>' : '<span class="kxcp jp">' + esc(p) + '</span>'; if (nik && p === '肉') { b = '<button type="button" class="kxcp jp" data-kx="open:肉">月</button>'; g = 'chair (pas la lune)'; } return '<span class="kxpart">' + b + (g ? '<small>' + esc(g) + '</small>' : '') + '</span>'; }).join('<span class="kxplus">+</span>') + '</p>';
     if (story) h += '<p class="kxstory">' + esc(story) + '</p>';
     if (ety) h += '<p class="kxety"><b>Étymologie</b> — ' + esc(ety) + '</p>';
     return h + '</div>';
