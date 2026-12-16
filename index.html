@@ -7575,7 +7575,9 @@ body.xvmode .wrrev{padding:6px 14px;font-size:.8rem;margin:0}
 .xvpkt i{font-style:normal;font-size:2rem;line-height:1.1;color:#c0392b}
 .xvpkt b{font-size:1.02rem}.xvpkt small{opacity:.65}
 .xvpkt:active{transform:scale(.97)}
-.xvpkd{width:100%}.xvpkgo{width:100%;margin-top:14px}
+.xvpkd{width:100%}
+.xvpklast{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 10px;margin-top:4px}
+.xvpklast small{opacity:.85;font-weight:600}.xvpkgo{width:100%;margin-top:14px}
 .xvpkback{display:block;margin:0 0 6px;background:none;border:0;color:#c0392b;font:inherit;font-weight:700;cursor:pointer;padding:6px 2px}
 body.xvmode #vSession{padding-top:44px}
 body.xvmode #vSession .mascot,body.xvmode #vSession #coach{display:none !important}
@@ -32643,7 +32645,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
     var h = '<div class="xvpk">', back = '<button type="button" class="xvpkback" data-xp="main">‹ Autre sujet</button>';
     var chip = function (a, t, on) { return '<button type="button" class="rvchip' + (on ? ' on' : '') + '" data-xp="' + a + '">' + t + '</button>'; };
     if (!step || step === 'main') {
-      h += '<p class="xvhi">Que veux-tu étudier ?</p><div class="xvpkg">' +
+      h += '<p class="xvhi">Que veux-tu étudier ?</p>' + (S.rev ? '<button type="button" class="btn primary xvpkd xvpklast" data-xp="last"><span>↺ Comme la dernière fois</span><small>' + esc(xvSrcLabel(c) + ' · ' + xvSensLabel(c) + ' · ' + ((REV_MODEN || {})[c.mode] || '')) + '</small></button>' : '') + '<div class="xvpkg">' +
         [['cours', '📚', 'Mon cours', 'mes semaines'], ['jlpt', '🎌', 'JLPT', 'N5 à N1'], ['kanji', '漢', 'Kanji', 'sens, lectures, clés'], ['kana', 'あ', 'Kana', 'hiragana, katakana'], ['due', '🔁', 'À revoir', nDue + ' mot' + (nDue > 1 ? 's' : '')], ['list', '束', 'Mes listes', lstAll().length + ' liste' + (lstAll().length > 1 ? 's' : '')]].map(function (t) {
           return '<button type="button" class="xvpkt" data-xp="t:' + t[0] + '"><i class="jp" aria-hidden="true">' + t[1] + '</i><b>' + t[2] + '</b><small>' + t[3] + '</small></button>';
         }).join('') + '</div>' +
@@ -32669,6 +32671,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
     var b = e.target.closest ? e.target.closest('[data-xp]') : null; if (!b || !user || !S) return;
     var a = b.getAttribute('data-xp'), i = a.indexOf(':'), k = i < 0 ? a : a.slice(0, i), v = i < 0 ? '' : a.slice(i + 1);
     if (k === 'main') xvPick();
+    else if (k === 'last') xvPickStart();
     else if (k === 't') { if (v === 'due') { revSave({ src: 'due', what: 'vocab' }); xvPickStart(); } else xvPick(v); }
     else if (k === 'daily') { if (xvMixPool().length) { xvWheelsClose(); xvQuick('daily'); } else xvPickStart(); }
     else if (k === 'lv') { S.lvChosen = 1; setCursus(v); revSave({ wks: [] }); try { renderHub(); } catch (x) {} xvPick('cours'); }
@@ -35953,7 +35956,7 @@ AIによる自動翻訳の精度は、この数年で飛躍的に高まった。
   });
 
   /* ===== v353 : installer l'application + mises à jour automatiques ===== */
-  var APP_V = 'v1251', pwaEv = null, pwaChecked = 0;
+  var APP_V = 'v1252', pwaEv = null, pwaChecked = 0;
   function pwaStandalone() { try { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (e) { return false; } }
   function pwaIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
   function pwaSync() { var b = document.querySelector('.pwalink'); if (b) b.hidden = pwaStandalone(); }
