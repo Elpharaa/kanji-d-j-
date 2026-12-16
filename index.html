@@ -16151,7 +16151,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
     toast(S.romaji ? 'Romaji affiché sous les mots en kana.' : 'Romaji masqué.');
     try { if (sess && sess.q && $('stage') && sess.kind === 'round' && !sess.answered) { /* appliqué dès la question suivante */ } } catch (er) {}
   });
-  function romOn() { var v = S && S.romaji; return v === undefined || v === null ? (typeof curLv === 'function' && curLv() === 'L0') : !!v; }
+  function romOn() { try { var c0 = sess && sess.live && sess.cfg && sess.cfg.rev; if (c0 && c0.dir === 'read' && c0.what !== 'kanji') return false; } catch (e) {} var v = S && S.romaji; return v === undefined || v === null ? (typeof curLv === 'function' && curLv() === 'L0') : !!v; }
   function kanaOnly(t) { return /^[ぁ-ゟ゠-ヿー・\s]+$/.test(String(t || '')); }
   function romOf(t) { return toRomaji(String(t)).replace(/\s+/g, ' ').trim(); }
   function normRomaji(s) {
@@ -32728,7 +32728,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
       var os = w.querySelectorAll('.xvwo'), cur = 0;
       d[2].forEach(function (o, j) { if (o[0] === d[3]) cur = j; if (os[j]) { os[j].classList.toggle('dis', !!o[2]); os[j].setAttribute('data-why', o[2] || ''); } });
       [].forEach.call(os, function (o, j) { o.classList.toggle('on', j === cur); });
-      if (+w.getAttribute('data-ix') !== cur) { w.setAttribute('data-ix', cur); w._lock = true; w.scrollTo({ top: cur * XW_H, behavior: 'smooth' }); clearTimeout(w._ul); w._ul = setTimeout(function () { w._lock = false; }, 450); }
+      if (+w.getAttribute('data-ix') !== cur) { w.setAttribute('data-ix', cur); w._lock = true; w.scrollTo({ top: cur * XW_H, behavior: 'auto' }); clearTimeout(w._ul); w._ul = setTimeout(function () { w._lock = false; }, 150); }
     });
   }
   function xvNormalize() {     // un ancien réglage impossible est remis d'équerre
@@ -32746,8 +32746,10 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
     [].forEach.call(el.querySelectorAll('.xvw'), function (w) {
       var ix = +w.getAttribute('data-ix'); w._lock = true; w.scrollTop = ix * XW_H; setTimeout(function () { w._lock = false; }, 450);
       [].forEach.call(w.querySelectorAll('.xvwo'), function (o, n) { o.addEventListener('click', function () { xvWheelSet(w, n); }); });
-      var t; w.addEventListener('scroll', function () {
-        if (w._lock) return; clearTimeout(t);
+      var t, mark = function () { w._user = Date.now(); };
+      ['touchstart', 'touchmove', 'pointerdown', 'wheel', 'mousedown'].forEach(function (ev) { w.addEventListener(ev, mark, { passive: true }); });
+      w.addEventListener('scroll', function () {
+        if (w._lock || Date.now() - (w._user || 0) > 1500) return; clearTimeout(t);
         t = setTimeout(function () { xvWheelSet(w, Math.round(w.scrollTop / XW_H), true); }, 180);
       });
     });
@@ -32755,7 +32757,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
   function xvWheelSet(w, j, fromScroll) {
     var os = w.querySelectorAll('.xvwo'); j = Math.max(0, Math.min(os.length - 1, j));
     var cur = +w.getAttribute('data-ix'), why = os[j].getAttribute('data-why');
-    var snap = function (to) { if (Math.abs(w.scrollTop - to * XW_H) > 2 || !fromScroll) { w._lock = true; w.scrollTo({ top: to * XW_H, behavior: 'smooth' }); clearTimeout(w._ul); w._ul = setTimeout(function () { w._lock = false; }, 450); } };
+    var snap = function (to) { if (Math.abs(w.scrollTop - to * XW_H) > 2 || !fromScroll) { w._lock = true; w.scrollTo({ top: to * XW_H, behavior: 'auto' }); clearTimeout(w._ul); w._ul = setTimeout(function () { w._lock = false; }, 150); } };
     if (why) { snap(cur); xvWheelNote(why); return; }          // impossible : on explique et on revient
     snap(j);
     if (j === cur) return;
@@ -32765,15 +32767,22 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
     else if (k === 'mode') revSave({ mode: v });
     else if (k === 'aid') { revSave({ furi: v === 'furi' || v === 'both' ? 1 : 0 }); S.romaji = v === 'rom' || v === 'both'; persist(); }
     xvWheelNote(''); xvWheelRefresh();
-    clearTimeout(XV.wt); XV.wt = setTimeout(function () { if (!xvLiveOn() || sess.kind === 'xvhome') return; xvBuild(); xvVerify(0); }, 250);
+    clearTimeout(XV.wt); XV.wt = setTimeout(function () { xvRebuild(); xvVerify(0); }, 120);
+  }
+  function xvRebuild() {
+    if (!xvLiveOn() || sess.kind === 'xvhome') return;
+    try { XV.only = null; XV.onlyK = null; XV.onlyLbl = null; xvBuild(); }
+    catch (e) { try { xvWheelNote('Petit souci (' + String(e && e.message).slice(0, 60) + ') : réessaie.'); } catch (x) {} }
   }
   function xvVerify(n) {            // filet de sécurité : ce qui est affiché doit correspondre à l'exercice choisi
     setTimeout(function () {
       try {
         if (!xvLiveOn() || sess.kind === 'xvhome' || sess.kind === 'xvempty') return;
         var c = revCfg(); if (c.what === 'kanji') return;
-        var st = $('stage'), m = c.mode, ok = m === 'qcm' ? !!st.querySelector('.choice') : m === 'type' ? !!st.querySelector('input') : m === 'draw' ? !!st.querySelector('canvas') : /Retourner|Réponse/.test(st.innerText) || !!st.querySelector('.xvflip');
-        if (!ok && !sess.answered && n < 2) { xvBuild(); xvVerify(n + 1); }
+        var st = $('stage'), m = c.mode, tx = ((st.querySelector('.qcard') || {}).innerText || '').toLowerCase();
+        var okM = m === 'qcm' ? !!st.querySelector('.choice') : m === 'type' ? !!st.querySelector('input') : m === 'draw' ? !!st.querySelector('canvas') : /Retourner|Réponse/.test(st.innerText) || !!st.querySelector('.xvflip');
+        var okD = m === 'draw' || c.src === 'kana' || (c.dir === 'read' ? !/signifie|comment dit-on/.test(tx) : c.dir === 'fr2jp' ? !/signifie|se lit/.test(tx) : c.dir === 'jp2fr' ? !/comment dit-on|se lit/.test(tx) : true), ok = okM && okD;
+        if (!ok && n < 3) { xvRebuild(); xvVerify(n + 1); }
       } catch (e) {}
     }, 700);
   }
@@ -35936,7 +35945,7 @@ AIによる自動翻訳の精度は、この数年で飛躍的に高まった。
   });
 
   /* ===== v353 : installer l'application + mises à jour automatiques ===== */
-  var APP_V = 'v1249', pwaEv = null, pwaChecked = 0;
+  var APP_V = 'v1250', pwaEv = null, pwaChecked = 0;
   function pwaStandalone() { try { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (e) { return false; } }
   function pwaIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
   function pwaSync() { var b = document.querySelector('.pwalink'); if (b) b.hidden = pwaStandalone(); }
@@ -38761,22 +38770,31 @@ var PAR="";
       function curW() { try { return sess && sess.kind === 'round' && sess.game === 'rev' && sess.q && sess.q.w && sess.q.w.mot ? sess.q.w : null; } catch (e) { return null; } }
       function overL(e) { if (!lbin) return false; var r = lbin.getBoundingClientRect(); return e.clientX > r.left - 14 && e.clientX < r.right + 14 && e.clientY > r.top - 14 && e.clientY < r.bottom + 14; }
       function over(e) { if (!bin) return false; var r = bin.getBoundingClientRect(); return e.clientX > r.left - 14 && e.clientX < r.right + 14 && e.clientY > r.top - 14 && e.clientY < r.bottom + 14; }
-      function endDrag() { if (ghost && ghost.parentNode) ghost.parentNode.removeChild(ghost); ghost = null; if (bin) { bin.classList.remove('on', 'hot'); } if (lbin) lbin.classList.remove('on', 'hot'); if (drag && drag.card) drag.card.style.opacity = ''; drag = null; }
+      function endDrag() { if (drag) clearTimeout(drag.lp); if (ghost && ghost.parentNode) ghost.parentNode.removeChild(ghost); ghost = null; if (bin) { bin.classList.remove('on', 'hot'); } if (lbin) lbin.classList.remove('on', 'hot'); if (drag && drag.card) drag.card.style.opacity = ''; drag = null; }
       document.addEventListener('pointerdown', function (e) {
-        var card = e.target.closest && e.target.closest('#vSession .qcard'); if (!card || !document.body.classList.contains('rvsess')) return;
+        var card = e.target.closest && e.target.closest('#vSession .qcard'); if (!card || !(document.body.classList.contains('rvsess') || (sess && sess.live && sess.kind === 'round' && sess.game === 'rev'))) return;
         if (!/[\u3040-\u30ff\u4e00-\u9fff]/.test(card.textContent || '')) return; /* carte en français (phrase, FR → JP) : on ne glisse pas, ça montrerait la réponse */
         var w = curW(); if (!w) return; drag = { x: e.clientX, y: e.clientY, card: card, w: w, on: false };
+        clearTimeout(drag.lp); drag.lp = setTimeout(function () {       // appui long sans bouger : petit menu (liste / poubelle)
+          if (!drag || drag.on) return; var w3 = drag.w; drag = null;
+          try { openModal('Que faire de « ' + w3.mot + ' » ?', '<div class="row" style="flex-direction:column;gap:8px"><button type="button" class="btn primary" data-hold="list" data-k="' + esc(w3.key) + '">＋ Ajouter à une liste</button><button type="button" class="btn" data-hold="trash" data-k="' + esc(w3.key) + '">🗑 Mettre à la poubelle</button></div>'); window.__holdW = w3; } catch (er3) {}
+        }, 550);
       });
       document.addEventListener('pointermove', function (e) {
         if (!drag) return;
         if (!drag.on) {
           if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 10) return;
-          drag.on = true; ghost = document.createElement('div'); ghost.className = 'rvGhost'; ghost.textContent = drag.w.mot; document.body.appendChild(ghost); ensureBin().classList.add('on'); lbin.classList.add('on'); drag.card.style.opacity = '.35';
+          clearTimeout(drag.lp); drag.on = true; ghost = document.createElement('div'); ghost.className = 'rvGhost'; ghost.textContent = drag.w.mot; document.body.appendChild(ghost); ensureBin().classList.add('on'); lbin.classList.add('on'); drag.card.style.opacity = '.35';
         }
         ghost.style.transform = 'translate(' + (e.clientX - 40) + 'px,' + (e.clientY - 30) + 'px)'; bin.classList.toggle('hot', over(e)); lbin.classList.toggle('hot', overL(e)); e.preventDefault();
       }, { passive: false });
+      document.addEventListener('click', function (e) {
+        var h = e.target.closest && e.target.closest('[data-hold]'); if (!h) return; var w4 = window.__holdW; closeModal(); if (!w4) return;
+        if (h.getAttribute('data-hold') === 'list') { try { lstSheetOpen(w4.key); } catch (er) {} return; }
+        try { trashSet(w4, true); sfx('coin'); toast('Mot mis à la poubelle : récupérable dans Réglages'); if (sess && sess.pool) sess.pool = trashOut(sess.pool); sess.answered = false; nextRound(); } catch (er) {}
+      });
       document.addEventListener('pointerup', function (e) {
-        if (!drag) return;
+        if (!drag) return; clearTimeout(drag.lp);
         if (drag.on && over(e)) {
           var w = drag.w; endDrag();
           try { trashSet(w, true); sfx('coin'); toast('Mot mis à la poubelle : récupérable dans Réglages'); if (sess && sess.pool) sess.pool = trashOut(sess.pool); sess.answered = false; nextRound(); } catch (er) {}
