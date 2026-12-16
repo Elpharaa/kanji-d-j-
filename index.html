@@ -32624,6 +32624,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
   }
 
   /* ===== v1243. Réviser : « Que veux-tu étudier ? » puis exercice + 3 roues de personnalisation ===== */
+  window.__kdLive = function () { go('live'); };
   function xvPickStart() { XV.only = null; XV.onlyK = null; XV.onlyLbl = null; XV.n = 0; XV.ok = 0; XV.streak = 0; XV.miss = []; XV.missK = []; xvWheelsClose(); xvBuild(); }
   function xvPick(step) {
     cleanupSession(); xvWheelsClose(); XV.n = 0; XV.ok = 0; XV.streak = 0; XV.miss = []; XV.missK = [];
@@ -35863,7 +35864,7 @@ AIによる自動翻訳の精度は、この数年で飛躍的に高まった。
   });
 
   /* ===== v353 : installer l'application + mises à jour automatiques ===== */
-  var APP_V = 'v1243', pwaEv = null, pwaChecked = 0;
+  var APP_V = 'v1244', pwaEv = null, pwaChecked = 0;
   function pwaStandalone() { try { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (e) { return false; } }
   function pwaIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
   function pwaSync() { var b = document.querySelector('.pwalink'); if (b) b.hidden = pwaStandalone(); }
@@ -38738,7 +38739,7 @@ var PAR="";
       var _sfx0 = sfx; sfx = function (k) { try { if (k === 'ok' || k === 'win') react('hop'); else if (k === 'bad' || k === 'lose' || k === 'hurt') react('sad'); } catch (e) {} return _sfx0.apply(this, arguments); };
     })();
     function open() {
-      if (typeof user === 'undefined' || !user || !S) return; try { go('live'); return; } catch (e) {} close(); reset();
+      if (typeof user === 'undefined' || !user || !S) return; if (window.__kdLive) { window.__kdLive(); return; } close(); reset();
       root = document.createElement('div'); root.className = 'rvas'; root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-label', 'Assistant de révision');
       root.innerHTML = '<div class="rvbar"><button type="button" class="rvback" data-as="back" hidden>‹ Retour</button><button type="button" class="rvx" data-as="close" aria-label="Fermer">×</button></div>' +
         '<div class="rvbody" aria-live="polite"></div>';
