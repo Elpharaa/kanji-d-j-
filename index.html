@@ -17353,15 +17353,15 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
   function lstPool(id) { var l = lstGet(id); return l ? lstWords(l) : []; }
   function lstInAny(key) { return lstAll().some(function (l) { return l.w && l.w[key]; }); }
   function lstBtnHTML(w) { var on = lstInAny(w.key); return '<button type="button" class="aidbtn lstbtn' + (on ? ' on' : '') + '" data-lst="' + esc(w.key) + '" title="Ranger ce mot dans une de mes listes">' + (on ? '✓ Dans une liste' : '＋ Ajouter à une liste') + '</button>'; }
-  function lstSheetHTML(key) {
-    var i = errInfo(key), h = '<div class="lstbox" role="dialog" aria-modal="true"><div class="lsth"><b>Ranger « ' + esc(i ? i.big : '') + ' » dans une liste</b><button type="button" class="lstx" data-lstx="1" aria-label="Fermer">×</button></div>';
+  function lstSheetHTML(key, lbl) {
+    var i = errInfo(key), h = '<div class="lstbox" role="dialog" aria-modal="true"><div class="lsth"><b>Ranger « ' + esc(lbl || (i ? i.big : '')) + ' » dans une liste</b><button type="button" class="lstx" data-lstx="1" aria-label="Fermer">×</button></div>';
     var ls = lstAll();
     if (!ls.length) h += '<p class="muted small" style="margin:0">Tu n\'as pas encore de liste. Crée la première ci-dessous.</p>';
     h += ls.map(function (l) { var on = !!(l.w && l.w[key]); return '<button type="button" class="lstrow' + (on ? ' on' : '') + '" data-lsttg="' + esc(l.id) + '" data-key="' + esc(key) + '" aria-pressed="' + on + '"><span class="lstck">' + (on ? '✓' : '') + '</span><span>' + esc(l.n) + '</span><small>' + lstCount(l) + ' mot' + (lstCount(l) > 1 ? 's' : '') + '</small></button>'; }).join('');
     h += '<div class="lstnew"><input id="lstNewN" type="text" maxlength="40" placeholder="Nouvelle liste (ex. Verbes difficiles)" data-key="' + esc(key) + '" autocomplete="off"><button type="button" class="btn primary" data-lstadd="' + esc(key) + '">Créer</button></div></div>';
     return h;
   }
-  function lstSheetOpen(key) { var el = $('lstSheet'); if (!el) { el = document.createElement('div'); el.id = 'lstSheet'; el.className = 'lstov'; document.body.appendChild(el); } el.innerHTML = lstSheetHTML(key); el.hidden = false; el.style.display = 'flex'; }
+  function lstSheetOpen(key, lbl) { var el = $('lstSheet'); if (!el) { el = document.createElement('div'); el.id = 'lstSheet'; el.className = 'lstov'; document.body.appendChild(el); } el.innerHTML = lstSheetHTML(key, lbl); el.hidden = false; el.style.display = 'flex'; }
   function lstSheetClose() { var el = $('lstSheet'); if (el) { el.hidden = true; el.style.display = 'none'; el.innerHTML = ''; } }
   function lstRefreshBtns(key) { Array.prototype.forEach.call(document.querySelectorAll('.lstbtn[data-lst]'), function (b) { if (b.getAttribute('data-lst') === key) { var w = { key: key }; b.outerHTML = lstBtnHTML(w); } }); }
   function lstRender() {
@@ -35956,7 +35956,7 @@ AIによる自動翻訳の精度は、この数年で飛躍的に高まった。
   });
 
   /* ===== v353 : installer l'application + mises à jour automatiques ===== */
-  var APP_V = 'v1252', pwaEv = null, pwaChecked = 0;
+  var APP_V = 'v1253', pwaEv = null, pwaChecked = 0;
   function pwaStandalone() { try { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (e) { return false; } }
   function pwaIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
   function pwaSync() { var b = document.querySelector('.pwalink'); if (b) b.hidden = pwaStandalone(); }
@@ -38784,24 +38784,24 @@ var PAR="";
       function endDrag() { if (drag) clearTimeout(drag.lp); if (ghost && ghost.parentNode) ghost.parentNode.removeChild(ghost); ghost = null; if (bin) { bin.classList.remove('on', 'hot'); } if (lbin) lbin.classList.remove('on', 'hot'); if (drag && drag.card) drag.card.style.opacity = ''; drag = null; }
       document.addEventListener('pointerdown', function (e) {
         var card = e.target.closest && e.target.closest('#vSession .qcard'); if (!card || !(document.body.classList.contains('rvsess') || (sess && sess.live && sess.kind === 'round' && sess.game === 'rev'))) return;
-        if (!/[\u3040-\u30ff\u4e00-\u9fff]/.test(card.textContent || '')) return; /* carte en français (phrase, FR → JP) : on ne glisse pas, ça montrerait la réponse */
-        var w = curW(); if (!w) return; drag = { x: e.clientX, y: e.clientY, card: card, w: w, on: false };
+        var w = curW(); if (!w) return; var fr = !/[\u3040-\u30ff\u4e00-\u9fff]/.test(card.textContent || ''), lbl = fr ? String(w.sens || '').split(/[;,(]/)[0].trim() || w.mot : w.mot;   /* carte en français : on nomme le mot par son sens, pas par la réponse japonaise */
+        drag = { x: e.clientX, y: e.clientY, card: card, w: w, on: false, lbl: lbl };
         clearTimeout(drag.lp); drag.lp = setTimeout(function () {       // appui long sans bouger : petit menu (liste / poubelle)
-          if (!drag || drag.on) return; var w3 = drag.w; drag = null;
-          try { openModal('Que faire de « ' + w3.mot + ' » ?', '<div class="row" style="flex-direction:column;gap:8px"><button type="button" class="btn primary" data-hold="list" data-k="' + esc(w3.key) + '">＋ Ajouter à une liste</button><button type="button" class="btn" data-hold="trash" data-k="' + esc(w3.key) + '">🗑 Mettre à la poubelle</button></div>'); window.__holdW = w3; } catch (er3) {}
+          if (!drag || drag.on) return; var w3 = drag.w, l3 = drag.lbl; drag = null;
+          try { openModal('Que faire de « ' + l3 + ' » ?', '<div class="row" style="flex-direction:column;gap:8px"><button type="button" class="btn primary" data-hold="list" data-k="' + esc(w3.key) + '">＋ Ajouter à une liste</button><button type="button" class="btn" data-hold="trash" data-k="' + esc(w3.key) + '">🗑 Mettre à la poubelle</button></div>'); window.__holdW = w3; window.__holdL = l3; } catch (er3) {}
         }, 550);
       });
       document.addEventListener('pointermove', function (e) {
         if (!drag) return;
         if (!drag.on) {
           if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 10) return;
-          clearTimeout(drag.lp); drag.on = true; ghost = document.createElement('div'); ghost.className = 'rvGhost'; ghost.textContent = drag.w.mot; document.body.appendChild(ghost); ensureBin().classList.add('on'); lbin.classList.add('on'); drag.card.style.opacity = '.35';
+          clearTimeout(drag.lp); drag.on = true; ghost = document.createElement('div'); ghost.className = 'rvGhost'; ghost.textContent = drag.lbl; document.body.appendChild(ghost); ensureBin().classList.add('on'); lbin.classList.add('on'); drag.card.style.opacity = '.35';
         }
         ghost.style.transform = 'translate(' + (e.clientX - 40) + 'px,' + (e.clientY - 30) + 'px)'; bin.classList.toggle('hot', over(e)); lbin.classList.toggle('hot', overL(e)); e.preventDefault();
       }, { passive: false });
       document.addEventListener('click', function (e) {
         var h = e.target.closest && e.target.closest('[data-hold]'); if (!h) return; var w4 = window.__holdW; closeModal(); if (!w4) return;
-        if (h.getAttribute('data-hold') === 'list') { try { lstSheetOpen(w4.key); } catch (er) {} return; }
+        if (h.getAttribute('data-hold') === 'list') { try { lstSheetOpen(w4.key, window.__holdL); } catch (er) {} return; }
         try { trashSet(w4, true); sfx('coin'); toast('Mot mis à la poubelle : récupérable dans Réglages'); if (sess && sess.pool) sess.pool = trashOut(sess.pool); sess.answered = false; nextRound(); } catch (er) {}
       });
       document.addEventListener('pointerup', function (e) {
@@ -38811,7 +38811,7 @@ var PAR="";
           try { trashSet(w, true); sfx('coin'); toast('Mot mis à la poubelle : récupérable dans Réglages'); if (sess && sess.pool) sess.pool = trashOut(sess.pool); sess.answered = false; nextRound(); } catch (er) {}
           return;
         }
-        if (drag.on && overL(e)) { var w2 = drag.w; endDrag(); try { sfx('coin'); lstSheetOpen(w2.key); } catch (er2) {} return; }
+        if (drag.on && overL(e)) { var w2 = drag.w, lb2 = drag.lbl; endDrag(); try { sfx('coin'); lstSheetOpen(w2.key, lb2); } catch (er2) {} return; }
         endDrag();
       });
       document.addEventListener('pointercancel', endDrag);
