@@ -16151,7 +16151,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
     toast(S.romaji ? 'Romaji affiché sous les mots en kana.' : 'Romaji masqué.');
     try { if (sess && sess.q && $('stage') && sess.kind === 'round' && !sess.answered) { /* appliqué dès la question suivante */ } } catch (er) {}
   });
-  function romOn() { try { var c0 = sess && sess.live && sess.cfg && sess.cfg.rev; if (c0 && c0.dir === 'read' && c0.what !== 'kanji') return false; } catch (e) {} var v = S && S.romaji; return v === undefined || v === null ? (typeof curLv === 'function' && curLv() === 'L0') : !!v; }
+  function romOn() { try { var c0 = sess && sess.live && (sess.cfg && (sess.cfg.rev || sess.cfg)); if (c0 && xvAidsOff(c0)) return false; } catch (e) {} var v = S && S.romaji; return !!v; }
   function kanaOnly(t) { return /^[ぁ-ゟ゠-ヿー・\s]+$/.test(String(t || '')); }
   function romOf(t) { return toRomaji(String(t)).replace(/\s+/g, ' ').trim(); }
   function normRomaji(s) {
@@ -32579,7 +32579,8 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
   }
   function xvOpen() {
     if (!user || !S) return;
-    if (!S.rev) { S.rev = { mode: 'qcm', furi: 1, dir: 'jp2fr', what: 'vocab', src: 'cours' }; persist(); }
+    if (!S.rev) { S.rev = { mode: 'qcm', furi: 0, dir: 'jp2fr', what: 'vocab', src: 'cours' }; persist(); }
+    if (!S.aidMig1) { S.aidMig1 = 1; S.romaji = false; S.rev = Object.assign({}, S.rev, { furi: 0 }); persist(); }   // par défaut : aucune aide
     xvPick();                                        // d'abord choisir quoi étudier, puis on arrive directement dans l'exercice
   }
   function uiSimple() { try { return localStorage.getItem('kd_ui') !== 'full'; } catch (e) { return true; } }
@@ -32682,7 +32683,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
   var XW_H = 44;
   /* ce qui est possible / impossible selon les choix en cours (raison affichée quand c'est grisé) */
   function xvWhy(c) {
-    var kj = c.what === 'kanji', kana = c.src === 'kana', dir = c.dir, mode = c.mode, kt = c.kt[0];
+    var kj = c.what === 'kanji', kana = c.src === 'kana', dir = c.dir, mode = c.mode, kt = c.kt[0], ktL = c.kt.indexOf('lect') >= 0;
     return {
       dir: function (v) {
         if (kana) return '';
@@ -32698,7 +32699,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
         if (kana) return 'Inutile pour les kana.';
         if (mode === 'draw') return 'Inutile pour le tracé.';
         if (!kj && dir === 'read') return 'Ça donnerait la réponse : on te demande justement la lecture.';
-        if (kj && kt === 'lect') return 'Ça donnerait la réponse : on te demande les lectures.';
+        if (kj && ktL) return 'Ça donnerait la réponse : on te demande les lectures.';
         return '';
       }
     };
@@ -32708,7 +32709,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
     var d1 = kana ? ['Sens', [['jp2fr', 'Kana → romaji'], ['fr2jp', 'Romaji → kana']], c.dir === 'fr2jp' ? 'fr2jp' : 'jp2fr']
       : kj ? ['Kanji', [['sens', 'Le sens'], ['lect', 'Les lectures'], ['cle', 'Les clés']], c.kt[0]]
       : ['Sens', [['fr2jp', 'Français → Japonais'], ['jp2fr', 'Japonais → Français'], ['read', 'Lectures japonaises'], ['mix', 'Sens + lecture']], c.dir];
-    var rom = romOn(), fu = !!c.furi, ai = fu && rom ? 'both' : fu ? 'furi' : rom ? 'rom' : 'none';
+    var rom = !!(S && S.romaji), fu = !!c.furi, ai = fu && rom ? 'both' : fu ? 'furi' : rom ? 'rom' : 'none';
     if (W.aid(ai)) ai = 'none';
     var wrap = function (arr, f) { return arr.map(function (o) { return [o[0], o[1], f(o[0])]; }); };
     return [['dir', d1[0], wrap(d1[1], W.dir), d1[2]],
@@ -32769,6 +32770,13 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
     xvWheelNote(''); xvWheelRefresh();
     clearTimeout(XV.wt); XV.wt = setTimeout(function () { xvRebuild(); xvVerify(0); }, 120);
   }
+  /* contextes où une aide (romaji, furigana) donnerait la réponse ou ne sert à rien */
+  function xvAidsOff(c) {
+    if (!c) return false;
+    if (c.src === 'kana' || c.mode === 'draw') return true;
+    if (c.custom === 'kstudy' || c.what === 'kanji') return !!(c.kt && c.kt.indexOf('lect') >= 0);
+    return c.dir === 'read';
+  }
   function xvRebuild() {
     if (!xvLiveOn() || sess.kind === 'xvhome') return;
     try { XV.only = null; XV.onlyK = null; XV.onlyLbl = null; xvBuild(); }
@@ -32806,7 +32814,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
     if (!user || !S) return;
     if (!XV.daily) { XV.daily = 1; try { xvDaily(); } catch (e) {} }
     var c = revCfg(), kj = c.what === 'kanji', m = c.mode, pool, kp = null;
-    if (!!S.furiSess !== !!c.furi) revFuri(c.furi);
+    var fEff = !!c.furi && !xvAidsOff(c); if (!!S.furiSess !== fEff) revFuri(fEff);
     document.body.classList.toggle('xvnotimer', !c.timer);
     if (kj) { xvPrepKanji(c); kp = (XV.onlyK && XV.onlyK.length) ? XV.onlyK.slice() : kStudyPool('mix'); pool = kp; } else pool = XV.only || revPool(c);
     var combo = xvLiveOn() ? sess.combo : 0;
@@ -35945,7 +35953,7 @@ AIによる自動翻訳の精度は、この数年で飛躍的に高まった。
   });
 
   /* ===== v353 : installer l'application + mises à jour automatiques ===== */
-  var APP_V = 'v1250', pwaEv = null, pwaChecked = 0;
+  var APP_V = 'v1251', pwaEv = null, pwaChecked = 0;
   function pwaStandalone() { try { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (e) { return false; } }
   function pwaIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
   function pwaSync() { var b = document.querySelector('.pwalink'); if (b) b.hidden = pwaStandalone(); }
