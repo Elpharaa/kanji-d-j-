@@ -7598,7 +7598,10 @@ body.xvmode #vSession .mascot,body.xvmode #vSession #coach{display:none !importa
 .xvwi{padding:44px 0}
 .xvwo{height:44px;border-radius:8px;display:flex;align-items:center;justify-content:center;text-align:center;scroll-snap-align:center;font-size:.78rem;line-height:1.1;padding:0 6px;opacity:.6;font-weight:600;cursor:pointer}
 .xvwo.on{opacity:1;color:#c0392b;font-weight:800}
-body.xvmode.xvwopen #vSession{padding-top:392px}
+body.xvmode.xvwopen #vSession{padding-top:430px}
+.xvwo.dis{opacity:.28;text-decoration:line-through;cursor:not-allowed}
+.xvwn{margin:8px 0 0;font-size:.72rem;text-align:center;color:#6b5a2a;min-height:2.2em}
+.xvwn.bad{color:#c0392b;font-weight:700}
 .xvwf{display:flex;gap:8px;justify-content:center;margin-top:8px}
 .xvwf .btn{font-size:.78rem;padding:7px 10px;white-space:nowrap}
 </style>
@@ -32677,51 +32680,108 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
   });
   /* --- les 3 roues --- */
   var XW_H = 44;
+  /* ce qui est possible / impossible selon les choix en cours (raison affichée quand c'est grisé) */
+  function xvWhy(c) {
+    var kj = c.what === 'kanji', kana = c.src === 'kana', dir = c.dir, mode = c.mode, kt = c.kt[0];
+    return {
+      dir: function (v) {
+        if (kana) return '';
+        if (kj) return mode === 'draw' ? 'Le tracé travaille le kanji lui-même : pas de choix ici.' : (v === 'cle' && mode === 'type') ? 'Les clés se répondent en QCM.' : '';
+        return mode === 'draw' && (v === 'read' || v === 'mix') ? 'Pas possible avec le tracé : tu traces le mot, tu ne donnes pas sa lecture.' : '';
+      },
+      mode: function (v) {
+        if (kj) return v === 'type' && kt === 'cle' ? 'Les clés se répondent en QCM.' : '';
+        return v === 'draw' && !kana && (dir === 'read' || dir === 'mix') ? 'Pas de tracé avec les lectures : choisis d\'abord Français ou Japonais.' : '';
+      },
+      aid: function (v) {
+        if (v === 'none') return '';
+        if (kana) return 'Inutile pour les kana.';
+        if (mode === 'draw') return 'Inutile pour le tracé.';
+        if (!kj && dir === 'read') return 'Ça donnerait la réponse : on te demande justement la lecture.';
+        if (kj && kt === 'lect') return 'Ça donnerait la réponse : on te demande les lectures.';
+        return '';
+      }
+    };
+  }
   function xvWheelDefs() {
-    var c = revCfg(), kj = c.what === 'kanji', kana = c.src === 'kana';
+    var c = revCfg(), kj = c.what === 'kanji', kana = c.src === 'kana', W = xvWhy(c);
     var d1 = kana ? ['Sens', [['jp2fr', 'Kana → romaji'], ['fr2jp', 'Romaji → kana']], c.dir === 'fr2jp' ? 'fr2jp' : 'jp2fr']
       : kj ? ['Kanji', [['sens', 'Le sens'], ['lect', 'Les lectures'], ['cle', 'Les clés']], c.kt[0]]
       : ['Sens', [['fr2jp', 'Français → Japonais'], ['jp2fr', 'Japonais → Français'], ['read', 'Lectures japonaises'], ['mix', 'Sens + lecture']], c.dir];
     var rom = romOn(), fu = !!c.furi, ai = fu && rom ? 'both' : fu ? 'furi' : rom ? 'rom' : 'none';
-    return [['dir', d1[0], d1[1], d1[2]], ['mode', 'Exercice', [['qcm', 'QCM'], ['flash', 'Flashcard'], ['type', 'Clavier'], ['draw', 'Tracé']], c.mode], ['aid', 'Aides', [['none', 'Aucune'], ['furi', 'Furigana'], ['rom', 'Romaji'], ['both', 'Furigana + romaji']], ai]];
+    if (W.aid(ai)) ai = 'none';
+    var wrap = function (arr, f) { return arr.map(function (o) { return [o[0], o[1], f(o[0])]; }); };
+    return [['dir', d1[0], wrap(d1[1], W.dir), d1[2]],
+      ['mode', 'Exercice', wrap([['qcm', 'QCM'], ['flash', 'Flashcard'], ['type', 'Clavier'], ['draw', 'Tracé']], W.mode), c.mode],
+      ['aid', 'Aides', wrap([['none', 'Aucune'], ['furi', 'Furigana'], ['rom', 'Romaji'], ['both', 'Furigana + romaji']], W.aid), ai]];
   }
   function xvWheelHTML(d) {
     var ix = 0; d[2].forEach(function (o, j) { if (o[0] === d[3]) ix = j; });
-    return '<div class="xvwc"><small>' + d[1] + ' <u>⇅</u></small><button type="button" class="xvwa" data-xwa="' + d[0] + ':-1" aria-label="Option précédente">▲</button><div class="xvwb"><div class="xvwband" aria-hidden="true"></div><div class="xvw" data-xw="' + d[0] + '" data-ix="' + ix + '"><div class="xvwi">' + d[2].map(function (o, j) { return '<div class="xvwo' + (j === ix ? ' on' : '') + '" data-v="' + o[0] + '">' + o[1] + '</div>'; }).join('') + '</div></div></div><button type="button" class="xvwa" data-xwa="' + d[0] + ':1" aria-label="Option suivante">▼</button></div>';
+    return '<div class="xvwc"><small>' + d[1] + ' <u>⇅</u></small><button type="button" class="xvwa" data-xwa="' + d[0] + ':-1" aria-label="Option précédente">▲</button><div class="xvwb"><div class="xvwband" aria-hidden="true"></div><div class="xvw" data-xw="' + d[0] + '" data-ix="' + ix + '"><div class="xvwi">' + d[2].map(function (o, j) { return '<div class="xvwo' + (j === ix ? ' on' : '') + (o[2] ? ' dis' : '') + '" data-v="' + o[0] + '" data-why="' + esc(o[2] || '') + '">' + o[1] + '</div>'; }).join('') + '</div></div></div><button type="button" class="xvwa" data-xwa="' + d[0] + ':1" aria-label="Option suivante">▼</button></div>';
+  }
+  var XW_NOTE = 'Les options <b>grisées</b> ne sont pas possibles avec ton choix actuel : touche-les pour savoir pourquoi.';
+  function xvWheelNote(t) { var n = $('xvWn'); if (!n) return; n.innerHTML = t ? esc(t) : XW_NOTE; n.classList.toggle('bad', !!t); if (t) { clearTimeout(n._t); n._t = setTimeout(function () { xvWheelNote(''); }, 4000); } }
+  function xvWheelRefresh() {      // met à jour ce qui est grisé après chaque changement
+    var el = $('xvWh'); if (!el) return;
+    xvWheelDefs().forEach(function (d) {
+      var w = el.querySelector('.xvw[data-xw="' + d[0] + '"]'); if (!w) return;
+      var os = w.querySelectorAll('.xvwo'), cur = 0;
+      d[2].forEach(function (o, j) { if (o[0] === d[3]) cur = j; if (os[j]) { os[j].classList.toggle('dis', !!o[2]); os[j].setAttribute('data-why', o[2] || ''); } });
+      [].forEach.call(os, function (o, j) { o.classList.toggle('on', j === cur); });
+      if (+w.getAttribute('data-ix') !== cur) { w.setAttribute('data-ix', cur); w._lock = true; w.scrollTo({ top: cur * XW_H, behavior: 'smooth' }); clearTimeout(w._ul); w._ul = setTimeout(function () { w._lock = false; }, 450); }
+    });
+  }
+  function xvNormalize() {     // un ancien réglage impossible est remis d'équerre
+    var c = revCfg();
+    if (c.what !== 'kanji' && c.src !== 'kana' && c.mode === 'draw' && (c.dir === 'read' || c.dir === 'mix')) revSave({ dir: 'jp2fr' });
+    if (c.what === 'kanji' && c.kt[0] === 'cle' && c.mode === 'type') revSave({ mode: 'qcm' });
   }
   function xvWheelsClose() { document.body.classList.remove('xvwopen'); var w = $('xvWh'); if (w) w.remove(); var b = $('xvPerso'); if (b) b.classList.remove('on'); }
   function xvWheelsOpen() {
-    if (!xvLiveOn() || sess.kind === 'xvhome') return; xvWheelsClose();
+    if (!xvLiveOn() || sess.kind === 'xvhome') return; xvWheelsClose(); xvNormalize();
     var b = $('xvPerso'); if (b) b.classList.add('on'); document.body.classList.add('xvwopen');
     var ds = xvWheelDefs(), el = document.createElement('div'); el.id = 'xvWh'; el.className = 'xvwh';
-    el.innerHTML = '<p class="xvwh1">Touche une option, ou les flèches ▲ ▼ : la question change tout de suite.</p><div class="xvwg"><div class="xvwl">' + xvWheelHTML(ds[0]) + '</div>' + xvWheelHTML(ds[1]) + xvWheelHTML(ds[2]) + '</div><div class="xvwf"><button type="button" class="btn xvwsnd" data-xwb="snd">' + (aidPref('sp') ? '🔊 Son : oui' : '🔇 Son : non') + '</button><button type="button" class="btn" data-xv="sheet:more">⚙ Plus de réglages</button></div>';
-    $('vSession').appendChild(el);
+    el.innerHTML = '<p class="xvwh1">Touche une option ou les flèches ▲ ▼ : la question change tout de suite.</p><div class="xvwg"><div class="xvwl">' + xvWheelHTML(ds[0]) + '</div>' + xvWheelHTML(ds[1]) + xvWheelHTML(ds[2]) + '</div><p class="xvwn" id="xvWn"></p><div class="xvwf"><button type="button" class="btn xvwsnd" data-xwb="snd">' + (aidPref('sp') ? '🔊 Son : oui' : '🔇 Son : non') + '</button><button type="button" class="btn" data-xv="sheet:more">⚙ Plus de réglages</button></div>';
+    $('vSession').appendChild(el); xvWheelNote('');
     [].forEach.call(el.querySelectorAll('.xvw'), function (w) {
       var ix = +w.getAttribute('data-ix'); w._lock = true; w.scrollTop = ix * XW_H; setTimeout(function () { w._lock = false; }, 450);
       [].forEach.call(w.querySelectorAll('.xvwo'), function (o, n) { o.addEventListener('click', function () { xvWheelSet(w, n); }); });
       var t; w.addEventListener('scroll', function () {
         if (w._lock) return; clearTimeout(t);
-        t = setTimeout(function () { xvWheelSet(w, Math.round(w.scrollTop / XW_H), true); }, 160);
+        t = setTimeout(function () { xvWheelSet(w, Math.round(w.scrollTop / XW_H), true); }, 180);
       });
     });
   }
   function xvWheelSet(w, j, fromScroll) {
     var os = w.querySelectorAll('.xvwo'); j = Math.max(0, Math.min(os.length - 1, j));
-    if (!fromScroll) { w._lock = true; w.scrollTo({ top: j * XW_H, behavior: 'smooth' }); clearTimeout(w._ul); w._ul = setTimeout(function () { w._lock = false; }, 450); }
-    else w.scrollTo({ top: j * XW_H, behavior: 'smooth' });
-    if (j === +w.getAttribute('data-ix')) return;
+    var cur = +w.getAttribute('data-ix'), why = os[j].getAttribute('data-why');
+    var snap = function (to) { if (Math.abs(w.scrollTop - to * XW_H) > 2 || !fromScroll) { w._lock = true; w.scrollTo({ top: to * XW_H, behavior: 'smooth' }); clearTimeout(w._ul); w._ul = setTimeout(function () { w._lock = false; }, 450); } };
+    if (why) { snap(cur); xvWheelNote(why); return; }          // impossible : on explique et on revient
+    snap(j);
+    if (j === cur) return;
     w.setAttribute('data-ix', j); [].forEach.call(os, function (o, n) { o.classList.toggle('on', n === j); });
     var k = w.getAttribute('data-xw'), v = os[j].getAttribute('data-v');
     if (k === 'dir') { if (['sens', 'lect', 'cle'].indexOf(v) >= 0) revSave({ kt: [v] }); else revSave({ dir: v }); }
     else if (k === 'mode') revSave({ mode: v });
     else if (k === 'aid') { revSave({ furi: v === 'furi' || v === 'both' ? 1 : 0 }); S.romaji = v === 'rom' || v === 'both'; persist(); }
-    clearTimeout(XV.wt); XV.wt = setTimeout(function () { if (xvLiveOn() && sess.kind !== 'xvhome') xvBuild(); }, 250);
+    xvWheelNote(''); xvWheelRefresh();
+    clearTimeout(XV.wt); XV.wt = setTimeout(function () { if (!xvLiveOn() || sess.kind === 'xvhome') return; xvBuild(); xvVerify(0); }, 250);
+  }
+  function xvVerify(n) {            // filet de sécurité : ce qui est affiché doit correspondre à l'exercice choisi
+    setTimeout(function () {
+      try {
+        if (!xvLiveOn() || sess.kind === 'xvhome' || sess.kind === 'xvempty') return;
+        var c = revCfg(); if (c.what === 'kanji') return;
+        var st = $('stage'), m = c.mode, ok = m === 'qcm' ? !!st.querySelector('.choice') : m === 'type' ? !!st.querySelector('input') : m === 'draw' ? !!st.querySelector('canvas') : /Retourner|Réponse/.test(st.innerText) || !!st.querySelector('.xvflip');
+        if (!ok && !sess.answered && n < 2) { xvBuild(); xvVerify(n + 1); }
+      } catch (e) {}
+    }, 700);
   }
   document.addEventListener('click', function (e) {
     var t = e.target; if (!t.closest) return;
     if (t.closest('#xvPerso')) { if ($('xvWh')) xvWheelsClose(); else xvWheelsOpen(); return; }
     if (t.closest('#xvSubj')) { xvPick(); return; }
-    var ar = t.closest('[data-xwa]'); if (ar) { var pr = ar.getAttribute('data-xwa').split(':'), ww = document.querySelector('.xvw[data-xw="' + pr[0] + '"]'); if (ww) xvWheelSet(ww, +ww.getAttribute('data-ix') + +pr[1]); return; }
+    var ar = t.closest('[data-xwa]'); if (ar) { var pr = ar.getAttribute('data-xwa').split(':'), ww = document.querySelector('.xvw[data-xw="' + pr[0] + '"]'); if (ww) { var ox = ww.querySelectorAll('.xvwo'), ix = +ww.getAttribute('data-ix'), st = +pr[1], nx = ix + st; while (nx >= 0 && nx < ox.length && ox[nx].getAttribute('data-why')) nx += st; if (nx < 0 || nx >= ox.length) { xvWheelNote(ox[Math.max(0, Math.min(ox.length - 1, ix + st))].getAttribute('data-why') || 'C\'est déjà la dernière option.'); } else xvWheelSet(ww, nx); } return; }
     var sb = t.closest('[data-xwb]'); if (sb && S) { aidSet('sp', !aidPref('sp')); sb.textContent = aidPref('sp') ? '🔊 Son : oui' : '🔇 Son : non'; return; }
     if ($('xvWh') && !t.closest('#xvWh') && !t.closest('#appModal')) xvWheelsClose();
   });
@@ -35876,7 +35936,7 @@ AIによる自動翻訳の精度は、この数年で飛躍的に高まった。
   });
 
   /* ===== v353 : installer l'application + mises à jour automatiques ===== */
-  var APP_V = 'v1248', pwaEv = null, pwaChecked = 0;
+  var APP_V = 'v1249', pwaEv = null, pwaChecked = 0;
   function pwaStandalone() { try { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (e) { return false; } }
   function pwaIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
   function pwaSync() { var b = document.querySelector('.pwalink'); if (b) b.hidden = pwaStandalone(); }
