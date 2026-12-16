@@ -7582,21 +7582,23 @@ body.xvmode #vSession .mascot,body.xvmode #vSession #coach{display:none !importa
 .xvtop{position:fixed;top:8px;z-index:60;padding:8px 14px;border-radius:999px;background:#fff8ef;border:2px solid #d9b45a;color:#c0392b;font:inherit;font-weight:700;font-size:.9rem;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.12)}
 .xvtop.r{right:10px}.xvtop.l{left:10px}.xvtop.on{background:#c0392b;color:#fff;border-color:#c0392b}
 .xvtop[hidden]{display:none}
-.xvwh{position:fixed;top:54px;left:8px;right:8px;z-index:59;max-width:560px;margin:0 auto;padding:8px 8px 10px;border-radius:18px;background:rgba(255,248,239,.98);border:2px solid #d9b45a;box-shadow:0 6px 18px rgba(0,0,0,.2)}
+.xvwh{position:fixed;top:54px;left:8px;right:8px;z-index:59;max-width:560px;margin:0 auto;padding:12px 12px 14px;border-radius:18px;background:rgba(255,248,239,.98);border:2px solid #d9b45a;box-shadow:0 6px 18px rgba(0,0,0,.2)}
 .xvwh1{margin:0 0 6px;font-size:.74rem;text-align:center;color:#6b5a2a}
-.xvwg{display:grid;grid-template-columns:1.15fr 1fr 1fr;gap:6px}
+.xvwg{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:14px;margin-top:10px}
+.xvwa{border:0;background:none;color:#c0392b;font-size:1.05rem;line-height:1;padding:4px 0;width:100%;cursor:pointer}
+.xvwa:active{transform:scale(1.25)}
 .xvwl{display:contents}
 .xvwc{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0}
 .xvwc>small{font-size:.68rem;font-weight:800;color:#8a6d1e;text-transform:uppercase;letter-spacing:.04em}
 .xvwc>small u{text-decoration:none;color:#c0392b}
-.xvwb{position:relative;width:100%;height:132px}
+.xvwb{position:relative;width:100%;height:132px;border-radius:12px;background:rgba(0,0,0,.035)}
 .xvwband{position:absolute;left:0;right:0;top:44px;height:44px;border-radius:10px;background:rgba(192,57,43,.1);border:2px solid #c0392b;pointer-events:none;z-index:1}
-.xvw{width:100%;height:100%;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none;overscroll-behavior:contain;-webkit-mask-image:linear-gradient(transparent,#000 24%,#000 76%,transparent);mask-image:linear-gradient(transparent,#000 24%,#000 76%,transparent)}
+.xvw{width:100%;height:100%;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none;overscroll-behavior:contain;}
 .xvw::-webkit-scrollbar{display:none}
 .xvwi{padding:44px 0}
-.xvwo{height:44px;display:flex;align-items:center;justify-content:center;text-align:center;scroll-snap-align:center;font-size:.78rem;line-height:1.1;padding:0 6px;opacity:.5;font-weight:600;cursor:pointer}
+.xvwo{height:44px;border-radius:8px;display:flex;align-items:center;justify-content:center;text-align:center;scroll-snap-align:center;font-size:.78rem;line-height:1.1;padding:0 6px;opacity:.6;font-weight:600;cursor:pointer}
 .xvwo.on{opacity:1;color:#c0392b;font-weight:800}
-body.xvmode.xvwopen #vSession{padding-top:262px}
+body.xvmode.xvwopen #vSession{padding-top:392px}
 .xvwf{display:flex;gap:8px;justify-content:center;margin-top:8px}
 .xvwf .btn{font-size:.78rem;padding:7px 10px;white-space:nowrap}
 </style>
@@ -32685,35 +32687,41 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
   }
   function xvWheelHTML(d) {
     var ix = 0; d[2].forEach(function (o, j) { if (o[0] === d[3]) ix = j; });
-    return '<div class="xvwc"><small>' + d[1] + ' <u>⇅</u></small><div class="xvwb"><div class="xvwband" aria-hidden="true"></div><div class="xvw" data-xw="' + d[0] + '" data-ix="' + ix + '"><div class="xvwi">' + d[2].map(function (o, j) { return '<div class="xvwo' + (j === ix ? ' on' : '') + '" data-v="' + o[0] + '">' + o[1] + '</div>'; }).join('') + '</div></div></div></div>';
+    return '<div class="xvwc"><small>' + d[1] + ' <u>⇅</u></small><button type="button" class="xvwa" data-xwa="' + d[0] + ':-1" aria-label="Option précédente">▲</button><div class="xvwb"><div class="xvwband" aria-hidden="true"></div><div class="xvw" data-xw="' + d[0] + '" data-ix="' + ix + '"><div class="xvwi">' + d[2].map(function (o, j) { return '<div class="xvwo' + (j === ix ? ' on' : '') + '" data-v="' + o[0] + '">' + o[1] + '</div>'; }).join('') + '</div></div></div><button type="button" class="xvwa" data-xwa="' + d[0] + ':1" aria-label="Option suivante">▼</button></div>';
   }
   function xvWheelsClose() { document.body.classList.remove('xvwopen'); var w = $('xvWh'); if (w) w.remove(); var b = $('xvPerso'); if (b) b.classList.remove('on'); }
   function xvWheelsOpen() {
     if (!xvLiveOn() || sess.kind === 'xvhome') return; xvWheelsClose();
     var b = $('xvPerso'); if (b) b.classList.add('on'); document.body.classList.add('xvwopen');
     var ds = xvWheelDefs(), el = document.createElement('div'); el.id = 'xvWh'; el.className = 'xvwh';
-    el.innerHTML = '<p class="xvwh1">Fais défiler chaque roue (ou touche une ligne) : la question change tout de suite.</p><div class="xvwg"><div class="xvwl">' + xvWheelHTML(ds[0]) + '</div>' + xvWheelHTML(ds[1]) + xvWheelHTML(ds[2]) + '</div><div class="xvwf"><button type="button" class="btn xvwsnd" data-xwb="snd">' + (aidPref('sp') ? '🔊 Son : oui' : '🔇 Son : non') + '</button><button type="button" class="btn" data-xv="sheet:more">⚙ Plus de réglages</button></div>';
+    el.innerHTML = '<p class="xvwh1">Touche une option, ou les flèches ▲ ▼ : la question change tout de suite.</p><div class="xvwg"><div class="xvwl">' + xvWheelHTML(ds[0]) + '</div>' + xvWheelHTML(ds[1]) + xvWheelHTML(ds[2]) + '</div><div class="xvwf"><button type="button" class="btn xvwsnd" data-xwb="snd">' + (aidPref('sp') ? '🔊 Son : oui' : '🔇 Son : non') + '</button><button type="button" class="btn" data-xv="sheet:more">⚙ Plus de réglages</button></div>';
     $('vSession').appendChild(el);
     [].forEach.call(el.querySelectorAll('.xvw'), function (w) {
-      var ix = +w.getAttribute('data-ix'); w.scrollTop = ix * XW_H;
-      [].forEach.call(w.querySelectorAll('.xvwo'), function (o, n) { o.addEventListener('click', function () { w.scrollTo({ top: n * XW_H, behavior: 'smooth' }); }); });
-      var t; w.addEventListener('scroll', function () { clearTimeout(t); t = setTimeout(function () { xvWheelPick(w); }, 110); });
+      var ix = +w.getAttribute('data-ix'); w._lock = true; w.scrollTop = ix * XW_H; setTimeout(function () { w._lock = false; }, 450);
+      [].forEach.call(w.querySelectorAll('.xvwo'), function (o, n) { o.addEventListener('click', function () { xvWheelSet(w, n); }); });
+      var t; w.addEventListener('scroll', function () {
+        if (w._lock) return; clearTimeout(t);
+        t = setTimeout(function () { xvWheelSet(w, Math.round(w.scrollTop / XW_H), true); }, 160);
+      });
     });
   }
-  function xvWheelPick(w) {
-    var os = w.querySelectorAll('.xvwo'), j = Math.max(0, Math.min(os.length - 1, Math.round(w.scrollTop / XW_H)));
+  function xvWheelSet(w, j, fromScroll) {
+    var os = w.querySelectorAll('.xvwo'); j = Math.max(0, Math.min(os.length - 1, j));
+    if (!fromScroll) { w._lock = true; w.scrollTo({ top: j * XW_H, behavior: 'smooth' }); clearTimeout(w._ul); w._ul = setTimeout(function () { w._lock = false; }, 450); }
+    else w.scrollTo({ top: j * XW_H, behavior: 'smooth' });
     if (j === +w.getAttribute('data-ix')) return;
     w.setAttribute('data-ix', j); [].forEach.call(os, function (o, n) { o.classList.toggle('on', n === j); });
     var k = w.getAttribute('data-xw'), v = os[j].getAttribute('data-v');
     if (k === 'dir') { if (['sens', 'lect', 'cle'].indexOf(v) >= 0) revSave({ kt: [v] }); else revSave({ dir: v }); }
     else if (k === 'mode') revSave({ mode: v });
     else if (k === 'aid') { revSave({ furi: v === 'furi' || v === 'both' ? 1 : 0 }); S.romaji = v === 'rom' || v === 'both'; persist(); }
-    clearTimeout(XV.wt); XV.wt = setTimeout(function () { if (xvLiveOn() && sess.kind !== 'xvhome') xvBuild(); }, 300);
+    clearTimeout(XV.wt); XV.wt = setTimeout(function () { if (xvLiveOn() && sess.kind !== 'xvhome') xvBuild(); }, 250);
   }
   document.addEventListener('click', function (e) {
     var t = e.target; if (!t.closest) return;
     if (t.closest('#xvPerso')) { if ($('xvWh')) xvWheelsClose(); else xvWheelsOpen(); return; }
     if (t.closest('#xvSubj')) { xvPick(); return; }
+    var ar = t.closest('[data-xwa]'); if (ar) { var pr = ar.getAttribute('data-xwa').split(':'), ww = document.querySelector('.xvw[data-xw="' + pr[0] + '"]'); if (ww) xvWheelSet(ww, +ww.getAttribute('data-ix') + +pr[1]); return; }
     var sb = t.closest('[data-xwb]'); if (sb && S) { aidSet('sp', !aidPref('sp')); sb.textContent = aidPref('sp') ? '🔊 Son : oui' : '🔇 Son : non'; return; }
     if ($('xvWh') && !t.closest('#xvWh') && !t.closest('#appModal')) xvWheelsClose();
   });
@@ -35868,7 +35876,7 @@ AIによる自動翻訳の精度は、この数年で飛躍的に高まった。
   });
 
   /* ===== v353 : installer l'application + mises à jour automatiques ===== */
-  var APP_V = 'v1246', pwaEv = null, pwaChecked = 0;
+  var APP_V = 'v1247', pwaEv = null, pwaChecked = 0;
   function pwaStandalone() { try { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (e) { return false; } }
   function pwaIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
   function pwaSync() { var b = document.querySelector('.pwalink'); if (b) b.hidden = pwaStandalone(); }
