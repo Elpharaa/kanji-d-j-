@@ -16307,7 +16307,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
   function reqPick() {
     if (!sess || !sess.req || !sess.req.length) return null;
     var now = Date.now();
-    for (var i = 0; i < sess.req.length; i++) if (sess.req[i].t <= now && sess.req[i].w.key !== sess.prev) return sess.req.splice(i, 1)[0].w;
+    for (var i = 0; i < sess.req.length; i++) { var rw0 = sess.req[i].w; if (rw0 && rw0.mot && S.trash && S.trash[rw0.mot]) { sess.req.splice(i--, 1); continue; } if (sess.req[i].t <= now && rw0.key !== sess.prev) return sess.req.splice(i, 1)[0].w; }
     return null;
   }
   function reqAdd(w) {
@@ -17334,6 +17334,11 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
   function trashSet(w, on) {
     if (!w || !w.mot) return; S.trash = S.trash || {};
     if (on) S.trash[w.mot] = { l: w.lecture || '', s: String(w.sens || '').slice(0, 60), t: Date.now() }; else delete S.trash[w.mot];
+    if (on) { try {      // un mot jeté ne doit plus revenir : ni « à revoir dans 2 min », ni liste d'erreurs, ni pool en cours
+      var nt = function (x) { return !(x && x.mot === w.mot); };
+      if (sess) { if (sess.req) sess.req = sess.req.filter(function (r) { return nt(r.w); }); if (sess.pool) sess.pool = sess.pool.filter(nt); if (sess.forceW && !nt(sess.forceW)) sess.forceW = null; }
+      if (typeof XV !== 'undefined' && XV) { if (XV.only) XV.only = XV.only.filter(nt); if (XV.miss) XV.miss = XV.miss.filter(nt); }
+    } catch (e0) {} }
     persist(); try { if (typeof renderBadges === 'function') renderBadges(); } catch (e) {}
   }
   var TRASH_SVG = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px;margin-right:4px"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg>';
@@ -32021,7 +32026,8 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
     q.miss = w.mot + ' = ' + w.disp;
     return q;
   }
-  function revPool(c) {
+  function revPool(c) { return trashOut(revPool0(c)); }
+  function revPool0(c) {
     if (c.src === 'kana') return revKanaPool(c.kn, c.kx);
     if (c.src === 'due') return dueWords(false, c.dir === 'fr2jp' || c.mode === 'draw', c.mode === 'draw');
     if (c.src === 'list') return revReadF(c, lstPool(c.lid));
@@ -32554,7 +32560,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
   }
   function xvMixPool() {                           // session du jour : à revoir + fragiles + quelques nouveaux
     var seen = {}, out = [];
-    function add(w) { if (w && w.key && !seen[w.key] && !w.kana) { seen[w.key] = 1; out.push(w); } }
+    function add(w) { if (w && w.key && !seen[w.key] && !w.kana && !(w.mot && S.trash && S.trash[w.mot])) { seen[w.key] = 1; out.push(w); } }
     dueWords(false).slice(0, 12).forEach(add);
     xvWeakList().slice(0, 5).forEach(function (e) { add(e.w); });
     var fresh = 0; S.stats = S.stats || {}; S.srs = S.srs || {};
@@ -32782,7 +32788,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
   }
   function xvRebuild() {
     if (!xvLiveOn() || sess.kind === 'xvhome') return;
-    try { XV.only = null; XV.onlyK = null; XV.onlyLbl = null; xvBuild(); }
+    try { xvBuild(); }
     catch (e) { try { xvWheelNote('Petit souci (' + String(e && e.message).slice(0, 60) + ') : réessaie.'); } catch (x) {} }
   }
   function xvVerify(n) {            // filet de sécurité : ce qui est affiché doit correspondre à l'exercice choisi
@@ -35956,7 +35962,7 @@ AIによる自動翻訳の精度は、この数年で飛躍的に高まった。
   });
 
   /* ===== v353 : installer l'application + mises à jour automatiques ===== */
-  var APP_V = 'v1253', pwaEv = null, pwaChecked = 0;
+  var APP_V = 'v1254', pwaEv = null, pwaChecked = 0;
   function pwaStandalone() { try { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (e) { return false; } }
   function pwaIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
   function pwaSync() { var b = document.querySelector('.pwalink'); if (b) b.hidden = pwaStandalone(); }
