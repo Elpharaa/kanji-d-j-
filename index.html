@@ -32300,7 +32300,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
       if (mcq) { q.fmt = 'mcq'; q.correct = w.mot; q.options = takeOptions(w.mot, [fakes(w), shuffle(trapWords(w, 8)).map(function (x) { return x.mot; })]); q.type = 'ortho'; q.big = (sent && sent.fr) ? sent.fr : w.sens; if (sent && sent.fr) { q.bigHTML = frMark(sent.fr, w.sens) || undefined; q.sub = ''; q.subHTML = undefined; q.card = sent.full + ' · ' + q.card; q.prompt = sentPrompt(w, sent); } }
       if (!(sent && sent.fr)) { var rg = regHint(w); if (rg) q.big = String(q.big) + ' (' + rg + ')'; }
     } else {
-      q = buildQ(w, c.dir === 'read' ? 'lecture' : (c.dir === 'mix' && Math.random() < 0.5) ? 'lecture' : 'sens', mcq ? 'mcq' : 'input');
+      q = buildQ(w, c.dir === 'read' ? 'lecture' : (c.dir === 'mix' && hasKanji(w.mot) && Math.random() < 0.5) ? 'lecture' : 'sens', mcq ? 'mcq' : 'input');
       if (sent) {
         q.sentJa = sent.full; q.sentFr = sent.fr || '';
         q.big = sent.full; q.bigCls = ' sent'; q.bigHTML = aidMark(sent.full, w.mot);
@@ -32742,7 +32742,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
     if (kj) { xvPrepKanji(c); kp = (XV.onlyK && XV.onlyK.length) ? XV.onlyK.slice() : kStudyPool('mix'); pool = kp; } else pool = XV.only || revPool(c);
     var combo = xvLiveOn() ? sess.combo : 0;
     cleanupSession();
-    if (m === 'draw' && !kj && c.src !== 'kana' && pool) pool = pool.filter(function (w) { return hasKanji(w.mot); });   // on ne trace que les mots qui ont des kanji (les kana ont leur source)
+    if ((m === 'draw' || c.dir === 'read') && !kj && c.src !== 'kana' && pool) pool = pool.filter(function (w) { return hasKanji(w.mot); });   // « lectures » : seulement les mots qui ont des kanji   // on ne trace que les mots qui ont des kanji (les kana ont leur source)
     XV.poolSel = (pool || []).map(function (x) { return kj ? { key: 'kj:' + x.k, jp: x.k } : { key: x.key, jp: x.mot }; });
     XV.poolDir = xvDir(c);
     if (!kj && pool && S.mastered) { var left = pool.filter(function (x) { return !mastManual(x.mot, XV.poolDir); }); if (!left.length && pool.length) { xvAllDone(c); return; } pool = left; }
@@ -32777,7 +32777,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
     var di = xvDueInfo(), nx = di.next ? 'Prochaine révision dans ' + fsDur(di.next - Date.now()) + '.' : 'Réponds à quelques questions : tes mots reviendront ici au bon moment.';
     $('stage').innerHTML = c.src === 'due'
       ? '<div class="result"><div class="sprbig win" aria-hidden="true">札</div><h3>Rien à revoir pour l\'instant</h3><p>Bravo ! ' + nx + '</p><div class="row" style="flex-wrap:wrap;justify-content:center"><button class="btn primary" type="button" data-xv="fresh">Réviser du nouveau</button><button class="btn" type="button" data-xv="sheet:content">Choisir le contenu</button></div></div>'
-      : '<div class="result"><div class="sprbig win" aria-hidden="true">札</div><h3>Aucun contenu dans cette sélection</h3><p>' + (c.mode === 'draw' ? 'Le tracé sert aux mots qui ont des <b>kanji</b>. Pour t\'entraîner sur les kana, choisis la source Kana.' : 'Choisis un autre semestre, une autre semaine ou un autre niveau.') + '</p><button class="btn primary" type="button" data-xv="sheet:content">Choisir le contenu</button></div>';
+      : '<div class="result"><div class="sprbig win" aria-hidden="true">札</div><h3>Aucun contenu dans cette sélection</h3><p>' + (c.mode === 'draw' || c.dir === 'read' ? 'Ce mode sert aux mots qui ont des <b>kanji</b>. Pour t\'entraîner sur les kana, choisis la source Kana.' : 'Choisis un autre semestre, une autre semaine ou un autre niveau.') + '</p><button class="btn primary" type="button" data-xv="sheet:content">Choisir le contenu</button></div>';
     xvBarSync();
   }
   /* série de bonnes réponses : le cadre de la question s'illumine (or → vermillon) et libère des braises ; l'effet s'intensifie avec la série */
@@ -32862,7 +32862,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
       if (shown && !spoke) { spoke = true; autoSay(q, 'valid'); }
       if (card) {
         card.classList.add('xvflip'); card.setAttribute('role', 'button'); card.setAttribute('aria-label', 'Retourner la carte');
-        card.innerHTML = shown ? '<p class="prompt">Réponse</p><div class="kanji sm">' + esc(q.correct) + '</div>' + (q.card && String(q.card).indexOf(q.correct) < 0 ? '<p class="sub">' + esc(q.card) + '</p>' : '') : front;
+        card.innerHTML = shown ? '<p class="prompt">Réponse</p><div class="kanji sm">' + esc(q.correct) + '</div>' + (function () { var sb = q.card ? String(q.card).split(' · ').filter(function (x) { return x && String(q.correct).indexOf(x) < 0; }).join(' · ') : ''; return sb ? '<p class="sub">' + esc(sb) + '</p>' : ''; })() : front;
       }
       box.innerHTML = shown
         ? '<p class="xvgq">Quand la revoir ?</p><div class="xvgr">' + FS_LADDER.slice(1).map(function (L, i) { var n = i + 1; return '<button type="button" class="btn xvg' + (n === sug ? ' sug' : '') + '" data-lv="' + n + '"><b>' + L.label + '</b></button>'; }).join('') + '</div><button class="btn" type="button" id="xvFlip">↺ Retourner la carte</button>'
@@ -35876,7 +35876,7 @@ AIによる自動翻訳の精度は、この数年で飛躍的に高まった。
   });
 
   /* ===== v353 : installer l'application + mises à jour automatiques ===== */
-  var APP_V = 'v1247', pwaEv = null, pwaChecked = 0;
+  var APP_V = 'v1248', pwaEv = null, pwaChecked = 0;
   function pwaStandalone() { try { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (e) { return false; } }
   function pwaIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
   function pwaSync() { var b = document.querySelector('.pwalink'); if (b) b.hidden = pwaStandalone(); }
