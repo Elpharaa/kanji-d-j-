@@ -7677,7 +7677,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
       </div>
       <p id="authIntro"></p>
       <form class="form" id="authForm">
-        <label class="f" for="authUser">Nom d'utilisateur<input type="text" id="authUser" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="16"></label>
+        <label class="f" for="authUser">Nom d'utilisateur<input type="text" id="authUser" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="80" inputmode="email"></label>
         <label class="f" for="authPass">Mot de passe<input type="password" id="authPass" autocomplete="current-password"></label>
         <div id="authAvatarWrap" hidden>
           <span class="lbl">Photo de profil</span>
@@ -14743,9 +14743,10 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
         });
       },
       signIn: function (name, pass) {
-        return emailFor(name).then(function (email) { return sb.auth.signInWithPassword({ email: email, password: pass }); }).then(function (r) {
-          if (r.error) throw new Error('Nom d\'utilisateur ou mot de passe incorrect.');
-          return profile(r.data.user.id);
+        var mail = /@/.test(name);
+        return (mail ? Promise.resolve(name.toLowerCase()) : emailFor(name)).then(function (email) { return sb.auth.signInWithPassword({ email: email, password: pass }); }).then(function (r) {
+          if (r.error) throw new Error(mail ? 'Adresse mail ou mot de passe incorrect.' : 'Nom d\'utilisateur ou mot de passe incorrect.');
+          return profile(r.data.user.id).catch(function () { sb.auth.signOut(); throw new Error('Cette adresse n\'a pas de compte Kanji Dōjō : inscris-toi avec un nom d\'utilisateur.'); });
         });
       },
       signOut: function () { return sb.auth.signOut(); },
@@ -27625,7 +27626,9 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
   $('authForm').onsubmit = function (e) {
     e.preventDefault();
     var name = $('authUser').value.trim(), pass = $('authPass').value, mode = authMode;
-    if (!NAME_RE.test(name)) { authError('Le nom doit faire 2 à 16 caractères : lettres, chiffres, _ ou -.'); return; }
+    var isMail = mode !== 'signup' && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(name);      // connexion possible avec une adresse mail complète
+    if (mode === 'signup' && /@/.test(name)) { authError('Pour t\'inscrire, choisis un nom d\'utilisateur (pas une adresse mail).'); return; }
+    if (!isMail && !NAME_RE.test(name)) { authError('Le nom doit faire 2 à 16 caractères : lettres, chiffres, _ ou -.'); return; }
     if (!pass) { authError('Entre ton mot de passe.'); return; }
     if (mode === 'signup' && pass.length < 6) { authError('Choisis un mot de passe d\'au moins 6 caractères.'); return; }
     $('authMsg').hidden = true; $('authSubmit').disabled = true;
@@ -35962,7 +35965,7 @@ AIによる自動翻訳の精度は、この数年で飛躍的に高まった。
   });
 
   /* ===== v353 : installer l'application + mises à jour automatiques ===== */
-  var APP_V = 'v1254', pwaEv = null, pwaChecked = 0;
+  var APP_V = 'v1255', pwaEv = null, pwaChecked = 0;
   function pwaStandalone() { try { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (e) { return false; } }
   function pwaIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
   function pwaSync() { var b = document.querySelector('.pwalink'); if (b) b.hidden = pwaStandalone(); }
