@@ -41,29 +41,35 @@ function ficheText(f: any): string {
 }
 
 async function gemini(model: string, system: string, turns: { role: string; text: string }[]) {
-  const key = Deno.env.get("GEMINI_API_KEY"); if (!key) throw { skip: true };
-  const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", "x-goog-api-key": key },
-    body: JSON.stringify({
-      systemInstruction: { parts: [{ text: system }] },
-      contents: turns.map((t) => ({ role: t.role === "assistant" ? "model" : "user", parts: [{ text: t.text }] })),
-      generationConfig: { temperature: 0.4, maxOutputTokens: 700 },
-    }),
+  const raw = Deno.env.get("GEMINI_API_KEY"); if (!raw) throw { skip: true };
+  const key = raw.trim().replace(/^["']|["']$/g, "");   // espaces, retours à la ligne ou guillemets collés par erreur
+  const body = JSON.stringify({
+    systemInstruction: { parts: [{ text: system }] },
+    contents: turns.map((t) => ({ role: t.role === "assistant" ? "model" : "user", parts: [{ text: t.text }] })),
+    generationConfig: { temperature: 0.4, maxOutputTokens: 700 },
   });
-  if (!r.ok) throw { status: r.status, body: (await r.text()).slice(0, 200) };
-  const d = await r.json();
-  const t = d?.candidates?.[0]?.content?.parts?.map((p: any) => p.text || "").join("").trim();
-  if (!t) throw { status: 502, body: "vide" };
-  return t;
+  // Les clés « AIza… » passent par l'API Gemini ; les clés « AQ.… » (Google Cloud) par l'API Vertex express.
+  const urls = key.startsWith("AQ.")
+    ? [`https://aiplatform.googleapis.com/v1/publishers/google/models/${model}:generateContent`, `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`]
+    : [`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`];
+  let err: any = null;
+  for (const u of urls) {
+    const r = await fetch(u, { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": key }, body });
+    if (!r.ok) { err = { status: r.status, host: new URL(u).host, keyLen: key.length, keyPre: key.slice(0, 3), body: (await r.text()).slice(0, 160) }; continue; }
+    const d = await r.json();
+    const t = d?.candidates?.[0]?.content?.parts?.map((p: any) => p.text || "").join("").trim();
+    if (t) return t;
+    err = { status: 502, body: "vide" };
+  }
+  throw err;
 }
-async function openaiLike(url: string, keyName: string, model: string, system: string, turns: { role: string; text: string }[]) {
+async function openaiLike(url: string, keyName: string, model: string, system: string, turns: { role: string; text: string }[], extra: Record<string, unknown> = {}) {
   const key = Deno.env.get(keyName); if (!key) throw { skip: true };
   const r = await fetch(url, {
     method: "POST",
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
     body: JSON.stringify({
-      model, temperature: 0.4, max_tokens: 700,
+      model, temperature: 0.4, ...(extra.max_completion_tokens ? {} : { max_tokens: 700 }), ...extra,
       messages: [{ role: "system", content: system }, ...turns.map((t) => ({ role: t.role, content: t.text }))],
     }),
   });
@@ -106,7 +112,8 @@ Deno.serve(async (req) => {
     () => gemini("gemini-2.5-flash", system, turns),
     () => gemini("gemini-2.5-flash-lite", system, turns),
     () => openaiLike("https://api.mistral.ai/v1/chat/completions", "MISTRAL_API_KEY", "mistral-small-latest", system, turns),
-    () => openaiLike("https://api.groq.com/openai/v1/chat/completions", "GROQ_API_KEY", "llama-3.3-70b-versatile", system, turns),
+    () => openaiLike("https://api.groq.com/openai/v1/chat/completions", "GROQ_API_KEY", "openai/gpt-oss-120b", system, turns, { reasoning_effort: "low", max_completion_tokens: 1500 }),
+    () => openaiLike("https://api.groq.com/openai/v1/chat/completions", "GROQ_API_KEY", "openai/gpt-oss-20b", system, turns, { reasoning_effort: "low", max_completion_tokens: 1500 }),
   ];
   let last: any = null;
   for (const run of chain) {
