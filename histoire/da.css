@@ -1163,3 +1163,77 @@ html body .htile.jd i { color: var(--torii) !important; }
 html body .hintro b, html body .htile b, html body .hsearch { color: var(--fg) !important; }
 html body .hintro span, html body .htile small { color: var(--muted) !important; }
 html body .hbtn { border: 1px solid var(--line-2) !important; background: var(--surface) !important; color: var(--fg) !important; }
+
+/* — v1263 : icônes, sensei, décors discrets, micro-interactions — */
+html body .kdm svg.kdi { width: 22px; height: 22px; display: block; overflow: visible; }
+html body .kdd .kdm { display: grid; place-items: center; }
+html body .hqt i { overflow: hidden; display: grid; place-items: center; }
+html body .hqt i svg.kdi { width: 24px; height: 24px; }
+html body .hqt[data-hq="ai"] i { background: transparent !important; }
+html body .hqt i svg.sensei { width: 100%; height: 100%; display: block; }
+html body .chh .chseal { background: transparent !important; width: 2.8rem; height: 2.8rem; padding: 0; overflow: visible; }
+html body .chh .chseal svg.sensei { width: 100%; height: 100%; display: block; }
+html body .chsn { margin-left: auto; display: inline-flex; opacity: .95; }
+html body .chsn svg.sensei { width: 30px; height: 30px; }
+html body .chact { align-items: center; }
+html body .chwait { display: inline-flex; align-items: center; gap: 8px; }
+html body svg.chwsn { width: 32px; height: 32px; flex: none; animation: jmBob 1.7s ease-in-out infinite; transform-origin: 50% 90%; }
+html body svg.chwsn .sbrow { animation: jmBrow 1.7s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+svg.sensei .sblink { animation: jmBlink 5.5s infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes jmBob { 0%,100% { transform: rotate(-4deg) } 50% { transform: rotate(4deg) translateY(-1px) } }
+@keyframes jmBrow { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-1.6px) } }
+@keyframes jmBlink { 0%,94%,100% { transform: scaleY(1) } 97% { transform: scaleY(.1) } }
+/* icônes du dock : un petit geste propre à chacune quand on les sélectionne */
+html body .kdd.on[data-k="set"] .kdm svg, html body .kdd[data-k="set"]:active .kdm svg { animation: jmSpin .7s cubic-bezier(.3,1.3,.5,1); }
+html body .kdd.on[data-k="dico"] .kdm svg { animation: jmBook .55s ease-out; transform-origin: 50% 80%; }
+html body .kdd.on[data-k="hist"] .kdm svg { animation: jmKat .6s cubic-bezier(.3,1.4,.5,1); transform-origin: 15% 85%; }
+html body .kdd.on[data-k="geo"] .kdm svg { animation: jmHop .55s cubic-bezier(.3,1.5,.5,1); }
+html body .kdd.on[data-k="hub"] .kdm svg { animation: jmHop .5s cubic-bezier(.3,1.5,.5,1); }
+@media (hover: hover) {
+  html body .kdd[data-k="set"]:hover .kdm svg { animation: jmSpin .7s cubic-bezier(.3,1.3,.5,1); }
+  html body .kdd[data-k="dico"]:hover .kdm svg { animation: jmBook .55s ease-out; }
+  html body .kdd[data-k="hist"]:hover .kdm svg { animation: jmKat .6s cubic-bezier(.3,1.4,.5,1); }
+  html body .kdd[data-k="geo"]:hover .kdm svg, html body .kdd[data-k="hub"]:hover .kdm svg { animation: jmHop .5s cubic-bezier(.3,1.5,.5,1); }
+  html body .hqt:hover, html body .hubli:hover, html body .htile:hover { transform: translateY(-2px); box-shadow: var(--sh2) !important; }
+  html body .hqt:hover i svg.kdi { animation: jmHop .5s ease-out; }
+}
+html body .hqt, html body .hubli, html body .htile { transition: transform .2s var(--ease), box-shadow .2s var(--ease), border-color .2s; }
+html body .hqt:active, html body .hubli:active, html body .htile:active, html body .hubgo:active, html body .kdd:active, html body .chib:active { transform: scale(.96); }
+@keyframes jmSpin { 0% { transform: rotate(0) } 100% { transform: rotate(120deg) } }
+@keyframes jmBook { 0% { transform: scaleX(.8) } 60% { transform: scaleX(1.08) } 100% { transform: scaleX(1) } }
+@keyframes jmKat { 0% { transform: rotate(-22deg) } 60% { transform: rotate(6deg) } 100% { transform: rotate(0) } }
+@keyframes jmHop { 0% { transform: translateY(0) } 40% { transform: translateY(-4px) scale(1.08) } 100% { transform: translateY(0) } }
+/* favori : l'étoile s'ouvre et un anneau s'élargit */
+html body .chib { position: relative; }
+html body .chib.pop svg { animation: jmStar .65s cubic-bezier(.2,1.6,.4,1); }
+html body .chib.pop::after { content: ""; position: absolute; inset: -3px; border-radius: 50%; border: 2px solid var(--accent); opacity: 0; animation: jmRing .55s ease-out; pointer-events: none; }
+html body .chib.ok svg { animation: jmStar .5s cubic-bezier(.2,1.6,.4,1); color: var(--accent); }
+@keyframes jmStar { 0% { transform: scale(.6) rotate(-40deg) } 55% { transform: scale(1.5) rotate(20deg) } 100% { transform: scale(1) rotate(0) } }
+@keyframes jmRing { 0% { transform: scale(.5); opacity: .7 } 100% { transform: scale(1.9); opacity: 0 } }
+/* apparition échelonnée de l'accueil et du dock */
+html body #vHub > * { animation: jmIn .42s var(--ease) both; }
+html body #vHub > *:nth-child(2) { animation-delay: .04s } html body #vHub > *:nth-child(3) { animation-delay: .08s }
+html body #vHub > *:nth-child(4) { animation-delay: .12s } html body #vHub > *:nth-child(5) { animation-delay: .16s }
+html body #vHub > *:nth-child(6) { animation-delay: .2s } html body #vHub > *:nth-child(7) { animation-delay: .24s }
+/* ───── décors très discrets (5 emplacements) ───── */
+html body #vHub { position: relative; isolation: isolate; }
+html body #vHub::after { content: ""; position: absolute; top: -6px; right: 0; width: 74px; height: 176px; z-index: -1; pointer-events: none; opacity: .11; transform-origin: 100% 100%; animation: jmSway 9s ease-in-out infinite alternate;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 70 170'%3E%3Cg fill='none' stroke='%235b7a45' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M30 170V6M34 52h-8M34 98h-8M34 140h-8'/%3E%3Cpath d='M54 170V52M58 92h-8M58 132h-8'/%3E%3C/g%3E%3Cg fill='%235b7a45'%3E%3Cpath d='M30 52c-9-2-18-8-22-18 10 0 19 6 22 18z'/%3E%3Cpath d='M30 52c8-4 16-4 24-1-6 6-15 8-24 1z'/%3E%3Cpath d='M30 98c-8 0-16-4-20-12 9-2 17 2 20 12z'/%3E%3Cpath d='M54 92c8-3 13-8 15-15-8 1-14 6-15 15z'/%3E%3Cpath d='M30 22c6-6 14-8 22-6-5 6-13 8-22 6z'/%3E%3C/g%3E%3C/svg%3E") no-repeat right top / contain; }
+html body #vHub::before { content: ""; position: fixed; left: 0; right: 0; bottom: 74px; height: 64px; z-index: -1; pointer-events: none; opacity: .09; overflow: hidden;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 20'%3E%3Cg fill='none' stroke='%235b7a45' stroke-width='1'%3E%3Ccircle cx='0' cy='20' r='9'/%3E%3Ccircle cx='0' cy='20' r='6'/%3E%3Ccircle cx='0' cy='20' r='3'/%3E%3Ccircle cx='20' cy='20' r='9'/%3E%3Ccircle cx='20' cy='20' r='6'/%3E%3Ccircle cx='20' cy='20' r='3'/%3E%3Ccircle cx='40' cy='20' r='9'/%3E%3Ccircle cx='40' cy='20' r='6'/%3E%3Ccircle cx='40' cy='20' r='3'/%3E%3Ccircle cx='10' cy='10' r='9'/%3E%3Ccircle cx='10' cy='10' r='6'/%3E%3Ccircle cx='10' cy='10' r='3'/%3E%3Ccircle cx='30' cy='10' r='9'/%3E%3Ccircle cx='30' cy='10' r='6'/%3E%3Ccircle cx='30' cy='10' r='3'/%3E%3C/g%3E%3C/svg%3E") repeat-x 0 100% / 40px 20px;
+  -webkit-mask-image: linear-gradient(to top, #000, transparent); mask-image: linear-gradient(to top, #000, transparent); }
+html body .kdfact { position: relative; overflow: hidden; }
+html body .kdfact::after { content: ""; position: absolute; right: 8px; bottom: 4px; width: 84px; height: 46px; opacity: .13; pointer-events: none; transform-origin: 0 100%; animation: jmSway 8s ease-in-out infinite alternate;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 90 50'%3E%3Cg fill='%235b7a45'%3E%3Cpath d='M2 48C20 40 40 30 52 8c4 14-4 30-50 40z'/%3E%3Cpath d='M20 46c18-2 34-10 48-24 0 16-14 28-48 24z'/%3E%3Cpath d='M40 48c14 0 28-6 46-18-4 14-18 22-46 18z'/%3E%3C/g%3E%3C/svg%3E") no-repeat right bottom / contain; }
+html body .chhello { position: relative; }
+html body .chhello::after { content: ""; position: absolute; right: 0; top: -6px; width: 56px; height: 96px; opacity: .11; pointer-events: none; transform-origin: 100% 0; animation: jmSway 10s ease-in-out infinite alternate;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 50 100'%3E%3Cg fill='none' stroke='%235b7a45' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M44 0V100M44 40h-6M44 76h-6'/%3E%3C/g%3E%3Cg fill='%235b7a45'%3E%3Cpath d='M44 40c-8-2-16-8-20-17 9 0 17 6 20 17z'/%3E%3Cpath d='M44 76c-10-1-20-6-24-16 11-1 20 4 24 16z'/%3E%3Cpath d='M44 22c-4-6-4-14 0-20 5 6 5 14 0 20z'/%3E%3C/g%3E%3C/svg%3E") no-repeat right top / contain; }
+@keyframes jmSway { from { transform: rotate(-1.3deg) } to { transform: rotate(1.3deg) } }
+@media (prefers-reduced-motion: reduce) {
+  html body #vHub::after, html body .kdfact::after, html body .chhello::after, svg.chwsn, svg.chwsn .sbrow, svg.sensei .sblink { animation: none !important; }
+}
+@media (max-width: 380px) { html body #vHub::after { opacity: .08; width: 60px; } }
+html.kbopen body #vHub::before { display: none; }
+html body .hintro { position: relative; }
+html body .hintro::after { content: ""; position: absolute; right: 6px; top: 2px; width: 46px; height: 46px; opacity: .16; pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cg fill='%235b7a45'%3E%3Cellipse cx='24' cy='40' rx='18' ry='6'/%3E%3Cellipse cx='24' cy='28' rx='12' ry='5.5'/%3E%3Cellipse cx='24' cy='17' rx='7' ry='4.6'/%3E%3C/g%3E%3C/svg%3E") no-repeat center / contain; }
