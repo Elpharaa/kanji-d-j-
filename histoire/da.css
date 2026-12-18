@@ -1822,3 +1822,8 @@ html body:has(#vKanji:not([hidden]))::before { content:""; background-image: var
 html body:has(#vSettings:not([hidden]))::before, html body:has(#vSession:not([hidden]))::before, html body:has(#vGeo:not([hidden]))::before { opacity:.8 !important; }
 html body:has(#vProfil:not([hidden]))::before { opacity:.85 !important; }
 html body.hist-page::after, html body:has(.hintro)::after { content:""; position:fixed; right:-20px; top:56px; width:clamp(180px,44vw,300px); height:clamp(120px,30vw,210px); background:var(--art-branch) no-repeat right top/contain; opacity:.7; pointer-events:none; z-index:0; }
+
+html body:has(#vSession:not([hidden]))::before { background-position: right -18px top -14px, right 7% bottom 150px !important; background-size: clamp(150px,36vw,250px) auto, 40px auto !important; opacity:.7 !important; }
+html body:has(#vSettings:not([hidden]))::before { background-position: right -18px top 20px, right 7% bottom 150px !important; background-size: clamp(150px,36vw,250px) auto, 40px auto !important; }
+html body:has(#vSession:not([hidden]))::before { background-position: right -18px top -14px, right 7% bottom 150px !important; background-size: clamp(150px,36vw,250px) auto, 40px auto !important; opacity:.7 !important; }
+html body:has(#vSettings:not([hidden]))::before { background-position: right -18px top 20px, right 7% bottom 150px !important; background-size: clamp(150px,36vw,250px) auto, 40px auto !important; }
