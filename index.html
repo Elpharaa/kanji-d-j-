@@ -18577,7 +18577,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
     sess.qLimit = cfg.qLimit || 0; sess.qStart = cfg.qLimit ? Date.now() : 0;
     if (cfg.qLimit) setBar(1);
     sess.ctl = (cfg.xvCard ? xvCardQ : renderQ)(q, function (ok, timedOut) { roundAnswer(ok, q, timedOut); });
-    if (sess.live && cfg.custom === 'rev') { try { xvVerify(2); } catch (x) {} }
+    /* v1281 : plus de vérification après chaque question : elle remplaçait une question normale (ex. mot en katakana posé en QCM) par une autre, d'où les questions qui défilent */
   }
   function roundAnswer(ok, q, timedOut) {
     if (!sess || sess.kind !== 'round' || sess.answered) return;
@@ -34244,7 +34244,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
     setTimeout(function () {
       try {
         if (!xvLiveOn() || sess.kind === 'xvhome' || sess.kind === 'xvempty') return;
-        var c = revCfg(); if (c.what === 'kanji') return;
+        var c = revCfg(); if (c.what === 'kanji' || c.vary) return;   // « varier les exercices » : QCM / clavier / sens mélangés exprès, rien à corriger
         var st = $('stage'), m = c.mode, tx = ((st.querySelector('.qcard') || {}).innerText || '').toLowerCase();
         var okM = m === 'qcm' ? !!st.querySelector('.choice') : m === 'type' ? (!!st.querySelector('input:not([type=hidden])') && !st.querySelector('.choice')) : m === 'draw' ? !!st.querySelector('canvas') : /Retourner|Réponse/.test(st.innerText) || !!st.querySelector('.xvflip');
         var okD = m === 'draw' || c.src === 'kana' || (c.dir === 'read' ? !/signifie|comment dit-on/.test(tx) : c.dir === 'fr2jp' ? !/signifie|se lit/.test(tx) : c.dir === 'jp2fr' ? !/comment dit-on|se lit/.test(tx) : true), ok = okM && okD;
@@ -37411,7 +37411,7 @@ AIによる自動翻訳の精度は、この数年で飛躍的に高まった。
   });
 
   /* ===== v353 : installer l'application + mises à jour automatiques ===== */
-  var APP_V = 'v1280', pwaEv = null, pwaChecked = 0;
+  var APP_V = 'v1281', pwaEv = null, pwaChecked = 0;
   function pwaStandalone() { try { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (e) { return false; } }
   function pwaIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
   function pwaSync() { var b = document.querySelector('.pwalink'); if (b) b.hidden = pwaStandalone(); }
