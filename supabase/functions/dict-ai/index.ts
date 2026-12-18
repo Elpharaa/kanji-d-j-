@@ -1,5 +1,5 @@
 // Kanji Dōjō — professeur de japonais IA (Edge Function Supabase)
-// Secrets : GEMINI_API_KEY (facultatif), GROQ_API_KEY, MISTRAL_API_KEY (facultatifs) — au moins un.
+// Secrets : GEMINI_API_KEY (facultatif), GROQ_API_KEY, GROQ_API_KEY_2, MISTRAL_API_KEY (facultatifs) — au moins un.
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 // Plus de limite quotidienne pour les élèves. Seuls restent des garde-fous contre les abus (scripts, bots) :
@@ -137,7 +137,9 @@ Deno.serve(async (req) => {
     () => gemini("gemini-2.5-flash", system, turns),
     () => gemini("gemini-2.5-flash-lite", system, turns),
     () => openaiLike(GROQ, "GROQ_API_KEY", "openai/gpt-oss-120b", system, turns, { reasoning_effort: "low", max_completion_tokens: 2500 }),
+    () => openaiLike(GROQ, "GROQ_API_KEY_2", "openai/gpt-oss-120b", system, turns, { reasoning_effort: "low", max_completion_tokens: 2500 }),
     () => openaiLike(GROQ, "GROQ_API_KEY", "openai/gpt-oss-20b", system, turns, { reasoning_effort: "low", max_completion_tokens: 2500 }),
+    () => openaiLike(GROQ, "GROQ_API_KEY_2", "openai/gpt-oss-20b", system, turns, { reasoning_effort: "low", max_completion_tokens: 2500 }),
     () => openaiLike("https://api.mistral.ai/v1/chat/completions", "MISTRAL_API_KEY", "mistral-small-latest", system, turns),
   ];
   let last: any = null;
