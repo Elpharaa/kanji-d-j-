@@ -34173,8 +34173,8 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
   }
   function xoRender() { var b = document.querySelector('#xvWh .xo-body'); if (b) b.innerHTML = xoBody(); }
   function xoApply(k, v) {
-    if (k === 'dir') { if (['sens', 'lect', 'cle'].indexOf(v) >= 0) revSave({ kt: [v] }); else revSave({ dir: v }); }
-    else if (k === 'mode') revSave({ mode: v });
+    if (k === 'dir') { if (['sens', 'lect', 'cle'].indexOf(v) >= 0) revSave({ kt: [v] }); else revSave({ dir: v, vary: false }); }
+    else if (k === 'mode') revSave({ mode: v, vary: false });
     else if (k === 'aid') { revSave({ furi: v === 'furi' || v === 'both' ? 1 : 0 }); S.romaji = v === 'rom' || v === 'both'; persist(); }
     setTimeout(xoRender, 0); try { window.kdHaptic && kdHaptic('tap'); } catch (x) {}
     clearTimeout(XV.wt); XV.wt = setTimeout(function () { xvRebuild(); xvVerify(0); }, 120);
@@ -37411,7 +37411,7 @@ AIによる自動翻訳の精度は、この数年で飛躍的に高まった。
   });
 
   /* ===== v353 : installer l'application + mises à jour automatiques ===== */
-  var APP_V = 'v1281', pwaEv = null, pwaChecked = 0;
+  var APP_V = 'v1282', pwaEv = null, pwaChecked = 0;
   function pwaStandalone() { try { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (e) { return false; } }
   function pwaIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
   function pwaSync() { var b = document.querySelector('.pwalink'); if (b) b.hidden = pwaStandalone(); }
@@ -40354,7 +40354,7 @@ var PAR="";
     }
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && root) close(); });
     /* Mochi varie les exercices : QCM ou clavier, et le sens, tirés au sort à chaque question */
-    var _revQv = revQ; revQ = function (w, c) { if (c && c.vary && !(w && w.kana && false)) { c = Object.assign({}, c, { mode: Math.random() < 0.5 ? 'qcm' : 'type', dir: w && w.kana ? (Math.random() < 0.5 ? 'jp2fr' : 'fr2jp') : (['jp2fr', 'fr2jp', 'jp2fr'][Math.floor(Math.random() * 3)]) }); } return _revQv.call(this, w, c); };
+    var _revQv = revQ; revQ = function (w, c) { if (c && c.vary && c.mode === 'qcm' && !(w && w.kana && false)) { c = Object.assign({}, c, { mode: Math.random() < 0.5 ? 'qcm' : 'type', dir: w && w.kana ? (Math.random() < 0.5 ? 'jp2fr' : 'fr2jp') : (['jp2fr', 'fr2jp', 'jp2fr'][Math.floor(Math.random() * 3)]) }); } return _revQv.call(this, w, c); };
   })();
 
   /* ===== v795 : « Saviez-vous ? » sur l'accueil (un fait par jour, data/faits.json) ===== */
