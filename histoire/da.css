@@ -1694,3 +1694,71 @@ html body #xvSubj:not(#_) { left: 4px !important; font-size: .78rem !important; 
 html body .kdd[data-k="profil"] .kdm .av, html body .kdd[data-k="profil"] .kdm > span { background: var(--ink) !important; }
 
 html body section:not([hidden]):not(#vHub):not(#vAuth) { animation-fill-mode: backwards !important; }
+
+html body .chsk { margin: 10px 0 2px; padding-top: 8px; border-top: 1px dashed var(--line-2); display: flex; flex-wrap: wrap; align-items: flex-start; gap: 6px 10px; }
+html body .chskl { font: 700 .72rem var(--font-serif); letter-spacing: .14em; color: var(--accent-2); width: 100%; }
+html body .chskb { display: flex; flex-wrap: wrap; gap: 8px; width: 100%; }
+html body .chskk { display: flex; flex-direction: column; align-items: flex-start; }
+html body .chskbtn { display: inline-flex; align-items: baseline; gap: 6px; background: none !important; border: 1.5px solid var(--ink) !important; border-radius: 999px !important; padding: 4px 12px !important; cursor: pointer; color: var(--ink); }
+html body .chskbtn b { font-size: 1.25rem; font-weight: 700; } html body .chskbtn small { font-size: .7rem; color: var(--muted); }
+html body .chskbtn.on { background: var(--ink) !important; color: var(--ivory); } html body .chskbtn.on small { color: var(--ivory); opacity: .8; }
+html body .chskk .swhost:not(:empty) { margin: 8px 0 4px; max-width: 100%; }
+html body .chm .sw { max-width: 260px; }
+
+/* lisibilité : fond d'origine (ciel rose) retiré, menu du bas opaque et net */
+html body #animebg, html body #animebg * { display: none !important; }
+html body #kdDock:not(#_) { background: #f8f2e2 !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; border-top: 1.5px solid var(--ink) !important; }
+html body #kdDock .kdl:not(#_) { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif !important; font-weight: 700 !important; font-size: .66rem !important; letter-spacing: 0 !important; color: var(--ink-2) !important; }
+html body #kdDock .kdd.on .kdl:not(#_) { color: var(--accent-2) !important; }
+html body #kdDock .kdm svg.kdi { color: var(--ink); } html body #kdDock .kdd.on .kdm svg.kdi { color: #fbf5e6; }
+html body:has(#vHome:not([hidden]))::after { left: 4px !important; width: 4px !important; opacity: .35 !important; background-position: 1px 0 !important; }
+html body .chht b { font-size: 1.2rem !important; }
+html body .chhello h3 { font-size: 1.3rem !important; }
+html body .chsug button b { font-size: 1rem !important; }
+
+/* ═ pinceau : kanji en style pinceau, sous-titres sur petites étiquettes de papier washi ═ */
+:root:root:root:root { --font-brush: "Yuji Boku","Yuji Syuku","Shippori Mincho","Noto Serif JP","Yu Mincho",serif; }
+html body :is(.kanji, .xvpkt i, .htile i, .pfduo i, .hubtab i, .chskbtn b, .khero-v, .hubgo i, .hqt i:not(:has(svg)), .hera .jp, .hera i, .hera b.jp, .kdfk, .pseal, .chfav b.jp):not(#_) { font-family: var(--font-brush) !important; font-weight: 400 !important; letter-spacing: 0; }
+html body .kanji:not(#_) { font-size: clamp(3.4rem, 22vw, 5.6rem); line-height: 1.12; text-shadow: 0 1px 0 rgba(28,26,24,.25); }
+html body .kanji.md:not(#_) { font-size: clamp(2.6rem, 16vw, 4.2rem); } html body .kanji.sm:not(#_) { font-size: clamp(1.6rem, 9vw, 2.4rem); }
+/* étiquette de papier : fond washi, filet d'encre, liseré rouge, écriture au pinceau */
+html body :is(.xvpkt small, .htile small, .hqt small, .chht small, .chsug button small, .chhello p, .hintro span, .rvsub, .pcap, .chskl, .khero-tx p, .pfnext h3 small, .rvhead, .stageInfo, #stageInfo):not(#_) {
+  display: inline-block; justify-self: start; align-self: start; width: auto; max-width: 100%;
+  font: 400 .92rem/1.3 var(--font-brush) !important; font-style: normal !important; letter-spacing: .02em; text-transform: none;
+  color: var(--ink) !important; text-shadow: none !important;
+  background: var(--art-paper), linear-gradient(180deg, #f8efd6, #f1e5c6) !important;
+  border: 1px solid rgba(28,26,24,.6) !important; border-radius: 2px !important;
+  padding: 3px 11px 4px !important; margin: 4px 0 !important;
+  box-shadow: 2px 2px 0 rgba(28,26,24,.14), inset 0 0 0 2px #f6ecd0, inset 0 0 0 3px rgba(192,53,42,.5) !important;
+  transform: rotate(-.5deg);
+}
+html body .chhello p:not(#_), html body .hintro span:not(#_) { font-size: 1rem !important; padding: 5px 14px 6px !important; }
+html body .xvpkt small:not(#_), html body .htile small:not(#_) { color: var(--ink-2) !important; }
+html body .chht small:not(#_) { color: var(--accent-2) !important; }
+/* titres de rubriques au pinceau */
+html body :is(.xvhi, .hintro b, .chhello h3):not(#_) { font-family: var(--font-brush) !important; font-weight: 400 !important; }
+html body .kdd .kdl:not(#_) { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif !important; }
+@media (prefers-reduced-motion: no-preference) { html body :is(.xvpkt small, .htile small) { transition: transform .2s; } html body :is(.xvpkt, .htile):active small { transform: rotate(-1.4deg) scale(.98); } }
+/* ═ pinceau : kanji en style pinceau, sous-titres sur petites étiquettes de papier washi ═ */
+:root:root:root:root { --font-brush: "Yuji Boku","Yuji Syuku","Shippori Mincho","Noto Serif JP","Yu Mincho",serif; }
+html body :is(.kanji, .xvpkt i, .htile i, .pfduo i, .hubtab i, .chskbtn b, .khero-v, .hubgo i, .hqt i:not(:has(svg)), .hera .jp, .hera i, .hera b.jp, .kdfk, .pseal, .chfav b.jp):not(#_) { font-family: var(--font-brush) !important; font-weight: 400 !important; letter-spacing: 0; }
+html body .kanji:not(#_) { font-size: clamp(3.4rem, 22vw, 5.6rem); line-height: 1.12; text-shadow: 0 1px 0 rgba(28,26,24,.25); }
+html body .kanji.md:not(#_) { font-size: clamp(2.6rem, 16vw, 4.2rem); } html body .kanji.sm:not(#_) { font-size: clamp(1.6rem, 9vw, 2.4rem); }
+/* étiquette de papier : fond washi, filet d'encre, liseré rouge, écriture au pinceau */
+html body :is(.xvpkt small, .htile small, .hqt small, .chht small, .chsug button small, .chhello p, .hintro span, .rvsub, .pcap, .chskl, .khero-tx p, .pfnext h3 small, .rvhead, .stageInfo, #stageInfo):not(#_) {
+  display: inline-block; justify-self: start; align-self: start; width: auto; max-width: 100%;
+  font: 400 .92rem/1.3 var(--font-brush) !important; font-style: normal !important; letter-spacing: .02em; text-transform: none;
+  color: var(--ink) !important; text-shadow: none !important;
+  background: var(--art-paper), linear-gradient(180deg, #f8efd6, #f1e5c6) !important;
+  border: 1px solid rgba(28,26,24,.6) !important; border-radius: 2px !important;
+  padding: 3px 11px 4px !important; margin: 4px 0 !important;
+  box-shadow: 2px 2px 0 rgba(28,26,24,.14), inset 0 0 0 2px #f6ecd0, inset 0 0 0 3px rgba(192,53,42,.5) !important;
+  transform: rotate(-.5deg);
+}
+html body .chhello p:not(#_), html body .hintro span:not(#_) { font-size: 1rem !important; padding: 5px 14px 6px !important; }
+html body .xvpkt small:not(#_), html body .htile small:not(#_) { color: var(--ink-2) !important; }
+html body .chht small:not(#_) { color: var(--accent-2) !important; }
+/* titres de rubriques au pinceau */
+html body :is(.xvhi, .hintro b, .chhello h3):not(#_) { font-family: var(--font-brush) !important; font-weight: 400 !important; }
+html body .kdd .kdl:not(#_) { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif !important; }
+@media (prefers-reduced-motion: no-preference) { html body :is(.xvpkt small, .htile small) { transition: transform .2s; } html body :is(.xvpkt, .htile):active small { transform: rotate(-1.4deg) scale(.98); } }
