@@ -133,19 +133,21 @@ Deno.serve(async (req) => {
   const system = SYSTEM + (lvl ? `\n\nNIVEAU DE L'ÉLÈVE : ${lvl}.` : "") + ficheText(b?.fiche);
   const turns: Turn[] = [...hist, { role: "user", text: q }];
   const GROQ = "https://api.groq.com/openai/v1/chat/completions";
-  const chain: (() => Promise<string>)[] = [
-    () => gemini("gemini-2.5-flash", system, turns),
-    () => gemini("gemini-2.5-flash-lite", system, turns),
-    () => openaiLike(GROQ, "GROQ_API_KEY", "openai/gpt-oss-120b", system, turns, { reasoning_effort: "low", max_completion_tokens: 2500 }),
-    () => openaiLike(GROQ, "GROQ_API_KEY_2", "openai/gpt-oss-120b", system, turns, { reasoning_effort: "low", max_completion_tokens: 2500 }),
-    () => openaiLike(GROQ, "GROQ_API_KEY", "openai/gpt-oss-20b", system, turns, { reasoning_effort: "low", max_completion_tokens: 2500 }),
-    () => openaiLike(GROQ, "GROQ_API_KEY_2", "openai/gpt-oss-20b", system, turns, { reasoning_effort: "low", max_completion_tokens: 2500 }),
-    () => openaiLike("https://api.mistral.ai/v1/chat/completions", "MISTRAL_API_KEY", "mistral-small-latest", system, turns),
+  const GX = { reasoning_effort: "low", max_completion_tokens: 2500 };
+  // Ordre : clé Groq n°2 d'abord (test), puis clé n°1, puis Mistral. Gemini en dernier (clé actuellement refusée).
+  const chain: [string, () => Promise<string>][] = [
+    ["groq2-120b", () => openaiLike(GROQ, "GROQ_API_KEY_2", "openai/gpt-oss-120b", system, turns, GX)],
+    ["groq2-20b", () => openaiLike(GROQ, "GROQ_API_KEY_2", "openai/gpt-oss-20b", system, turns, GX)],
+    ["groq1-120b", () => openaiLike(GROQ, "GROQ_API_KEY", "openai/gpt-oss-120b", system, turns, GX)],
+    ["groq1-20b", () => openaiLike(GROQ, "GROQ_API_KEY", "openai/gpt-oss-20b", system, turns, GX)],
+    ["mistral", () => openaiLike("https://api.mistral.ai/v1/chat/completions", "MISTRAL_API_KEY", "mistral-small-latest", system, turns)],
+    ["gemini-flash", () => gemini("gemini-2.5-flash", system, turns)],
+    ["gemini-lite", () => gemini("gemini-2.5-flash-lite", system, turns)],
   ];
   let last: any = null;
-  for (const run of chain) {
-    try { return J({ answer: await run() }); }
-    catch (e) { if (!(e as any)?.skip) { last = e; console.log("ia:", JSON.stringify(e)); } }
+  for (const [name, run] of chain) {
+    try { const answer = await run(); console.log("ia ok:", name); return J({ answer }); }
+    catch (e) { if ((e as any)?.skip) console.log("ia saut (pas de clé):", name); else { last = e; console.log("ia erreur:", name, JSON.stringify(e)); } }
   }
   // rien n'a répondu : on ne compte pas ce message
   await adm.from("ai_usage").update({ n: Math.max(0, (mine.data as number) - 1) }).eq("k", `${uid}:${hour}`).eq("day", new Date().toISOString().slice(0, 10));
