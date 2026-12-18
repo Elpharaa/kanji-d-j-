@@ -1812,3 +1812,13 @@ html body #chRoot .chsk .chskl:not(#_):not(#__) { background:none !important; bo
 
 html body #chRoot .chsug:not(#_):not(#__) { display:none !important; }
 html body #chRoot .chsug:not(#_):not(#__) { display:none !important; }
+
+/* v1272 : branches de cerisier dans les autres menus */
+html body:has(#vSettings:not([hidden]))::before, html body:has(#vSession:not([hidden]))::before { background-image: var(--art-branch), var(--art-sun) !important; background-repeat:no-repeat !important; background-position: right -18px top 52px, left 8% bottom 120px !important; background-size: clamp(190px,46vw,340px) auto, 44px auto !important; opacity:.5 !important; }
+html body:has(#vProfil:not([hidden]))::before { background-image: var(--art-path), var(--art-sun), var(--art-branch) !important; background-repeat:no-repeat !important; background-position: left 0 top 84px, left 6% top 40px, right -20px top 40px !important; background-size: 100% 110px, 54px auto, clamp(180px,44vw,320px) auto !important; opacity:.65 !important; }
+html body:has(#vGeo:not([hidden]))::before { background-image: var(--art-comp), var(--art-arch), var(--art-branch) !important; background-repeat:no-repeat !important; background-position: right 10px bottom 90px, left 4% bottom 110px, right -20px top 48px !important; background-size: 96px auto, 150px auto, clamp(170px,42vw,300px) auto !important; opacity:.5 !important; }
+html body:has(#vKanji:not([hidden]))::before { content:""; background-image: var(--art-branch) !important; background-repeat:no-repeat !important; background-position: right -20px top 48px !important; background-size: clamp(180px,44vw,320px) auto !important; opacity:.45 !important; }
+
+html body:has(#vSettings:not([hidden]))::before, html body:has(#vSession:not([hidden]))::before, html body:has(#vGeo:not([hidden]))::before { opacity:.8 !important; }
+html body:has(#vProfil:not([hidden]))::before { opacity:.85 !important; }
+html body.hist-page::after, html body:has(.hintro)::after { content:""; position:fixed; right:-20px; top:56px; width:clamp(180px,44vw,300px); height:clamp(120px,30vw,210px); background:var(--art-branch) no-repeat right top/contain; opacity:.7; pointer-events:none; z-index:0; }

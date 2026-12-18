@@ -747,6 +747,13 @@ html body #chRoot .chex button:nth-of-type(n+3):not(#_) { display:none !importan
 html body #vSession .xvpkt small:not(#_):not(#__), html body .htile small:not(#_):not(#__), html body .hqt small:not(#_):not(#__) { background:none !important; border:0 !important; box-shadow:none !important; padding:0 !important; transform:none !important; display:block !important; font:500 .82rem/1.3 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif !important; color:var(--ink-2) !important; }
 html body #chRoot .chsk .chskl:not(#_):not(#__) { background:none !important; border:0 !important; box-shadow:none !important; padding:0 !important; transform:none !important; }
 html body #chRoot .chsug:not(#_):not(#__) { display:none !important; }
+/* v1272 : branches de cerisier dans les autres menus */
+html body:has(#vSettings:not([hidden]))::before, html body:has(#vSession:not([hidden]))::before { background-image: var(--art-branch), var(--art-sun) !important; background-repeat:no-repeat !important; background-position: right -18px top 52px, left 8% bottom 120px !important; background-size: clamp(190px,46vw,340px) auto, 44px auto !important; opacity:.5 !important; }
+html body:has(#vProfil:not([hidden]))::before { background-image: var(--art-path), var(--art-sun), var(--art-branch) !important; background-repeat:no-repeat !important; background-position: left 0 top 84px, left 6% top 40px, right -20px top 40px !important; background-size: 100% 110px, 54px auto, clamp(180px,44vw,320px) auto !important; opacity:.65 !important; }
+html body:has(#vGeo:not([hidden]))::before { background-image: var(--art-comp), var(--art-arch), var(--art-branch) !important; background-repeat:no-repeat !important; background-position: right 10px bottom 90px, left 4% bottom 110px, right -20px top 48px !important; background-size: 96px auto, 150px auto, clamp(170px,42vw,300px) auto !important; opacity:.5 !important; }
+html body:has(#vKanji:not([hidden]))::before { content:""; background-image: var(--art-branch) !important; background-repeat:no-repeat !important; background-position: right -20px top 48px !important; background-size: clamp(180px,44vw,320px) auto !important; opacity:.45 !important; }
+html body:has(#vSettings:not([hidden]))::before, html body:has(#vSession:not([hidden]))::before, html body:has(#vGeo:not([hidden]))::before { opacity:.8 !important; }
+html body:has(#vProfil:not([hidden]))::before { opacity:.85 !important; }
 </style></head><body>
 <header id="top">
   <a class="ib" id="bBack" href="../" aria-label="Retour au site"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></a>
