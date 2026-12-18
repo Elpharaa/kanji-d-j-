@@ -1827,3 +1827,99 @@ html body:has(#vSession:not([hidden]))::before { background-position: right -18p
 html body:has(#vSettings:not([hidden]))::before { background-position: right -18px top 20px, right 7% bottom 150px !important; background-size: clamp(150px,36vw,250px) auto, 40px auto !important; }
 html body:has(#vSession:not([hidden]))::before { background-position: right -18px top -14px, right 7% bottom 150px !important; background-size: clamp(150px,36vw,250px) auto, 40px auto !important; opacity:.7 !important; }
 html body:has(#vSettings:not([hidden]))::before { background-position: right -18px top 20px, right 7% bottom 150px !important; background-size: clamp(150px,36vw,250px) auto, 40px auto !important; }
+
+/* ═ v1274 UX : taille du texte, thème sombre, animations réduites, réglages regroupés ═ */
+html:root { font-size: calc(100% * var(--kd-fs, 1)); }
+html body:not(#_) { font-size: calc(16px * var(--kd-fs, 1)); }
+/* thème sombre : inversion douce de la page encre/papier, images et drapeaux restaurés */
+html[data-kdtheme="dark"] { filter: invert(.9) hue-rotate(180deg) saturate(1.35); background: #f3ecd9 !important; }
+html[data-kdtheme="dark"] :is(img, video, picture, .kflag, [style*="url("]):not(.kdnoinv) { filter: invert(1) hue-rotate(180deg); }
+/* animations réduites */
+html.kd-calm *, html.kd-calm *::before, html.kd-calm *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; animation-delay: 0s !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
+html.kd-calm .sw *, html.kd-calm .sw *::before { transition-duration: revert !important; animation-duration: revert !important; }
+/* bandeau d'activité seulement à l'accueil */
+html body .app:not(:has(#vHub:not([hidden]))) :is(#onlineBar, .online):not(#_) { display: none !important; }
+/* boutons retour inutiles quand la barre du bas est là */
+html body:has(#kdDock) :is(#vSettings, #vProfil) > .djbar:not(#_), html body:has(#kdDock) #vSettings .setback:not(#_) { display: none !important; }
+/* réglages regroupés */
+html body #vSettings.setsimple.setsimple .setgrp .setacc:not([hidden]):not(#setLook):not(#_) { display: block !important; }
+html body #vSettings :is(#setMode, #setLook):not(#_) { display: none !important; }
+html body #vSettings .setgh:not(#_) { font: 700 .74rem/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif !important; letter-spacing: .12em; text-transform: uppercase; color: var(--accent-2) !important; margin: 22px 2px 6px !important; padding: 0 !important; background: none !important; border: 0 !important; display: flex; align-items: center; gap: 8px; }
+html body #vSettings .setgh::after { content: ""; flex: 1; height: 1px; background: var(--line-2); }
+html body #vSettings .setgh:first-of-type { margin-top: 4px !important; }
+html body #vSettings .setgrp:not(#_) { display: flex !important; flex-direction: column; gap: 0; order: 0 !important; }
+html body #vSettings .setgrp > *:not(#_) { order: 0 !important; margin-top: 0 !important; margin-bottom: 0 !important; }
+html body #vSettings .setgrp > .panel:not(#_) { margin: 6px 0 !important; }
+html body #vSettings .kdopt:not(#_) { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 10px; padding: 11px 2px; border-bottom: 1px solid var(--line); }
+html body #vSettings .kdopt > span:not(#_) { font: 600 .95rem/1.25 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; color: var(--ink); }
+html body #vSettings .kdseg:not(#_) { display: inline-flex; border: 1px solid var(--line-2); border-radius: 999px; padding: 2px; background: var(--surface); }
+html body #vSettings .kdseg button:not(#_) { min-width: 44px; min-height: 36px; padding: 0 12px; border: 0; border-radius: 999px; background: none; color: var(--ink-2); font: 600 .85rem system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; cursor: pointer; }
+html body #vSettings .kdseg button.on:not(#_) { background: var(--ink); color: var(--bg); }
+html body #vSettings .kdseg button:active { transform: scale(.94); }
+html body #vSettings #kdLogout:not(#_) { width: 100%; margin: 10px 0 0 !important; justify-content: center; background: none !important; color: var(--accent-2) !important; border: 1px solid var(--line-2) !important; box-shadow: none !important; }
+html body #vSettings .aidrow:not(#_), html body #vSettings .seenopt:not(#_) { display: grid !important; grid-template-columns: 1fr 24px; align-items: center; gap: 10px; padding: 10px 0; min-height: 44px; }
+html body #vSettings :is(.aidrow, .seenopt) > input:not(#_) { order: 2; width: 22px !important; height: 22px !important; margin: 0 !important; accent-color: var(--accent); }
+html body #vSettings :is(.aidrow, .seenopt) > span:not(#_) { order: 1; font-size: .93rem; line-height: 1.35; }
+html body #vSettings :is(.aidrow, .seenopt) small:not(#_) { display: block; font-size: .78rem; color: var(--muted); margin-top: 2px; }
+/* zones tactiles confortables */
+html body :is(.btn, .rvchip, .kdd, .chtools button, summary):not(#_) { min-height: 40px; }
+html body :is(button, .btn, .rvchip, .kdd, summary, a.panel) { -webkit-tap-highlight-color: transparent; }
+@media (prefers-reduced-motion: no-preference) { html:not(.kd-calm) body :is(.btn, .rvchip, .xvpkt, .htile, .chex button, .kdseg button):active { transform: scale(.97); transition: transform .08s; } }
+
+html body:has(#kdDock):has(:is(#vSettings, #vProfil):not([hidden])) #btnBack:not(#_) { display: none !important; }
+html body #vSettings .panel.setlink:not(:has(> :not([hidden]))):not(#_) { display: none !important; }
+html body #vSettings .setgh::before, html body #vSettings .setgh:not(#_)::after { background-image: none !important; }
+html body #vSettings .setgrp > :is(.panel, #codeHost > .panel):not(#_) { background: none !important; border: 0 !important; border-bottom: 1px solid var(--line) !important; box-shadow: none !important; padding: 10px 2px !important; border-radius: 0 !important; margin: 0 !important; }
+html body #vSettings .setgrp :is(#pubBox, #codeHost .codepanel, #pushBox) .sgh:not(#_) { font: 600 .95rem/1.25 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif !important; margin: 0 0 4px !important; padding: 0 !important; }
+html body #vSettings .setgrp :is(#pubBox, #codeHost .codepanel, #pushBox) .sgh::before, html body #vSettings .setgrp :is(#pubBox, #codeHost .codepanel, #pushBox) .sgh::after { display: none !important; }
+html body #vSettings .setgrp .sgh span::before { display: none !important; }
+html body #vSettings .setgrp > #codeHost:not(#_) { border-bottom: 1px solid var(--line); }
+html body #vSettings .setgrp > #codeHost > .panel:not(#_) { border: 0 !important; }
+html body #vSettings .codeform:not(#_) { display: flex; gap: 8px; }
+html body #vSettings .codeform input:not(#_) { min-height: 42px; flex: 1; min-width: 0; }
+html body #vSettings .codeform .btn:not(#_) { min-height: 42px; background: var(--ink) !important; color: var(--bg) !important; }
+
+html[data-kdtheme="dark"] * { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+
+html body #kdDock .kdd .kdl:not(#_):not(#__) { font-size: 10.5px !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+html body #kdDock .kdd:not(#_) { min-width: 0; }
+html body #hubQuick:not(#_) { min-width: 0; }
+html body #hubQuick > *:not(#_), html body #hubQuick .hqt:not(#_) { min-width: 0; }
+html body #hubQuick .hqt b:not(#_) { overflow-wrap: anywhere; hyphens: auto; }
+html body #vHub:not(#_) { overflow-x: clip; }
+
+html body #kdDock .kdd .kdl:not(#_):not(#__) { overflow: visible; text-overflow: clip; max-width: none; letter-spacing: -.01em; }
+/* réponses du prof IA : hiérarchie claire */
+html body .chm.a .chh4:not(#_) { font: 700 1.02rem/1.3 var(--font-serif) !important; color: var(--ink) !important; margin: 14px 0 4px !important; padding: 0 0 3px !important; border-bottom: 1px solid var(--line); }
+html body .chm.a .chh4:first-child:not(#_) { margin-top: 0 !important; font-size: 1.12rem !important; }
+html body .chm.a .chtbw:not(#_) { overflow-x: auto; margin: 6px 0 10px; -webkit-overflow-scrolling: touch; }
+html body .chm.a .chtb:not(#_) { border-collapse: collapse; width: 100%; font-size: .9rem; line-height: 1.35; }
+html body .chm.a .chtb :is(th, td):not(#_) { border-bottom: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
+html body .chm.a .chtb th:not(#_) { font-weight: 700; color: var(--accent-2); border-bottom: 1.5px solid var(--ink); white-space: nowrap; }
+html body .chm.a .chsec:not(#_) { margin: 8px 0 0; border-top: 1px solid var(--line); }
+html body .chm.a .chsec > summary:not(#_) { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; min-height: 42px; font: 700 .98rem/1.3 var(--font-serif); color: var(--ink); }
+html body .chm.a .chsec > summary::-webkit-details-marker { display: none; }
+html body .chm.a .chsec > summary::after { content: ""; width: 8px; height: 8px; border-right: 2px solid var(--accent); border-bottom: 2px solid var(--accent); transform: rotate(45deg); margin: 0 6px 4px; transition: transform .2s; }
+html body .chm.a .chsec[open] > summary::after { transform: rotate(-135deg); margin-bottom: -2px; }
+html body .chm.a .chsec > div:not(#_) { padding: 0 0 6px; }
+html body .chm.a :is(p, li):not(#_) { line-height: 1.6; }
+html body .chm.a .chl b:first-child:not(#_) { color: var(--accent-2); }
+
+html body #hubQuick .hqt b:not(#_) { hyphens: manual !important; overflow-wrap: normal !important; word-break: normal !important; }
+html body #hubQuick .hqt[data-hq="ai"] small:not(#_) { display: none !important; }
+/* « Saviez-vous ? » : texte sur toute la largeur */
+html body #kdFact .kdfact:not(#_) { display: grid !important; grid-template-columns: auto 1fr auto !important; grid-template-areas: "k h n" "p p p" !important; align-items: center; gap: 6px 12px !important; }
+html body #kdFact .kdfk:not(#_) { grid-area: k; }
+html body #kdFact .kdfn:not(#_) { grid-area: n; min-width: 40px; min-height: 40px; }
+html body #kdFact .kdfb:not(#_) { display: contents !important; }
+html body #kdFact .kdfh:not(#_) { grid-area: h; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+html body #kdFact .kdfb > p:not(#_) { grid-area: p; margin: 4px 0 0 !important; font-size: .95rem !important; line-height: 1.6 !important; max-width: 60ch; }
+
+html body #hubQuick.hq:not(#_):not(#__) { grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr) !important; }
+html body #hubQuick .hqt:not([data-hq="ai"]) b:not(#_) { font-size: clamp(.95rem, 4.6vw, 1.15rem) !important; white-space: nowrap; }
+
+html body #vSettings > .setgrp:not(#_), html body #vSettings > #pomponLink:not(#_) { grid-column: 1 / -1 !important; width: 100% !important; max-width: 680px; margin-left: auto !important; margin-right: auto !important; box-sizing: border-box; }
+html body #vSettings .setgrp > *:not(#_) { width: 100% !important; max-width: none !important; box-sizing: border-box; }
+
+html body #vSettings :is(.seenopt, .aidrow):not(#_):not(#__) { background: none !important; border: 0 !important; border-bottom: 1px solid var(--line) !important; box-shadow: none !important; border-radius: 0 !important; margin: 0 !important; padding: 10px 2px !important; }
+html body #vSettings .accbody > hr.sethr:not(#_) { display: none !important; }

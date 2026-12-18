@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="fr"><head><meta charset="utf-8">
+<html lang="fr"><head><meta charset="utf-8"><script>(function(){try{var d=document.documentElement,t=localStorage.getItem('kd.theme')||'light';var dk=t==='dark'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);d.setAttribute('data-kdtheme',dk?'dark':'light');if(localStorage.getItem('kd.calm')==='1')d.classList.add('kd-calm')}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Histoire du Japon · Kanji Dōjō</title>
 <meta name="theme-color" content="#2c2452">
 <link rel="icon" href="logo.webp">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Yuji+Syuku&family=Yuji+Boku&display=swap">
-<link rel="stylesheet" href="da.css?v=10">
+<link rel="stylesheet" href="da.css?v=11">
 <style>
 /* composants propres à la section Histoire, dans les codes de l'appli (laque rouge, or, parchemin) */
 html{background:#b9a8dc}
@@ -224,9 +224,9 @@ function epOf(fid){var f=FM[fid],map={jomon:0,yayoi:1,kofun:2,asuka:3,nara:4,hei
 function setDock(k){[].forEach.call(document.querySelectorAll('#kdDock .kdd'),function(b){var on=b.getAttribute('data-nav')===k;b.classList.toggle('on',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')})}
 function homeV(q){setDock('#');q=(q||'').toLowerCase();var h='<input id="q" class="hsearch" type="search" placeholder="Rechercher une époque, un nom…" value="'+e(q)+'" aria-label="Recherche">',n=0;
  if(!q){
-  h+='<div class="hintro"><b>Histoire du Japon</b><span>De la préhistoire à aujourd\'hui. Choisis comment explorer :</span></div>';
+  h+='<div class="hintro"><b>Histoire du Japon</b><span>De la préhistoire à aujourd\'hui</span></div>';
   h+='<div class="hhub"><button class="htile" data-fr=""><i>年</i><b>Frise</b><small>Les dates d\'un coup d\'œil</small></button>'+(DO.length?'<button class="htile" data-d=""><i>史</i><b>Dossiers</b><small>Les grands événements</small></button>':'')+'<button class="htile jd" data-gohash="j"><i>日</i><b>Jeu des dates</b><small>Avec Mochi : tape la date</small></button></div>';
-  h+='<div class="hintro" style="margin:18px 2px 2px"><b style="font-size:1.15rem">Les grandes périodes</b></div><p class="hsub">Touche une période pour lire son cours.</p>';
+  h+='<div class="hintro" style="margin:18px 2px 2px"><b style="font-size:1.15rem">Les grandes périodes</b></div>';
   var G=[['Aux origines','jomon,yayoi,kofun'],['Naissance de l\'État','asuka,nara,heian'],['Le Japon des guerriers','kamakura,muromachi,sengoku'],['La paix d\'Edo','edo'],['Le Japon moderne','meiji,taisho,showa'],['Aujourd\'hui','heisei']],seen={};
   G.forEach(function(g){var rows=g[1].split(',').map(function(id){var p=D.filter(function(x){return x.id===id})[0];if(p)seen[id]=1;return p}).filter(Boolean);if(!rows.length)return;h+='<div class="hera"><div class="herah">'+e(g[0])+'</div>'+rows.map(function(p){return'<button class="herar" data-e="'+p.id+'"><span class="herak">'+e(p.kanji.split('・')[0])+'</span><span class="heran"><b>'+e(p.nom)+'</b><small>'+e(p.periode)+'</small></span><span class="herac">›</span></button>'}).join('')+'</div>'});
   var rest=D.filter(function(x){return!seen[x.id]});if(rest.length)h+='<div class="hera"><div class="herah">Autres périodes</div>'+rest.map(function(p){return'<button class="herar" data-e="'+p.id+'"><span class="herak">'+e(p.kanji.split('・')[0])+'</span><span class="heran"><b>'+e(p.nom)+'</b><small>'+e(p.periode)+'</small></span><span class="herac">›</span></button>'}).join('')+'</div>';
