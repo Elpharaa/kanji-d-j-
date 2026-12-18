@@ -27050,6 +27050,13 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
   /* La voix du téléphone lit mal les petits kana isolés (りょ → びょ, しょう → ちょう) : on lui donne le mot écrit, qu'elle sait lire en contexte */
   function aidSayWord(w) { if (!w) return ''; return (w.mot && /[\u4e00-\u9fff]/.test(w.mot)) ? w.mot : (w.lecture || w.disp || w.mot || ''); }
   var aidVoice = null;
+  /* la meilleure voix japonaise disponible : les voix « Natural / Online / Google » sonnent bien plus humaines que les voix de base */
+  function aidBestVoice(vs) {
+    var ja = (vs || []).filter(function (v) { return /^ja/i.test(v.lang); }); if (!ja.length) return null;
+    function sc(v) { var n = v.name || '', x = 0; if (/natural|neural|online/i.test(n)) x += 50; if (/google/i.test(n)) x += 30; if (/kyoko|otoya|o-ren|nanami|keita|haruka|ayumi|hattori/i.test(n)) x += 20; if (!v.localService) x += 5; return x; }
+    return ja.sort(function (a, b) { return sc(b) - sc(a); })[0];
+  }
+  try { if ('speechSynthesis' in window) window.speechSynthesis.addEventListener('voiceschanged', function () { aidVoice = null; }); } catch (e) {}
   function aidSpeak(text, rate) {
     if (!text) return;
     if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') { toast('L\'audio n\'est pas disponible sur cet appareil'); return; }
@@ -27057,7 +27064,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
       var syn = window.speechSynthesis; syn.cancel();
       var u = new SpeechSynthesisUtterance(text); u.lang = 'ja-JP'; u.rate = rate || 0.85; u.volume = aidVol();
       var vs = syn.getVoices() || [];
-      if (!aidVoice) aidVoice = vs.filter(function (v) { return /^ja/i.test(v.lang); })[0] || null;
+      if (!aidVoice) aidVoice = aidBestVoice(vs);
       if (aidVoice) u.voice = aidVoice;
       else if (vs.length && !vs.some(function (v) { return /^ja/i.test(v.lang); })) toast('Aucune voix japonaise installée sur cet appareil');
       syn.speak(u);
@@ -35969,7 +35976,7 @@ AIによる自動翻訳の精度は、この数年で飛躍的に高まった。
   });
 
   /* ===== v353 : installer l'application + mises à jour automatiques ===== */
-  var APP_V = 'v1259', pwaEv = null, pwaChecked = 0;
+  var APP_V = 'v1260', pwaEv = null, pwaChecked = 0;
   function pwaStandalone() { try { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (e) { return false; } }
   function pwaIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
   function pwaSync() { var b = document.querySelector('.pwalink'); if (b) b.hidden = pwaStandalone(); }
@@ -41252,54 +41259,98 @@ var PAR="";
     }, true);
   })();
 
-  /* ===== v1259 : le dictionnaire devient un chat avec un professeur de japonais IA (l'ancien dico reste derrière « Parcourir le dico ») ===== */
+  /* ===== v1260 : professeur de japonais IA — cartes du dico, audio, favoris, copie, sons (désactivés par défaut) et animations discrètes ===== */
   (function () {
-    var CH = { view: 'chat', convs: [], cur: null, busy: false, menu: false, loaded: false, draft: '', err: '', uid: null };
+    var CH = { view: 'chat', convs: [], cur: null, busy: false, menu: '', loaded: false, draft: '', err: '', uid: null, fresh: -1 };
+    var JRUN = /[぀-ヿ㐀-鿿ー々]+/g, KJ = /[一-鿿]/;
+    var ICON = {
+      spk: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>',
+      mute: '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m16 9 5 6M21 9l-5 6"/></svg>',
+      snd: '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>',
+      cpy: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>',
+      star: function (on) { return '<svg viewBox="0 0 24 24" width="18" height="18" fill="' + (on ? 'currentColor' : 'none') + '" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>'; }
+    };
     var st = document.createElement('style');
     st.textContent =
       '.chat{display:flex;flex-direction:column;min-height:calc(100vh - 190px);position:relative;max-width:42rem;margin:0 auto}' +
-      '.chh{display:flex;align-items:center;gap:10px;margin:2px 0 10px}' +
-      '.chh .chseal{flex:none;display:grid;place-items:center;width:2.6rem;height:2.6rem;border-radius:12px;background:var(--torii,#bf3668);color:#fff;font-size:1.5rem;box-shadow:0 2px 0 rgba(0,0,0,.18)}' +
+      '.chh{display:flex;align-items:center;gap:10px;margin:2px 0 10px}.chht{flex:1;min-width:0}' +
+      '.chh .chseal{flex:none;display:grid;place-items:center;width:2.6rem;height:2.6rem;border-radius:12px;background:var(--torii,#bf3668);color:#fff;font-size:1.5rem}' +
       '.chh b{display:block;font-size:1.08rem;line-height:1.2}.chh small{display:block;color:var(--muted,#6b6290);font-size:.78rem}' +
-      '.chtools{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}' +
-      '.chtools button,.chsw{font:inherit;font-size:.8rem;font-weight:700;cursor:pointer;border:1.5px solid var(--gold,#b48a2c);background:var(--gold-soft,#f2e5bb);color:inherit;border-radius:999px;padding:5px 9px;min-height:34px}.chtools{flex-wrap:nowrap}' +
+      '.chsnd{flex:none;width:2.6rem;height:2.6rem;border-radius:50%;border:1.5px solid var(--gold,#b48a2c);background:var(--card,#fffaf7);color:var(--muted,#6b6290);display:grid;place-items:center;cursor:pointer}.chsnd[aria-pressed=true]{color:var(--torii,#bf3668);background:var(--gold-soft,#f2e5bb)}' +
+      '.chtools{display:flex;gap:6px;margin:0 0 10px}' +
+      '.chtools button,.chsw{font:inherit;font-size:.8rem;font-weight:700;cursor:pointer;border:1.5px solid var(--gold,#b48a2c);background:var(--gold-soft,#f2e5bb);color:inherit;border-radius:999px;padding:5px 10px;min-height:36px;white-space:nowrap}.chtools button.on{background:var(--torii,#bf3668);color:#fff;border-color:var(--torii,#bf3668)}' +
       '.chsw{margin:0 0 8px}' +
-      '.chlog{display:flex;flex-direction:column;gap:10px;padding-bottom:12px}' +
+      '.chlog{display:flex;flex-direction:column;gap:10px;padding-bottom:12px}.chlog>*{scroll-margin-bottom:205px}' +
       '.chm{box-sizing:border-box;max-width:92%;padding:10px 13px;border-radius:16px;font-size:.97rem;line-height:1.5;overflow-wrap:anywhere;scroll-margin-top:132px}' +
       '.chm.u{align-self:flex-end;background:var(--torii,#bf3668);color:#fff;border-bottom-right-radius:5px;white-space:pre-wrap}' +
-      '.chm.a{align-self:flex-start;background:var(--card,#fffaf7);border:1.5px solid var(--gold,#b48a2c);color:#2c2452;border-bottom-left-radius:5px;box-shadow:0 1px 0 rgba(0,0,0,.06)}' +
-      '.chm.a p{margin:0 0 .55em}.chm.a p:last-child{margin-bottom:0}.chm.a ul{margin:.2em 0 .55em;padding-left:1.15em}.chm.a li{margin:.18em 0}' +
+      '.chm.a{align-self:flex-start;background:var(--card,#fffaf7);border:1.5px solid var(--gold,#b48a2c);color:#2c2452;border-bottom-left-radius:5px}' +
+      '.chm.a p{margin:0 0 .55em}.chm.a ul{margin:.2em 0 .55em;padding-left:1.15em}.chm.a li{margin:.2em 0}' +
+      '.chm.a>:last-child{margin-bottom:0}.chm.a p.chl b:first-child{color:var(--torii,#bf3668)}' +
       '.chm ruby{ruby-position:over}.chm rt{font-size:.58em;opacity:.85}' +
+      '.jw{border-bottom:1.5px dotted rgba(191,54,104,.5);cursor:pointer;-webkit-tap-highlight-color:transparent}.jw:active{background:var(--gold-soft,#f2e5bb)}' +
+      '.chlt{display:inline-flex;gap:2px;margin-left:6px;vertical-align:middle;white-space:nowrap}' +
+      '.chib{font:inherit;display:inline-grid;place-items:center;min-width:32px;height:32px;padding:0 6px;border:0;border-radius:10px;background:transparent;color:var(--muted,#6b6290);cursor:pointer;gap:4px;font-size:.78rem}.chib:active{background:var(--gold-soft,#f2e5bb)}' +
+      '.chib.ok{color:#2e7d4f}.chib.ok svg{display:none}.chib.ok::before{content:"✓";font-weight:700;font-size:1rem}.chib.on{color:var(--torii,#bf3668)}' +
+      '.chact{display:flex;gap:2px;margin:6px -6px -4px;border-top:1px solid rgba(180,138,44,.25);padding-top:4px}.chact .chib{display:inline-flex;align-items:center}' +
       '.chm.e{align-self:flex-start;background:#fff3f3;border:1.5px solid var(--torii,#bf3668);color:#7a1d3c}' +
-      '.chm.e button{display:block;margin-top:8px;font:inherit;font-weight:700;cursor:pointer;border:0;border-radius:10px;background:var(--torii,#bf3668);color:#fff;padding:7px 14px}' +
+      '.chm.e button{display:block;margin-top:8px;font:inherit;font-weight:700;cursor:pointer;border:0;border-radius:10px;background:var(--torii,#bf3668);color:#fff;padding:8px 16px;min-height:38px}' +
+      '.chwait{display:flex;align-items:center;gap:10px}.chwait small{color:#6b6290;font-size:.8rem}' +
       '.chdots{display:inline-flex;gap:5px;align-items:center;height:1.2em}.chdots i{width:7px;height:7px;border-radius:50%;background:var(--torii,#bf3668);opacity:.35;animation:chd 1.1s infinite}.chdots i:nth-child(2){animation-delay:.18s}.chdots i:nth-child(3){animation-delay:.36s}' +
       '@keyframes chd{0%,80%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}' +
-      '@media (prefers-reduced-motion:reduce){.chdots i{animation:none;opacity:.7}}' +
-      '.chhello{text-align:center;margin:2px 0 0}.chhello .chk{display:none}' +
-      '.chhello h3{margin:0;font-size:1.15rem;line-height:1.25}.chhello p{margin:3px 0 0;color:var(--muted,#6b6290);font-size:.85rem}' +
+      '.chwc{align-self:flex-start;box-sizing:border-box;width:min(92%,24rem);border:1.5px solid var(--gold,#b48a2c);border-radius:16px;background:var(--card,#fffaf7);color:#2c2452;padding:12px 14px 8px}' +
+      '.chwj{font-size:2.1rem;line-height:1.15;font-weight:700}.chwk{display:block;color:var(--torii,#bf3668);font-size:1.05rem;margin-top:2px}.chwf{margin:6px 0 4px;font-size:1rem;font-weight:700}' +
+      '.chwb{display:flex;flex-wrap:wrap;gap:5px;margin:4px 0}.chwx{margin:6px 0 0;font-size:.9rem}.chwx small{color:#6b6290}' +
+      '.chwa{display:flex;gap:2px;margin:6px -6px 0;border-top:1px solid rgba(180,138,44,.25);padding-top:4px}.chwa .chib{margin-right:2px}' +
+      '.chkc{display:flex;gap:14px;align-items:flex-start}.chkb{font-size:3.4rem;line-height:1;font-weight:700;flex:none}.chkr{flex:1;min-width:0;font-size:.9rem;line-height:1.45}.chkr b{display:inline-block;min-width:2.4em;color:var(--torii,#bf3668);font-size:.76rem}' +
+      '.chhello{text-align:center;margin:2px 0 0}.chhello h3{margin:0;font-size:1.15rem;line-height:1.25}.chhello p{margin:3px 0 0;color:var(--muted,#6b6290);font-size:.85rem}' +
       '.chsug{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 4px}' +
-      '.chsug button{font:inherit;text-align:left;cursor:pointer;border:1.5px solid var(--gold,#b48a2c);background:var(--card,#fffaf7);color:#2c2452;border-radius:14px;padding:10px 11px;min-height:54px;display:flex;flex-direction:column;gap:1px}' +
-      '.chsug b{font-size:.92rem}.chsug small{color:#6b6290;font-size:.76rem;line-height:1.25}' +
-      '.chex{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0;justify-content:center}.chex span{width:100%;text-align:center;font-size:.78rem;color:var(--muted,#6b6290)}' +
-      '.chex button{font:inherit;font-size:.82rem;cursor:pointer;border:1.5px dashed var(--gold,#b48a2c);background:none;color:inherit;border-radius:999px;padding:5px 11px}' +
-      '.chcomp{position:sticky;bottom:calc(var(--chnav,74px) + 6px);margin-top:auto;z-index:5;padding:8px 0 2px}.chlog>*{scroll-margin-bottom:205px}' +
-      '.chform{display:flex;gap:8px;align-items:flex-end;border:2px solid var(--gold,#b48a2c);background:#fff;border-radius:20px;padding:6px 6px 6px 14px;box-shadow:0 2px 10px rgba(80,40,90,.12)}' +
+      '.chsug button{font:inherit;text-align:left;cursor:pointer;border:1.5px solid var(--gold,#b48a2c);background:var(--card,#fffaf7);color:#2c2452;border-radius:14px;padding:10px 11px;min-height:54px;display:flex;flex-direction:column;gap:1px}.chsug b{font-size:.92rem}.chsug small{color:#6b6290;font-size:.76rem;line-height:1.25}' +
+      '.chex,.chfu{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}.chex{justify-content:center}.chex span{width:100%;text-align:center;font-size:.78rem;color:var(--muted,#6b6290)}' +
+      '.chex button,.chfu button{font:inherit;font-size:.82rem;cursor:pointer;border:1.5px solid var(--gold,#b48a2c);background:none;color:inherit;border-radius:999px;padding:6px 12px;min-height:34px}.chex button{border-style:dashed}.chfu{margin:-2px 0 0}' +
+      '.chcomp{position:sticky;bottom:calc(var(--chnav,74px) + 6px);margin-top:auto;z-index:5;padding:8px 0 2px}' +
+      '.chform{display:flex;gap:8px;align-items:flex-end;border:2px solid var(--gold,#b48a2c);background:#fff;border-radius:20px;padding:6px 6px 6px 14px;box-shadow:0 2px 10px rgba(80,40,90,.12)}.chform:focus-within{border-color:var(--torii,#bf3668)}' +
       '.chform textarea{flex:1;min-width:0;border:0;outline:0;resize:none;background:transparent;font:inherit;font-size:1rem;color:#2c2452;max-height:120px;min-height:2.2em;padding:6px 0;line-height:1.4}' +
-      '.chform button{flex:none;width:2.7rem;height:2.7rem;border-radius:50%;border:0;background:var(--torii,#bf3668);color:#fff;font-size:1.2rem;cursor:pointer;display:grid;place-items:center}' +
-      '.chform button:disabled{opacity:.4;cursor:default}' +
+      '.chform button{flex:none;width:2.7rem;height:2.7rem;border-radius:50%;border:0;background:var(--torii,#bf3668);color:#fff;font-size:1.2rem;cursor:pointer;display:grid;place-items:center}.chform button:disabled{opacity:.4;cursor:default}' +
       '.chnote{margin:5px auto 0;font-size:.72rem;color:#5b5280;text-align:center;background:rgba(255,250,247,.82);border-radius:999px;padding:1px 10px;width:fit-content;max-width:100%}' +
-      '.chhist{display:flex;flex-direction:column;gap:8px;margin:4px 0}' +
-      '.chrow{display:flex;gap:6px;align-items:stretch}' +
+      '.chhist{display:flex;flex-direction:column;gap:8px;margin:4px 0}.chrow{display:flex;gap:6px;align-items:stretch}' +
       '.chrow .chopen{flex:1;min-width:0;font:inherit;text-align:left;cursor:pointer;border:1.5px solid var(--gold,#b48a2c);background:var(--card,#fffaf7);color:#2c2452;border-radius:14px;padding:10px 12px}' +
       '.chrow .chopen b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.chrow .chopen small{color:#6b6290}' +
       '.chrow .chdel{flex:none;width:2.6rem;font:inherit;cursor:pointer;border:1.5px solid var(--gold,#b48a2c);background:var(--card,#fffaf7);color:var(--torii,#bf3668);border-radius:14px}' +
-      '.chempty{text-align:center;color:var(--muted,#6b6290);padding:18px 8px}';
+      '.chfav{flex:1;min-width:0;border:1.5px solid var(--gold,#b48a2c);background:var(--card,#fffaf7);color:#2c2452;border-radius:14px;padding:8px 6px 8px 12px;display:flex;align-items:center;gap:6px}.chfav>div{flex:1;min-width:0}.chfav b{font-size:1.2rem}.chfav small{display:block;color:#6b6290;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
+      '.chempty{text-align:center;color:var(--muted,#6b6290);padding:18px 8px}' +
+      '.chbtn,.chat button{transition:transform .08s ease,background-color .15s ease,color .15s ease}.chat button:active:not(:disabled){transform:scale(.95)}' +
+      '@media (prefers-reduced-motion:no-preference){' +
+      '.chat.chin{animation:chfade .2s ease-out}@keyframes chfade{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}' +
+      '.chm.new.u{animation:chsend .22s cubic-bezier(.2,.8,.3,1)}@keyframes chsend{from{opacity:0;transform:translateY(12px) scale(.96)}to{opacity:1;transform:none}}' +
+      '.chm.new.a .chb{animation:chrev .3s ease-out both;animation-delay:calc(var(--d,0) * 60ms)}@keyframes chrev{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}' +
+      '.chwc.new{animation:chsend .25s ease-out}.chib.pop svg,.chib.pop::before{animation:chpop .35s ease-out}@keyframes chpop{0%{transform:scale(1)}40%{transform:scale(1.35)}100%{transform:scale(1)}}' +
+      '.chib.ok{animation:chflash .6s ease-out}@keyframes chflash{from{background:rgba(46,125,79,.25)}to{background:transparent}}}' +
+      '@media (prefers-reduced-motion:reduce){.chdots i{animation:none;opacity:.7}}';
     document.head.appendChild(st);
 
     function esc2(s) { return typeof esc === 'function' ? esc(s) : String(s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
     function uuid() { try { if (crypto.randomUUID) return crypto.randomUUID(); } catch (x) {} return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (c) { var r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 3 | 8)).toString(16); }); }
 
-    /* ---- stockage : Supabase (privé par compte, règle RLS) ou, sans connexion au serveur, ce navigateur ---- */
+    /* ---- sons : courts, originaux (synthétisés, aucun fichier), désactivés par défaut, préférence mémorisée ---- */
+    var SND = { ctx: null, last: {}, on: false };
+    try { SND.on = localStorage.getItem('kdChatSnd') === '1'; } catch (x) {}
+    var PAT = { send: [[523, 0, .07], [784, .06, .09]], recv: [[659, 0, .1], [988, .09, .16]], copy: [[1500, 0, .045]], fav: [[784, 0, .08], [1175, .07, .15]], ok: [[523, 0, .07], [659, .07, .07], [784, .14, .13]], err: [[330, 0, .12], [247, .11, .2]] };
+    function snd(n, force) {
+      if ((!SND.on && !force) || document.hidden || !PAT[n]) return;
+      var now = Date.now(); if (SND.last[n] && now - SND.last[n] < 250) return; SND.last[n] = now;   /* jamais deux fois le même son d'affilée */
+      try {
+        var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+        if (!SND.ctx) SND.ctx = new AC(); var c = SND.ctx; if (c.state === 'suspended') c.resume();
+        var vol = 0.07 * (typeof aidVol === 'function' ? Math.max(0.15, Math.min(1, aidVol())) : 1), t0 = c.currentTime;
+        PAT[n].forEach(function (p) {
+          var o = c.createOscillator(), g = c.createGain(); o.type = 'sine'; o.frequency.value = p[0];
+          g.gain.setValueAtTime(0.0001, t0 + p[1]); g.gain.exponentialRampToValueAtTime(vol, t0 + p[1] + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t0 + p[1] + p[2]);
+          o.connect(g); g.connect(c.destination); o.start(t0 + p[1]); o.stop(t0 + p[1] + p[2] + 0.03);
+        });
+      } catch (x) {}
+    }
+
+    /* ---- stockage des conversations : Supabase (privé, règle RLS) ou, sans serveur, ce navigateur ---- */
     function lsKey() { return 'kdChats:' + (user && user.id || 'x'); }
     function lsGet() { try { return JSON.parse(localStorage.getItem(lsKey()) || '[]'); } catch (x) { return []; } }
     function lsSet(a) { try { localStorage.setItem(lsKey(), JSON.stringify(a.slice(0, 30))); } catch (x) {} }
@@ -41309,41 +41360,79 @@ var PAR="";
       del: function (id) { if (backend && backend.chatDelete) return backend.chatDelete(id); lsSet(lsGet().filter(function (x) { return x.id !== id; })); return Promise.resolve(true); }
     };
 
-    /* ---- mise en forme des réponses : gras, listes, japonais, furigana 漢字(かんじ) en vrais ruby ---- */
+    /* ---- favoris (mots du dico) : S.dcFavs = [{jp, kana, fr}] ---- */
+    function favs() { if (!S) return []; if (!Array.isArray(S.dcFavs)) S.dcFavs = []; return S.dcFavs; }
+    function favHas(jp) { return favs().some(function (f) { return f.jp === jp; }); }
+    function favToggle(e) {
+      var a = favs(), i = -1; a.forEach(function (f, k) { if (f.jp === e.jp) i = k; });
+      if (i >= 0) { a.splice(i, 1); persist(); return false; }
+      a.unshift({ jp: e.jp, kana: e.kana || '', fr: String(e.fr || '').slice(0, 120) }); S.dcFavs = a.slice(0, 200); persist(); return true;
+    }
+
+    /* ---- japonais cliquable, texte à lire / copier ---- */
+    var JM = null;
+    function jm() { if (!JM) { JM = new Map(); dcBuild().all.forEach(function (e) { if (e.jp && !JM.has(e.jp)) JM.set(e.jp, e); }); } return JM; }
+    function kOK(c) { try { return !!kxInfo(c); } catch (x) { return false; } }
+    function jpRun(run) {
+      var out = '', i = 0;
+      while (i < run.length) {
+        var hit = 0;
+        for (var L = Math.min(6, run.length - i); L >= 1; L--) { var sub = run.substr(i, L), e = jm().get(sub); if (e && KJ.test(sub)) { out += '<span class="jw" data-w="' + e.i + '">' + sub + '</span>'; hit = L; break; } }
+        if (!hit) { var c = run.charAt(i); out += KJ.test(c) && kOK(c) ? '<span class="jw" data-k="' + c + '">' + c + '</span>' : c; hit = 1; }
+        i += hit;
+      }
+      return '<span class="jp">' + out + '</span>';
+    }
     function inl(x) {
       var h = esc2(x).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
-      h = h.replace(/([一-鿿々]+)[(（]([ぁ-ゖー]+)[)）]/g, '<ruby>$1<rt>$2</rt></ruby>');
-      return h.replace(/(<ruby>.*?<\/ruby>)|([぀-ヿ㐀-鿿ー々]+)/g, function (m, a, b) { return a ? a : '<span class="jp">' + b + '</span>'; });
+      h = h.replace(/([一-鿿々]+[ぁ-ゖ]{0,3})[(（]([ぁ-ゖー]+)[)）]/g, '<ruby>$1<rt>$2</rt></ruby>');
+      return h.replace(/(<ruby>.*?<\/ruby>)|([぀-ヿ㐀-鿿ー々]+)/g, function (m, a, b) { return a ? a : jpRun(b); });
+    }
+    function jpOnly(line) {
+      var t = String(line).replace(/\*\*/g, '').replace(/[(（][ぁ-ゖー、 ]+[)）]/g, '');
+      var runs = t.match(/[぀-ヿ㐀-鿿ー々、。！？「」・…]+/g) || [];
+      return runs.filter(function (r) { return /[぀-ヿ㐀-鿿]/.test(r.replace(/[、。！？「」・…]/g, '')); }).join(' ').trim();
+    }
+    function speakable(ja) { return ja.split(/\s+/).some(function (r) { return r.replace(/[、。！？「」・…]/g, '').length >= 5; }); }
+    function lineTools(ln) {
+      var ja = jpOnly(ln); if (!speakable(ja)) return '';
+      return '<span class="chlt"><button type="button" class="chib" data-chsay="' + esc2(ja) + '" aria-label="Écouter cette phrase">' + ICON.spk + '</button><button type="button" class="chib" data-chcopy="' + esc2(ja) + '" aria-label="Copier cette phrase">' + ICON.cpy + '</button></span>';
     }
     function fmt(t) {
-      var out = [], inList = false;
+      var out = [], inList = false, n = 0;
       String(t).split('\n').forEach(function (ln) {
-        var m = /^\s*(?:[-*•]|\d+[.)])\s+(.*)$/.exec(ln);
-        if (m) { if (!inList) { out.push('<ul>'); inList = true; } out.push('<li>' + inl(m[1]) + '</li>'); return; }
+        var m = /^\s*(?:[-*•]|\d+[.)])\s+(.*)$/.exec(ln), d = ' style="--d:' + Math.min(n, 10) + '"';
+        if (m) { if (!inList) { out.push('<ul class="chb"' + d + '>'); inList = true; } out.push('<li>' + inl(m[1]) + lineTools(m[1]) + '</li>'); n++; return; }
         if (inList) { out.push('</ul>'); inList = false; }
-        if (ln.trim()) out.push('<p>' + inl(ln.replace(/^#+\s*/, '')) + '</p>');
+        if (ln.trim()) { var s = ln.replace(/^#+\s*/, ''); out.push('<p class="chb' + (/^\s*\*\*[^*]{2,28}\*\*\s*[:：]?/.test(s) ? ' chl' : '') + '"' + d + '>' + inl(s) + lineTools(s) + '</p>'); n++; }
       });
       if (inList) out.push('</ul>');
       return out.join('');
     }
+    function speakLines(text) { return String(text).split('\n').map(jpOnly).filter(speakable); }
+    function say(text) { if (text) aidSpeak(text, 0.9); }
+    function copyText(text, btn) {
+      function done(ok) { if (ok && btn) { btn.classList.add('ok'); setTimeout(function () { btn.classList.remove('ok'); }, 1300); } snd(ok ? 'copy' : 'err'); if (!ok) toast('Copie impossible : sélectionne le texte à la main.'); }
+      function fb() { try { var ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;opacity:0;top:0'; document.body.appendChild(ta); ta.select(); var ok = document.execCommand('copy'); document.body.removeChild(ta); done(ok); } catch (x) { done(false); } }
+      try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { done(true); }, fb); else fb(); } catch (x) { fb(); }
+    }
+    function plain(t) { return String(t).replace(/\*\*/g, '').replace(/^\s*#+\s*/gm, ''); }
 
-    /* ---- fiches du dico jointes au message (l'IA s'appuie dessus : plus fiable) ---- */
-    var JM = null;
-    function jm() { if (!JM) { JM = new Map(); dcBuild().all.forEach(function (e) { if (e.jp && !JM.has(e.jp)) JM.set(e.jp, e); }); } return JM; }
+    /* ---- fiches du dico jointes au message (l'IA s'appuie dessus) ---- */
     function fichesFor(q) {
       var A = window.__kdAi, out = [], used = {}; if (!A || q.length > 400) return out;
-      (q.match(/[぀-ヿ㐀-鿿ー々]+/g) || []).forEach(function (run) {
+      (q.match(JRUN) || []).forEach(function (run) {
         run = run.slice(0, 30);
         for (var i = 0; i < run.length && out.length < 4;) {
           var hit = 0;
           for (var L = Math.min(6, run.length - i); L >= 1; L--) {
             var sub = run.substr(i, L), e = jm().get(sub);
-            if (e && (/[一-鿿]/.test(sub) || sub.length >= 3) && !used[sub]) { if (sub.length === 1) { var kf = A.kanjiFiche(sub); if (kf) out.push(kf); } out.push(A.fiche(e)); used[sub] = 1; Array.from(sub).forEach(function (c) { used[c] = 1; }); hit = L; break; }
+            if (e && (KJ.test(sub) || sub.length >= 3) && !used[sub]) { if (sub.length === 1) { var kf = A.kanjiFiche(sub); if (kf) out.push(kf); } out.push(A.fiche(e)); used[sub] = 1; Array.from(sub).forEach(function (c) { used[c] = 1; }); hit = L; break; }
           }
           i += hit || 1;
         }
       });
-      if (q.length <= 40) Array.from(q).forEach(function (c) { if (out.length < 6 && /[一-鿿]/.test(c) && !used[c]) { used[c] = 1; var f = A.kanjiFiche(c); if (f) out.push(f); } });
+      if (q.length <= 40) Array.from(q).forEach(function (c) { if (out.length < 6 && KJ.test(c) && !used[c]) { used[c] = 1; var f = A.kanjiFiche(c); if (out.length < 6 && f) out.push(f); } });
       return out;
     }
     function levelLabel() {
@@ -41352,11 +41441,45 @@ var PAR="";
       return m[c] || '';
     }
 
+    /* ---- cartes issues du dico (données fiables, affichées tout de suite, avant la réponse de l'IA) ---- */
+    function wordCard(e, fresh) {
+      var rd = e.kana && e.kana !== e.jp ? '<span class="chwk jp">' + esc2(e.kana) + '</span>' : '';
+      return '<div class="chwc' + (fresh ? ' new' : '') + '"><span class="chwj jp">' + esc2(e.jp) + '</span>' + rd + '<div class="chwf">' + esc2(e.fr || '') + '</div><div class="chwb">' + dcBadges(e) + '</div><div class="chwa">' +
+        '<button type="button" class="chib" data-chsay="' + esc2(e.kana || e.jp) + '" aria-label="Écouter">' + ICON.spk + '</button>' +
+        '<button type="button" class="chib' + (favHas(e.jp) ? ' on' : '') + '" data-chfav="' + e.i + '" aria-label="Ajouter aux favoris">' + ICON.star(favHas(e.jp)) + '</button>' +
+        '<button type="button" class="chib" data-w="' + e.i + '">Fiche complète</button></div></div>';
+    }
+    function kanjiCard(c, fresh) {
+      var i = null, k = null; try { i = kxInfo(c); k = typeof KMAP === 'object' && KMAP[c]; } catch (x) {} if (!i) return '';
+      return '<div class="chwc' + (fresh ? ' new' : '') + '"><div class="chkc"><span class="chkb jp">' + esc2(c) + '</span><div class="chkr"><div><b>SENS</b> ' + esc2(i.sens || '—') + '</div><div><b>ON</b> <span class="jp">' + esc2((i.on || []).join('、') || '—') + '</span></div><div><b>KUN</b> <span class="jp">' + esc2((i.kun || []).join('、') || '—') + '</span></div>' +
+        (k && k.parts ? '<div><b>FORME</b> ' + esc2(k.parts) + '</div>' : '') + '</div></div><div class="chwa"><button type="button" class="chib" data-chsay="' + esc2(c) + '" aria-label="Écouter">' + ICON.spk + '</button><button type="button" class="chib" data-k="' + esc2(c) + '">Fiche complète</button></div></div>';
+    }
+    function cardsFor(text, fresh) {
+      var t = String(text || '').trim(); if (!t || t.length > 40 || /[。！？?？]/.test(t)) return '';
+      var runs = t.match(JRUN) || []; if (!runs.length) return '';
+      var words = [], ks = [], used = {};
+      runs.forEach(function (run) {
+        run = run.slice(0, 14);
+        for (var i = 0; i < run.length;) {
+          var hit = 0;
+          for (var L = Math.min(6, run.length - i); L >= 1; L--) { var sub = run.substr(i, L), e = jm().get(sub); if (e && (KJ.test(sub) || sub.length >= 3) && !used[sub]) { if (L > 1 || !/(kanji|漢字)/i.test(t)) { words.push(e); } used[sub] = 1; hit = L; if (L === 1) ks.push(sub); break; } }
+          if (!hit) { var c = run.charAt(i); if (KJ.test(c) && ks.indexOf(c) < 0 && !used[c]) ks.push(c); hit = 1; }
+          i += hit;
+        }
+      });
+      var one = Array.from(t.replace(/[^一-鿿]/g, '')); var kOnly = /(kanji|漢字)/i.test(t) || (one.length === 1 && Array.from(t).length <= 2);
+      if (kOnly && ks.length) return kanjiCard(ks[0], fresh);
+      if (words.length) return words.slice(0, 2).map(function (e) { return wordCard(e, fresh); }).join('');
+      if (ks.length && ks.length <= 2) return ks.map(function (c) { return kanjiCard(c, fresh); }).join('');
+      return '';
+    }
+
     /* ---- écran ---- */
+    var FU = ['Explique-moi plus en détail', 'Propose une autre traduction ou formulation', null];
     function logHTML() {
       var c = CH.cur, h = '';
       if (!c || !c.msgs.length) {
-        h += '<div class="chhello"><span class="chk jp" aria-hidden="true">問</span><h3>Que veux-tu apprendre aujourd’hui ?</h3><p>Écris comme tu veux, en français ou en japonais.</p></div>' +
+        return '<div class="chhello"><h3>Que veux-tu apprendre aujourd’hui ?</h3><p>Écris comme tu veux, en français ou en japonais.</p></div>' +
           '<div class="chsug">' +
           '<button type="button" data-ch="sug:0"><b>Traduire une phrase</b><small>français ⇄ japonais</small></button>' +
           '<button type="button" data-ch="sug:1"><b>Comprendre un kanji</b><small>sens, lectures, composition</small></button>' +
@@ -41364,10 +41487,17 @@ var PAR="";
           '<button type="button" data-ch="sug:3"><b>Une règle de grammaire</b><small>avec des exemples</small></button></div>' +
           '<div class="chex"><span>Ou essaie directement :</span>' +
           '<button type="button" data-ch="ex:0">降りる ou 下る ?</button><button type="button" data-ch="ex:1">Comment dire « je suis gêné » ?</button><button type="button" data-ch="ex:2">Pourquoi と dans cette phrase ?</button></div>';
-        return h;
       }
-      c.msgs.forEach(function (m, i) { h += m.r === 'u' ? '<div class="chm u">' + esc2(m.t) + '</div>' : '<div class="chm a" data-i="' + i + '">' + fmt(m.t) + '</div>'; });
-      if (CH.busy) h += '<div class="chm a" id="chWait" role="status" aria-label="L’IA rédige sa réponse"><span class="chdots"><i></i><i></i><i></i></span></div>';
+      var lastA = -1; c.msgs.forEach(function (m, i) { if (m.r === 'a') lastA = i; });
+      c.msgs.forEach(function (m, i) {
+        var nw = CH.fresh === i ? ' new' : '';
+        if (m.r === 'u') { h += '<div class="chm u' + nw + '">' + esc2(m.t) + '</div>'; h += cardsFor(m.t, nw); return; }
+        var sl = speakLines(m.t);
+        h += '<div class="chm a' + nw + '" data-i="' + i + '">' + fmt(m.t) + '<div class="chact"><button type="button" class="chib" data-chcopyall="' + i + '" aria-label="Copier la réponse">' + ICON.cpy + '</button>' +
+          (sl.length >= 2 ? '<button type="button" class="chib" data-chsayall="' + i + '" aria-label="Écouter les exemples">' + ICON.spk + '<span>Écouter les exemples</span></button>' : '') + '</div></div>';
+        if (i === lastA && i === c.msgs.length - 1 && !CH.busy) h += '<div class="chfu"><button type="button" data-ch="fu:0">Explique plus</button><button type="button" data-ch="fu:1">Autre traduction</button><button type="button" data-ch="fu:2">Comparer avec…</button></div>';
+      });
+      if (CH.busy) h += '<div class="chm a" id="chWait" role="status" aria-label="Ton professeur rédige sa réponse"><span class="chwait"><span class="chdots"><i></i><i></i><i></i></span><small>Ton professeur réfléchit…</small></span></div>';
       else if (CH.err) h += '<div class="chm e" role="alert">' + esc2(CH.err) + '<button type="button" data-ch="retry">Réessayer</button></div>';
       return h;
     }
@@ -41381,11 +41511,24 @@ var PAR="";
       });
       return h + '</div><p class="chnote">Tes conversations sont rattachées à ton compte : les autres élèves ne les voient pas.</p>';
     }
+    function favHTML() {
+      var a = favs(), h = '<div class="chhist">';
+      if (!a.length) return h + '<p class="chempty">Aucun favori pour l’instant. Touche l’étoile sur la carte d’un mot pour le garder ici.</p></div>';
+      a.forEach(function (f) {
+        var e = jm().get(f.jp);
+        h += '<div class="chrow"><div class="chfav"><div><b class="jp">' + esc2(f.jp) + '</b> <span class="jp">' + esc2(f.kana && f.kana !== f.jp ? f.kana : '') + '</span><small>' + esc2(f.fr) + '</small></div>' +
+          '<button type="button" class="chib" data-chsay="' + esc2(f.kana || f.jp) + '" aria-label="Écouter">' + ICON.spk + '</button>' + (e ? '<button type="button" class="chib" data-w="' + e.i + '">Fiche</button>' : '') + '</div>' +
+          '<button type="button" class="chdel" data-chunfav="' + esc2(f.jp) + '" aria-label="Retirer des favoris">✕</button></div>';
+      });
+      return h + '</div>';
+    }
     function chatHTML() {
-      if (CH.uid !== (user && user.id)) { CH.uid = user && user.id; CH.convs = []; CH.cur = null; CH.loaded = false; CH.err = ''; CH.menu = false; CH.draft = ''; }
-      var h = '<div class="chat" id="chRoot"><div class="chh"><span class="chseal jp" aria-hidden="true">問</span><div><b>Ton professeur de japonais</b><small>Pose n’importe quelle question</small></div></div>' +
-        '<div class="chtools"><button type="button" data-ch="new">＋ Nouvelle</button><button type="button" data-ch="hist">' + (CH.menu ? '‹ Retour au chat' : 'Historique') + '</button><button type="button" data-ch="classic">Parcourir le dico</button></div>';
-      if (CH.menu) h += histHTML();
+      if (CH.uid !== (user && user.id)) { CH.uid = user && user.id; CH.convs = []; CH.cur = null; CH.loaded = false; CH.err = ''; CH.menu = ''; CH.draft = ''; }
+      var h = '<div class="chat chin" id="chRoot"><div class="chh"><span class="chseal jp" aria-hidden="true">問</span><div class="chht"><b>Ton professeur de japonais</b><small>Pose n’importe quelle question</small></div>' +
+        '<button type="button" class="chsnd" data-ch="snd" aria-pressed="' + SND.on + '" aria-label="' + (SND.on ? 'Désactiver les sons' : 'Activer les sons') + '" title="' + (SND.on ? 'Sons activés' : 'Sons désactivés') + '">' + (SND.on ? ICON.snd : ICON.mute) + '</button></div>' +
+        '<div class="chtools"><button type="button" data-ch="new">＋ Nouvelle</button><button type="button" data-ch="hist"' + (CH.menu === 'hist' ? ' class="on"' : '') + '>Historique</button><button type="button" data-ch="fav"' + (CH.menu === 'fav' ? ' class="on"' : '') + '>Favoris' + (favs().length ? ' (' + favs().length + ')' : '') + '</button><button type="button" data-ch="classic" title="Parcourir le dictionnaire">Dico</button></div>';
+      if (CH.menu === 'hist') h += histHTML();
+      else if (CH.menu === 'fav') h += favHTML();
       else h += '<div class="chlog" id="chLog" aria-live="polite">' + logHTML() + '</div>' +
         '<div class="chcomp"><form class="chform" data-chform="1"><textarea id="chIn" rows="1" maxlength="1500" enterkeyhint="send" placeholder="Écris ta question en français ou en japonais…" aria-label="Ton message">' + esc2(CH.draft) + '</textarea><button type="submit" id="chSend" aria-label="Envoyer">➤</button></form>' +
         '<p class="chnote">L’IA peut se tromper : vérifie les points importants.</p></div>';
@@ -41396,7 +41539,7 @@ var PAR="";
     function after() {
       var root = document.getElementById('chRoot'); if (!root) return;
       var nav = document.getElementById('nav'); if (nav && nav.offsetHeight) root.style.setProperty('--chnav', nav.offsetHeight + 'px');
-      if (!CH.loaded) store.list().then(function (l) { CH.convs = l || []; CH.loaded = true; if (CH.menu) render(); }).catch(function () { CH.loaded = true; CH.convs = []; if (CH.menu) render(); });
+      if (!CH.loaded) store.list().then(function (l) { CH.convs = l || []; CH.loaded = true; if (CH.menu === 'hist') render(); }).catch(function () { CH.loaded = true; CH.convs = []; if (CH.menu === 'hist') render(); });
       grow(); syncBtn();
     }
     function grow() { var t = document.getElementById('chIn'); if (!t) return; t.style.height = 'auto'; t.style.height = Math.min(t.scrollHeight, 120) + 'px'; }
@@ -41404,9 +41547,9 @@ var PAR="";
     function render() { var host = document.getElementById('dcHost'); if (host && CH.view === 'chat') host.innerHTML = chatHTML(); }
     function renderLog(scrollTo) {
       var lg = document.getElementById('chLog'); if (!lg) return;
-      lg.innerHTML = logHTML(); syncBtn();
+      lg.innerHTML = logHTML(); CH.fresh = -1; syncBtn();
       if (scrollTo === 'end') { var w = document.getElementById('chWait') || lg.lastElementChild; if (w) w.scrollIntoView({ block: 'end', behavior: 'smooth' }); }
-      else if (scrollTo === 'answer') { var a = lg.querySelector('.chm.a:last-child, .chm.e:last-child'); if (a) a.scrollIntoView({ block: 'start', behavior: 'smooth' }); }
+      else if (scrollTo === 'answer') { var a = lg.querySelectorAll('.chm.a'); a = a[a.length - 1]; if (a) a.scrollIntoView({ block: 'start', behavior: 'smooth' }); }
     }
 
     /* ---- envoi ---- */
@@ -41415,8 +41558,8 @@ var PAR="";
         : e === 'slow' ? 'Tu envoies beaucoup de messages d’un coup. Attends quelques minutes, puis réessaie.'
         : 'Ton professeur est très sollicité en ce moment. Réessaie dans un instant.';
     }
-    function persist(c) {
-      store.save(c).catch(function () {});
+    function persist2(c) {
+      store.save({ id: c.id, title: c.title, t: c.t, msgs: c.msgs.map(function (m) { return { r: m.r, t: m.t }; }) }).catch(function () {});
       CH.convs = [c].concat(CH.convs.filter(function (x) { return x.id !== c.id; }));
       while (CH.convs.length > 30) { var old = CH.convs.pop(); store.del(old.id).catch(function () {}); }
     }
@@ -41429,36 +41572,56 @@ var PAR="";
       var asked = c;
       backend.aiAsk({ q: last.t, hist: hist, fiche: fichesFor(last.t), level: levelLabel() }).then(function (r) {
         CH.busy = false;
-        if (r && r.answer) { asked.msgs.push({ r: 'a', t: String(r.answer).slice(0, 6000) }); asked.t = Date.now(); persist(asked); CH.err = ''; }
-        else CH.err = errText(r && r.error);
+        if (r && r.answer) { asked.msgs.push({ r: 'a', t: String(r.answer).slice(0, 6000) }); asked.t = Date.now(); persist2(asked); CH.err = ''; CH.fresh = asked.msgs.length - 1; snd('recv'); }
+        else { CH.err = errText(r && r.error); snd('err'); }
         if (CH.cur === asked) renderLog(r && r.answer ? 'answer' : 'end');
-      }).catch(function () { CH.busy = false; CH.err = 'Pas de connexion avec le serveur. Vérifie ton réseau, puis réessaie.'; if (CH.cur === asked) renderLog('end'); });
+      }).catch(function () { CH.busy = false; CH.err = 'Pas de connexion avec le serveur. Vérifie ton réseau, puis réessaie.'; snd('err'); if (CH.cur === asked) renderLog('end'); });
     }
     function send(text) {
       text = String(text || '').trim(); if (!text || CH.busy) return;
       if (!CH.cur) CH.cur = { id: uuid(), title: text.replace(/\s+/g, ' ').slice(0, 48), msgs: [], t: Date.now() };
-      var ms = CH.cur.msgs; if (ms.length && ms[ms.length - 1].r === 'u') ms.pop();   /* question restée sans réponse : remplacée */
-      ms.push({ r: 'u', t: text.slice(0, 1500) }); CH.draft = ''; CH.err = '';
+      var ms = CH.cur.msgs; if (ms.length && ms[ms.length - 1].r === 'u') ms.pop();
+      ms.push({ r: 'u', t: text.slice(0, 1500) }); CH.draft = ''; CH.err = ''; CH.fresh = ms.length - 1; snd('send');
       var t = document.getElementById('chIn'); if (t) { t.value = ''; grow(); }
       request();
     }
-    function newChat() { CH.cur = null; CH.err = ''; CH.menu = false; CH.draft = ''; render(); window.scrollTo(0, 0); var t = document.getElementById('chIn'); if (t) try { t.focus({ preventScroll: true }); } catch (x) {} }
+    function newChat() { CH.cur = null; CH.err = ''; CH.menu = ''; CH.draft = ''; render(); window.scrollTo(0, 0); }
 
     var SUG = ['Traduis en japonais : ', 'Explique-moi le kanji ', 'Apprends-moi une expression japonaise très utilisée à l’oral', 'Explique-moi la règle de grammaire : '];
     var EX = ['Quelle est la différence entre 降りる et 下る ?', 'Comment dire que je suis gêné en japonais ?', 'Pourquoi utilise-t-on と dans « 友達と行く » ?'];
+    function pulse(b) { if (!b) return; b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); }
     document.addEventListener('click', function (ev) {
-      var b = ev.target.closest && ev.target.closest('[data-ch]'); if (!b) return;
+      var t = ev.target; if (!t.closest || !document.getElementById('chRoot') || !document.getElementById('chRoot').contains(t)) return;
+      var b;
+      if ((b = t.closest('[data-chsay]'))) { pulse(b); say(b.getAttribute('data-chsay')); return; }
+      if ((b = t.closest('[data-chsayall]'))) { pulse(b); var m = CH.cur && CH.cur.msgs[+b.getAttribute('data-chsayall')]; if (m) say(speakLines(m.t).join('。 ').replace(/。+/g, '。')); return; }
+      if ((b = t.closest('[data-chcopy]'))) { copyText(b.getAttribute('data-chcopy'), b); return; }
+      if ((b = t.closest('[data-chcopyall]'))) { var m2 = CH.cur && CH.cur.msgs[+b.getAttribute('data-chcopyall')]; if (m2) copyText(plain(m2.t), b); return; }
+      if ((b = t.closest('[data-chfav]'))) {
+        var e = dcBuild().all[+b.getAttribute('data-chfav')]; if (!e) return; var on = favToggle(e);
+        Array.prototype.forEach.call(document.querySelectorAll('[data-chfav="' + e.i + '"]'), function (x) { x.classList.toggle('on', on); x.innerHTML = ICON.star(on); });
+        pulse(b); if (on) { snd('fav'); } toast(on ? '« ' + e.jp + ' » ajouté aux favoris' : '« ' + e.jp + ' » retiré des favoris');
+        var fb = document.querySelector('.chtools [data-ch=fav]'); if (fb) fb.textContent = 'Favoris' + (favs().length ? ' (' + favs().length + ')' : ''); return;
+      }
+      if ((b = t.closest('[data-chunfav]'))) { var jp = b.getAttribute('data-chunfav'); S.dcFavs = favs().filter(function (f) { return f.jp !== jp; }); persist(); render(); return; }
+      if ((b = t.closest('[data-w]'))) { dcOpen(+b.getAttribute('data-w')); return; }
+      if ((b = t.closest('[data-k]'))) { nvShow({ k: b.getAttribute('data-k') }, 'push'); return; }
+      b = t.closest('[data-ch]'); if (!b) return;
       var p = b.getAttribute('data-ch'), k = p.split(':')[0], v = p.slice(k.length + 1);
-      if (k === 'sug') { CH.draft = SUG[+v] || ''; var t = document.getElementById('chIn'); if (t) { t.value = CH.draft; grow(); syncBtn(); t.focus(); try { t.setSelectionRange(t.value.length, t.value.length); } catch (x) {} } }
+      if (k === 'sug') { CH.draft = SUG[+v] || ''; var ta = document.getElementById('chIn'); if (ta) { ta.value = CH.draft; grow(); syncBtn(); ta.focus(); try { ta.setSelectionRange(ta.value.length, ta.value.length); } catch (x) {} } }
       else if (k === 'ex') send(EX[+v]);
+      else if (k === 'fu') { if (FU[+v]) send(FU[+v]); else { var tb = document.getElementById('chIn'); if (tb) { tb.value = CH.draft = 'Compare avec : '; grow(); syncBtn(); tb.focus(); try { tb.setSelectionRange(tb.value.length, tb.value.length); } catch (x) {} } } }
       else if (k === 'retry') request();
       else if (k === 'new') newChat();
-      else if (k === 'hist') { CH.menu = !CH.menu; render(); }
+      else if (k === 'hist') { CH.menu = CH.menu === 'hist' ? '' : 'hist'; render(); }
+      else if (k === 'fav') { CH.menu = CH.menu === 'fav' ? '' : 'fav'; render(); }
+      else if (k === 'snd') { SND.on = !SND.on; try { localStorage.setItem('kdChatSnd', SND.on ? '1' : '0'); } catch (x) {} b.setAttribute('aria-pressed', SND.on); b.innerHTML = SND.on ? ICON.snd : ICON.mute; b.title = SND.on ? 'Sons activés' : 'Sons désactivés'; if (SND.on) snd('ok', true); }
       else if (k === 'classic') { CH.view = 'dico'; dcRefreshAll(); window.scrollTo(0, 0); }
       else if (k === 'chat') { CH.view = 'chat'; dcRefreshAll(); window.scrollTo(0, 0); }
-      else if (k === 'open') { var c = CH.convs.filter(function (x) { return x.id === v; })[0]; if (c) { CH.cur = c; CH.menu = false; CH.err = ''; render(); setTimeout(function () { window.scrollTo(0, document.body.scrollHeight); }, 60); } }
-      else if (k === 'del') { if (!confirm('Supprimer cette conversation ?')) return; store.del(v).catch(function () {}); CH.convs = CH.convs.filter(function (x) { return x.id !== v; }); if (CH.cur && CH.cur.id === v) CH.cur = null; render(); }
+      else if (k === 'open') { var c = CH.convs.filter(function (x) { return x.id === v; })[0]; if (c) { CH.cur = c; CH.menu = ''; CH.err = ''; render(); setTimeout(function () { window.scrollTo(0, document.body.scrollHeight); }, 60); } }
+      else if (k === 'del') { if (!confirm('Supprimer cette conversation ?')) return; store.del(v).catch(function () {}); CH.convs = CH.convs.filter(function (x) { return x.id !== v; }); if (CH.cur && CH.cur.id === v) CH.cur = null; snd('ok'); render(); }
     });
+    document.addEventListener('click', function (ev) { var b = ev.target.closest && ev.target.closest('.chtop [data-ch=chat]'); if (b) { CH.view = 'chat'; dcRefreshAll(); window.scrollTo(0, 0); } });
     document.addEventListener('submit', function (ev) { var f = ev.target; if (!f || !f.getAttribute || f.getAttribute('data-chform') !== '1') return; ev.preventDefault(); var t = document.getElementById('chIn'); if (t) send(t.value); });
     document.addEventListener('keydown', function (ev) {
       if (ev.key !== 'Enter' || !ev.target || ev.target.id !== 'chIn' || ev.shiftKey || ev.isComposing || ev.keyCode === 229) return;
@@ -41466,7 +41629,7 @@ var PAR="";
     });
     document.addEventListener('input', function (ev) { if (ev.target && ev.target.id === 'chIn') { CH.draft = ev.target.value; grow(); syncBtn(); } });
 
-    /* l'ancien dico : derrière « Parcourir le dico » */
+    /* l'ancien dico : derrière « Dico » */
     var classicInner = dcInner;
     dcInner = function () {
       if (CH.view === 'dico') return '<div class="chtop"><button type="button" class="chsw" data-ch="chat">‹ Discuter avec ton professeur IA</button></div>' + classicInner.apply(this, arguments);
