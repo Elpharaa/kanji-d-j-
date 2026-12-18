@@ -830,16 +830,16 @@ body .kdbar2 .kdtk { background: rgb(138, 18, 40) !important; border: 1.5px soli
    titres en mincho, texte en gothique, aucun cadre doré, aucun pétale décoratif.
    ===================================================================== */
 :root:root:root:root {
-  --bg: #f3efe7; --surface: #fcfaf5; --surface-2: #f8f4ea; --fg: #1d1b1f; --muted: #6b665e; --line: #ded7c9; --line-2: #cfc6b4;
-  --accent: #d5402b; --accent-2: #b8321f; --accent-fg: #ffffff; --accent-soft: #fbe7e1;
-  --torii: #d5402b; --gold: #d6ccb8; --gold-soft: #efe7d3; --sumi: #1d1b1f;
-  --good: #2b7a57; --good-bg: #dff0e6; --bad: #c0392b; --bad-bg: #f9e3de;
-  --wood1: #1d1b1f; --wood2: #2b292f; --wood3: #46434c; --paper: #fcfaf5;
+  --bg: #eeead9; --surface: #f9f6ea; --surface-2: #f1ecda; --fg: #2a2a21; --muted: #6a6753; --line: #d9d2b8; --line-2: #c8bf9f;
+  --accent: #5b7a45; --accent-2: #46623a; --accent-fg: #ffffff; --accent-soft: #e0e7cf;
+  --torii: #b5573a; --gold: #d9d2b8; --gold-soft: #efe7d3; --sumi: #25251d;
+  --good: #2b7a57; --good-bg: #dff0e6; --bad: #b5473a; --bad-bg: #f9e3de;
+  --wood1: #2a2a21; --wood2: #2b292f; --wood3: #46434c; --paper: #f9f6ea;
   --lattice: none;
-  --wa-paper:#fcfaf5; --wa-paper2:#f8f4ea; --wa-wood:#1d1b1f; --wa-wood2:#46434c; --wa-gold:#d6ccb8; --wa-sak:#d5402b; --wa-sak2:#fbe7e1;
+  --wa-paper:#f9f6ea; --wa-paper2:#f8f4ea; --wa-wood:#2a2a21; --wa-wood2:#46434c; --wa-gold:#d9d2b8; --wa-sak:#5b7a45; --wa-sak2:#e0e7cf;
   --r1: 12px; --r2: 18px; --r3: 26px;
-  --sh1: 0 1px 2px rgba(29,27,31,.06), 0 2px 8px rgba(29,27,31,.05);
-  --sh2: 0 2px 4px rgba(29,27,31,.06), 0 10px 28px rgba(29,27,31,.10);
+  --sh1: 0 1px 2px rgba(45,42,28,.06), 0 2px 8px rgba(45,42,28,.05);
+  --sh2: 0 2px 4px rgba(45,42,28,.06), 0 10px 28px rgba(45,42,28,.10);
   --ease: cubic-bezier(.2,.8,.2,1);
   --font-brush: "Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif;
   color-scheme: light;
@@ -877,7 +877,7 @@ html body.inapp .status { border-bottom: 1px solid var(--line); }
 /* — Barre de navigation basse — */
 html body .nav {
   background: color-mix(in srgb, var(--surface) 92%, transparent); -webkit-backdrop-filter: blur(16px) saturate(1.3); backdrop-filter: blur(16px) saturate(1.3);
-  border: 0; border-top: 1px solid var(--line); border-radius: 0; box-shadow: 0 -6px 24px rgba(29,27,31,.06); padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px));
+  border: 0; border-top: 1px solid var(--line); border-radius: 0; box-shadow: 0 -6px 24px rgba(45,42,28,.06); padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px));
 }
 html body .tab { color: var(--muted); background: none; border: 0; border-radius: 14px; box-shadow: none; position: relative; transition: color .2s, transform .15s var(--ease); }
 html body .tab:hover { color: var(--fg); }
@@ -921,9 +921,9 @@ html body .seg, html body .gsegbar { background: var(--surface-2); border: 1px s
 html body .seg button[aria-pressed="true"], html body .seg .on, html body .gsegbar .on { background: var(--surface); color: var(--accent); box-shadow: var(--sh1); border-radius: 10px; }
 
 /* — Fenêtres, notifications — */
-html body .mbox { background: var(--surface); background-image: none; border: 0; border-radius: var(--r3) var(--r3) 0 0; box-shadow: 0 -10px 40px rgba(29,27,31,.22); }
+html body .mbox { background: var(--surface); background-image: none; border: 0; border-radius: var(--r3) var(--r3) 0 0; box-shadow: 0 -10px 40px rgba(45,42,28,.22); }
 @media (min-width: 700px) { html body .mbox { border-radius: var(--r3); } }
-html body .modal { background: rgba(29,27,31,.45); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
+html body .modal { background: rgba(45,42,28,.45); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
 html body .toast { background: var(--sumi); color: #f6f1e6; border: 0; border-radius: 99px; box-shadow: var(--sh2); }
 html body .badge { border-radius: 99px; }
 html body a { color: var(--accent); }
@@ -938,7 +938,7 @@ html body #animebg, html body #animebg.hasimg { background: var(--bg) !important
 /* — Dock de navigation (menu principal, 6 entrées) — */
 html body .kdDock {
   background: color-mix(in srgb, var(--surface) 92%, transparent); -webkit-backdrop-filter: blur(18px) saturate(1.3); backdrop-filter: blur(18px) saturate(1.3);
-  border: 0; border-top: 1px solid var(--line); box-shadow: 0 -8px 28px rgba(29,27,31,.07);
+  border: 0; border-top: 1px solid var(--line); box-shadow: 0 -8px 28px rgba(45,42,28,.07);
   padding: 8px 6px calc(8px + env(safe-area-inset-bottom, 0px)); gap: 0;
 }
 html body .kdd { color: var(--muted) !important; gap: 3px; font-size: 10px; min-height: 52px; justify-content: center; }
@@ -1027,7 +1027,7 @@ html body .nav .navfall { display: none; }
 
 /* — v1261 (5) : bandeau haut + marque en filigrane — */
 html body .status { background-image: none !important; background-color: color-mix(in srgb, var(--bg) 88%, transparent) !important; border: 0 !important; border-bottom: 1px solid var(--line) !important; border-radius: 0 !important; box-shadow: none !important; }
-html body .status::before { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Crect width='34' height='34' rx='10' fill='%23d5402b'/%3E%3Ctext x='17' y='25.4' font-size='21' text-anchor='middle' fill='white' font-family='Hiragino Mincho ProN,Yu Mincho,Noto Serif CJK JP,Noto Serif JP,serif' font-weight='700'%3E%E9%81%93%3C/text%3E%3C/svg%3E") left center / 34px 34px no-repeat !important; font-family: var(--font-display); color: var(--fg); border: 0 !important; box-shadow: none !important; padding-left: 44px !important; letter-spacing: .04em; }
+html body .status::before { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Crect width='34' height='34' rx='10' fill='%235b7a45'/%3E%3Ctext x='17' y='25.4' font-size='21' text-anchor='middle' fill='white' font-family='Hiragino Mincho ProN,Yu Mincho,Noto Serif CJK JP,Noto Serif JP,serif' font-weight='700'%3E%E9%81%93%3C/text%3E%3C/svg%3E") left center / 34px 34px no-repeat !important; font-family: var(--font-display); color: var(--fg); border: 0 !important; box-shadow: none !important; padding-left: 44px !important; letter-spacing: .04em; }
 /* — v1261 : section Histoire / Géo (même système) — */
 html body .hsearch { background: var(--surface) !important; border: 1px solid var(--line-2) !important; border-radius: var(--r1) !important; box-shadow: none !important; color: var(--fg); }
 html body .hcard { background: var(--surface) !important; background-image: none !important; border: 1px solid var(--line) !important; border-radius: var(--r2) !important; box-shadow: var(--sh1) !important; color: var(--fg) !important; transition: transform .15s var(--ease), box-shadow .2s; }
@@ -1139,3 +1139,27 @@ html body .hq { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 html body #vHub { display: flex; flex-direction: column; }
 html body #vHub > #hubDate { order: 0; } html body #vHub > #hubGo { order: 1; } html body #vHub > #hubQuick { order: 2; }
 html body #vHub > #kdStrk { order: 3; } html body #vHub > #kdFact { order: 4; } html body #vHub > #hubTab { order: 5; } html body #vHub > .hubwrap { order: 6; }
+
+/* — v1261 (16) : ambiance « maison de thé » : matcha, bois clair, papier washi, touches d'argile — */
+html body, html body.inapp, html body.onhome { background: var(--bg) !important; background-image: var(--grain), radial-gradient(120% 38% at 50% -6%, rgba(111,143,84,.16), transparent 70%), radial-gradient(90% 30% at 100% 100%, rgba(181,87,58,.05), transparent 70%) !important; background-repeat: repeat, no-repeat, no-repeat !important; }
+html body h2::before { width: 7px !important; height: 7px !important; border-radius: 50% !important; background: var(--accent) !important; box-shadow: 9px 0 0 -2px color-mix(in srgb, var(--accent) 45%, transparent) !important; margin-right: 14px; }
+html body .panel, html body .hubcard, html body .qvt, html body .hqt, html body .hubtab, html body #kdStrk, html body .kdfact, html body details.acc { border-radius: 20px !important; }
+html body #onlineBar .tklab, html body .tklab { color: var(--accent-2) !important; }
+html body #kdStrk .flame, html body #kdFlame { color: var(--torii); }
+html body .hubgo { background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 92%, #fff), var(--accent-2)) !important; }
+html body .hubgo i { background: rgba(255,255,255,.2) !important; }
+html body .kdd.on[data-k] .kdm { background: var(--accent) !important; box-shadow: 0 6px 14px color-mix(in srgb, var(--accent) 32%, transparent) !important; }
+html body .badge, html body .dcb { border-radius: 99px; }
+html body a { color: var(--accent-2); }
+html body #hubDate { color: var(--fg); letter-spacing: .08em; }
+html body .hubgo, html body .btn.primary { text-shadow: none !important; }
+html body .hh::before, html body h2::after { background: var(--accent) !important; }
+html body .hseal { background: linear-gradient(160deg, var(--accent), var(--accent-2)) !important; }
+
+html body .hqt b { font-size: .76rem !important; overflow-wrap: normal !important; word-break: normal; hyphens: none; }
+html body .hqt { padding: 12px 8px 10px; }
+html body .htile i, html body .hhub i { color: var(--accent) !important; font-style: normal; }
+html body .htile.jd i { color: var(--torii) !important; }
+html body .hintro b, html body .htile b, html body .hsearch { color: var(--fg) !important; }
+html body .hintro span, html body .htile small { color: var(--muted) !important; }
+html body .hbtn { border: 1px solid var(--line-2) !important; background: var(--surface) !important; color: var(--fg) !important; }
