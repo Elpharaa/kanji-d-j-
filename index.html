@@ -35966,7 +35966,7 @@ AIによる自動翻訳の精度は、この数年で飛躍的に高まった。
   });
 
   /* ===== v353 : installer l'application + mises à jour automatiques ===== */
-  var APP_V = 'v1257', pwaEv = null, pwaChecked = 0;
+  var APP_V = 'v1258', pwaEv = null, pwaChecked = 0;
   function pwaStandalone() { try { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (e) { return false; } }
   function pwaIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
   function pwaSync() { var b = document.querySelector('.pwalink'); if (b) b.hidden = pwaStandalone(); }
@@ -41075,7 +41075,7 @@ var PAR="";
 
   /* ===== v1256 : assistant IA du dictionnaire (Edge Function « dict-ai » ; la clé reste côté Supabase) ===== */
   (function () {
-    var AI = { hist: {}, open: '', busy: false, left: null, max: 30, ctx: {} };
+    var AI = { hist: {}, open: '', busy: false, left: null, max: 30, ctx: {}, err: {} };
     var st = document.createElement('style');
     st.textContent = '#dcAiHost{display:block;width:100%;min-width:0}.aibox{box-sizing:border-box;width:100%;max-width:100%;min-width:0;margin:14px 0 6px;border:2px solid var(--gold,#b48a2c);border-radius:16px;background:var(--card,#fffaf7);padding:10px 12px;text-align:left}' +
       '.aibtn{display:flex;align-items:center;gap:10px;width:100%;font:inherit;font-weight:700;cursor:pointer;border:0;background:none;color:var(--torii,#bf3668);padding:4px 0;text-align:left}' +
@@ -41087,7 +41087,7 @@ var PAR="";
       '.aim{overflow-wrap:anywhere;padding:8px 11px;border-radius:12px;font-size:.95rem;line-height:1.45;max-width:92%}' +
       '.aim.u{align-self:flex-end;background:var(--torii,#bf3668);color:#fff}' +
       '.aim.a{align-self:flex-start;background:#fff;border:1.5px solid var(--gold,#b48a2c);color:#2c2452}' +
-      '.aim.w{align-self:flex-start;font-style:italic;opacity:.7}' +
+      '.aim.w{align-self:flex-start;font-style:italic;opacity:.7}.aim p{margin:0 0 .5em}.aim p:last-child{margin-bottom:0}.aim ul{margin:.2em 0 .5em;padding-left:1.15em}.aim li{margin:.15em 0}.dcaih{margin:8px 2px 0;font-size:.8rem;color:var(--muted,#6b6290);text-align:center}.aierr{margin:6px 0 0;font-size:.85rem;color:var(--torii,#bf3668);font-weight:700}' +
       '.aiform{display:flex;gap:6px;margin-top:6px}' +
       '.aiform input{flex:1;min-width:0;box-sizing:border-box;min-height:42px;padding:8px 12px;border-radius:12px;border:2px solid var(--gold,#b48a2c);background:#fff;font:inherit;color:#2c2452}' +
       '.aiform button{flex:none;min-height:42px;padding:0 14px;border-radius:12px;border:0;background:var(--torii,#bf3668);color:#fff;font:inherit;font-weight:700;cursor:pointer}' +
@@ -41103,9 +41103,25 @@ var PAR="";
       } catch (x) {}
       return f;
     }
-    function fmt(t) { return esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\n/g, '<br>'); }
+    function fmt(t) {
+      var out = [], inList = false;
+      String(t).split('\n').forEach(function (ln) {
+        var m = /^\s*(?:[-*•]|\d+[.)])\s+(.*)$/.exec(ln);
+        if (m) { if (!inList) { out.push('<ul>'); inList = true; } out.push('<li>' + inl(m[1]) + '</li>'); return; }
+        if (inList) { out.push('</ul>'); inList = false; }
+        if (ln.trim()) out.push('<p>' + inl(ln) + '</p>');
+      });
+      if (inList) out.push('</ul>');
+      return out.join('');
+    }
+    function inl(x) { return esc(x).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/[぀-ヿ㐀-鿿ー々]+/g, '<span class="jp">$&</span>'); }
     function sugs(key, f) {
-      if (key.slice(0, 2) === 's:') return ['Donne 2 exemples', 'Différence avec un mot proche ?', 'Comment le retenir ?'];
+      if (key.slice(0, 2) === 's:') {
+        var q0 = key.slice(2);
+        if (/^[一-鿿]$/.test(q0)) return ['Comment est-il construit ?', 'On’yomi et kun’yomi : lesquels retenir ?', 'Les mots les plus utiles avec ce kanji'];
+        if (isQuestion(q0)) return ['Explique plus simplement', 'Donne 2 exemples'];
+        return ['Donne 2 exemples', 'Différence avec un mot proche ?', 'Comment le retenir ?'];
+      }
       return ['Explique ce mot', 'Donne 2 exemples', 'Mots proches : quelle différence ?', 'Comment le retenir ?'];
     }
     function panel(key, f) {
@@ -41113,6 +41129,7 @@ var PAR="";
       var log = h.map(function (m) { return '<div class="aim ' + (m.role === 'user' ? 'u' : 'a') + '">' + fmt(m.text) + '</div>'; }).join('');
       return '<div class="ailog" id="aiLog">' + log + '</div>' +
         ((h.length && !(key.slice(0, 2) === 's:' && h.length < 4)) ? '' : '<div class="aisug">' + s.map(function (x) { return '<button type="button" data-aisug="' + esc(x) + '">' + esc(x) + '</button>'; }).join('') + '</div>') +
+        (AI.err[key] ? '<p class="aierr">' + esc(AI.err[key]) + '</p>' : '') +
         '<form class="aiform" data-aif="1"><input type="text" maxlength="400" autocomplete="off" placeholder="Pose ta question…" aria-label="Question pour l’IA"><button type="submit">Envoyer</button></form>' +
         '<p class="ainote">L’IA peut se tromper : vérifie dans le dico. N’écris aucune donnée personnelle.' + (AI.left != null ? ' Il te reste ' + AI.left + ' question' + (AI.left > 1 ? 's' : '') + ' aujourd’hui.' : '') + '</p>';
     }
@@ -41123,11 +41140,14 @@ var PAR="";
       if (sm) {
         box.innerHTML = isOpen ? '<button type="button" class="aibtn" data-ai="close"><span class="aik jp" aria-hidden="true">問</span><span>Réponse de l’IA<small>« ' + esc(key.slice(2)) + ' » · touche pour replier</small></span></button>' + panel(key, f)
           : '<button type="button" class="aibtn" data-aigo="1"><span class="aik jp" aria-hidden="true">問</span><span>Demander à l’IA : « ' + esc(key.slice(2)) + ' »<small>Réponse rédigée à partir du dico (ou touche Entrée)</small></span></button>';
-        var lg0 = box.querySelector('#aiLog'); if (lg0) lg0.scrollTop = lg0.scrollHeight; return;
+        var lg0 = box.querySelector('#aiLog'); if (lg0) lg0.scrollTop = lg0.scrollHeight;
+        if (AI.redo) { var ri0 = box.querySelector('.aiform input'); if (ri0) ri0.value = AI.redo; }
+        return;
       }
       box.innerHTML = isOpen ? '<button type="button" class="aibtn" data-ai="close"><span class="aik jp" aria-hidden="true">問</span><span>Assistant IA<small>Touche pour replier</small></span></button>' + panel(key, f)
         : '<button type="button" class="aibtn" data-ai="open"><span class="aik jp" aria-hidden="true">問</span><span>Demander à l’IA<small>' + (f ? 'Pose une question sur ce mot' : 'Ce mot n’est pas dans le dico : l’IA peut t’aider') + '</small></span></button>';
       var lg = box.querySelector('#aiLog'); if (lg) lg.scrollTop = lg.scrollHeight;
+      if (AI.redo) { var ri = box.querySelector('.aiform input'); if (ri) ri.value = AI.redo; }
     }
     function boxHTML(key) { return '<div class="aibox" data-aik="' + esc(key) + '"></div>'; }
 
@@ -41148,18 +41168,18 @@ var PAR="";
 
     function ask(box, q) {
       var key = box.getAttribute('data-aik'); q = String(q || '').trim(); if (!q || AI.busy) return;
-      if (key.slice(0, 2) === 's:') AI.ctx[key] = searchFiches();
+      if (key.slice(0, 2) === 's:') AI.ctx[key] = searchFiches(key.slice(2));
       if (!backend || !backend.aiAsk || !user) { toast('Connecte-toi à ton compte pour utiliser l’IA.'); return; }
       var h = AI.hist[key] = AI.hist[key] || [], prior = h.slice(-6).map(function (m) { return { role: m.role, text: m.text }; });
-      h.push({ role: 'user', text: q }); AI.busy = true; render(box);
+      h.push({ role: 'user', text: q }); AI.busy = true; AI.err[key] = ''; AI.redo = ''; render(box);
       var lg = box.querySelector('#aiLog'); if (lg) { lg.insertAdjacentHTML('beforeend', '<div class="aim w" id="aiWait">L’IA réfléchit…</div>'); lg.scrollTop = lg.scrollHeight; }
       var btn = box.querySelector('.aiform button'); if (btn) btn.disabled = true;
       backend.aiAsk({ q: q, hist: prior, fiche: AI.ctx[key] || null }).then(function (r) {
         AI.busy = false;
         if (r && r.answer) { h.push({ role: 'assistant', text: r.answer }); if (r.left != null) { AI.left = r.left; AI.max = r.max || AI.max; } }
-        else { h.pop(); var m = r && r.error === 'limit' ? 'Tu as posé tes ' + AI.max + ' questions du jour. Reviens demain !' : r && r.error === 'auth' ? 'Reconnecte-toi pour utiliser l’IA.' : 'L’IA est très sollicitée en ce moment. Réessaie dans quelques minutes.'; toast(m); if (r && r.error === 'limit') AI.left = 0; }
+        else { h.pop(); var m = r && r.error === 'limit' ? 'Tu as posé tes ' + AI.max + ' questions du jour. Reviens demain !' : r && r.error === 'auth' ? 'Reconnecte-toi pour utiliser l’IA.' : 'L’IA est très sollicitée en ce moment. Réessaie dans quelques minutes.'; AI.err[key] = m + ' (ta question est remise dans la case)'; AI.redo = q; if (r && r.error === 'limit') AI.left = 0; }
         render(document.querySelector('.aibox[data-aik="' + key.replace(/"/g, '\\"') + '"]') || box);
-      }).catch(function () { AI.busy = false; h.pop(); toast('L’IA n’a pas pu répondre (connexion ?). Réessaie.'); render(box); });
+      }).catch(function () { AI.busy = false; h.pop(); AI.err[key] = 'L’IA n’a pas pu répondre (connexion ?). Ta question est remise dans la case : réessaie.'; AI.redo = q; render(box); });
     }
     document.addEventListener('click', function (ev) {
       var b = ev.target.closest && ev.target.closest('[data-ai],[data-aisug],[data-aigo]'); if (!b) return;
@@ -41175,13 +41195,34 @@ var PAR="";
       ev.preventDefault(); var i = f.querySelector('input'), box = f.closest('.aibox'); if (!i || !box) return; var q = i.value; i.value = ''; ask(box, q);
     });
     /* ===== recherche du dictionnaire = réponse de l’IA (comme un moteur de recherche) ===== */
-    function searchFiches() {
-      var m = dcMatches().slice(0, 5), out = m.map(fiche); m.forEach(function (e) { e.via = ''; }); return out;
+    function isQuestion(q) { return /[?？]/.test(q) || q.trim().split(/\s+/).length >= 3; }
+    function kanjiFiche(c) {
+      var i = null, k = null; try { i = kxInfo(c); k = typeof KMAP === 'object' && KMAP[c]; } catch (x) {}
+      if (!i) return null;
+      var fr = (i.sens || '') + (k && k.parts ? ' ; composition : ' + k.parts : '') + (k && k.tip ? ' ; astuce : ' + k.tip : '');
+      return { jp: c, kana: '', fr: fr, type: 'Kanji', lv: '', kanji: [{ c: c, sens: i.sens || '', on: (i.on || []).join('、'), kun: (i.kun || []).join('、') }] };
+    }
+    function searchFiches(q) {
+      q = String(q || dc.q || '').trim(); var out = [], chars = Array.from(q);
+      if (isQuestion(q)) {
+        var seen = {};
+        (q.match(/[぀-ヿ㐀-鿿ー々]+/g) || []).forEach(function (t) { var e = !seen[t] && (t.length > 1 || /[一-鿿]/.test(t)) && dcByJp(t); seen[t] = 1; if (e && out.length < 5) out.push(fiche(e)); });
+        return out;
+      }
+      if (chars.length <= 2 && chars.every(function (c) { return /[一-鿿]/.test(c); })) chars.forEach(function (c) { var f = kanjiFiche(c); if (f) out.push(f); });
+      var m = dcMatches().filter(function (e) { return !(out.length && e.jp === q); }).slice(0, 5 - out.length); m.forEach(function (e) { out.push(fiche(e)); e.via = ''; });
+      return out;
+    }
+    function defaultQ(q) {
+      if (/^[一-鿿]$/.test(q)) return 'Explique le kanji « ' + q + ' » : son sens, sa composition, ses lectures (on’yomi et kun’yomi, avec une phrase pour expliquer ces mots) et 2 mots courants.';
+      if (isQuestion(q)) return q;
+      return 'Traduis et explique « ' + q + ' »';
     }
     function hostBox() { var h = document.getElementById('dcAiHost'); return h ? h.querySelector('.aibox') : null; }
     function syncHost() {
       var host = document.getElementById('dcAiHost'); if (!host) return;
-      var q = (dc.q || '').trim(); if (!q) { host.innerHTML = ''; return; }
+      var qi = document.getElementById('dcQ'); if (qi) { qi.placeholder = 'Un mot, un kanji ou une question…'; qi.setAttribute('enterkeyhint', 'search'); }
+      var q = (dc.q || '').trim(); if (!q) { host.innerHTML = '<p class="dcaih">Écris un mot, un kanji ou une question, puis appuie sur Entrée : l’IA t’explique.</p>'; return; }
       var key = 's:' + q, box = hostBox();
       if (box && box.getAttribute('data-aik') === key) return;
       host.innerHTML = boxHTML(key); box = hostBox();
@@ -41192,7 +41233,7 @@ var PAR="";
       syncHost(); var box = hostBox(); if (!box) return;
       var key = box.getAttribute('data-aik'); AI.open = key;
       if (AI.hist[key]) { render(box); return; }
-      render(box); ask(box, 'Traduis et explique « ' + key.slice(2) + ' »');
+      render(box); ask(box, defaultQ(key.slice(2)));
     }
     var oldInner = dcInner;
     dcInner = function () {
