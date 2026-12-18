@@ -134,13 +134,13 @@ Deno.serve(async (req) => {
   const turns: Turn[] = [...hist, { role: "user", text: q }];
   const GROQ = "https://api.groq.com/openai/v1/chat/completions";
   const GX = { reasoning_effort: "low", max_completion_tokens: 2500 };
-  // Ordre : Mistral d'abord (test, ignoré s'il n'y a pas de clé), puis Groq n°1, Groq n°2. Gemini en dernier (clé actuellement refusée).
+  // Ordre : Groq n°1, Groq n°2, puis Mistral (ignoré sans clé). Gemini en dernier (clé actuellement refusée).
   const chain: [string, () => Promise<string>][] = [
-    ["mistral", () => openaiLike("https://api.mistral.ai/v1/chat/completions", "MISTRAL_API_KEY", "mistral-small-latest", system, turns)],
     ["groq1-120b", () => openaiLike(GROQ, "GROQ_API_KEY", "openai/gpt-oss-120b", system, turns, GX)],
     ["groq2-120b", () => openaiLike(GROQ, "GROQ_API_KEY_2", "openai/gpt-oss-120b", system, turns, GX)],
     ["groq1-20b", () => openaiLike(GROQ, "GROQ_API_KEY", "openai/gpt-oss-20b", system, turns, GX)],
     ["groq2-20b", () => openaiLike(GROQ, "GROQ_API_KEY_2", "openai/gpt-oss-20b", system, turns, GX)],
+    ["mistral", () => openaiLike("https://api.mistral.ai/v1/chat/completions", "MISTRAL_API_KEY", "mistral-small-latest", system, turns)],
     ["gemini-flash", () => gemini("gemini-2.5-flash", system, turns)],
     ["gemini-lite", () => gemini("gemini-2.5-flash-lite", system, turns)],
   ];
