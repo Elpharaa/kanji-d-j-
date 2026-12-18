@@ -35966,7 +35966,7 @@ AIによる自動翻訳の精度は、この数年で飛躍的に高まった。
   });
 
   /* ===== v353 : installer l'application + mises à jour automatiques ===== */
-  var APP_V = 'v1256', pwaEv = null, pwaChecked = 0;
+  var APP_V = 'v1257', pwaEv = null, pwaChecked = 0;
   function pwaStandalone() { try { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (e) { return false; } }
   function pwaIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
   function pwaSync() { var b = document.querySelector('.pwalink'); if (b) b.hidden = pwaStandalone(); }
@@ -41077,14 +41077,14 @@ var PAR="";
   (function () {
     var AI = { hist: {}, open: '', busy: false, left: null, max: 30, ctx: {} };
     var st = document.createElement('style');
-    st.textContent = '.aibox{margin:14px 0 6px;border:2px solid var(--gold,#b48a2c);border-radius:16px;background:var(--card,#fffaf7);padding:10px 12px;text-align:left}' +
+    st.textContent = '#dcAiHost{display:block;width:100%;min-width:0}.aibox{box-sizing:border-box;width:100%;max-width:100%;min-width:0;margin:14px 0 6px;border:2px solid var(--gold,#b48a2c);border-radius:16px;background:var(--card,#fffaf7);padding:10px 12px;text-align:left}' +
       '.aibtn{display:flex;align-items:center;gap:10px;width:100%;font:inherit;font-weight:700;cursor:pointer;border:0;background:none;color:var(--torii,#bf3668);padding:4px 0;text-align:left}' +
       '.aibtn .aik{display:inline-grid;place-items:center;width:2rem;height:2rem;border-radius:8px;background:var(--torii,#bf3668);color:#fff;font-size:1.1rem}' +
       '.aibtn small{display:block;font-weight:400;color:var(--muted,#6b6290)}' +
       '.aisug{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}' +
       '.aisug button{font:inherit;font-size:.86rem;cursor:pointer;border:1.5px solid var(--gold,#b48a2c);background:var(--gold-soft,#f2e5bb);color:inherit;border-radius:999px;padding:5px 11px}' +
       '.ailog{display:flex;flex-direction:column;gap:8px;margin:8px 0;max-height:46vh;overflow:auto}' +
-      '.aim{padding:8px 11px;border-radius:12px;font-size:.95rem;line-height:1.45;max-width:92%}' +
+      '.aim{overflow-wrap:anywhere;padding:8px 11px;border-radius:12px;font-size:.95rem;line-height:1.45;max-width:92%}' +
       '.aim.u{align-self:flex-end;background:var(--torii,#bf3668);color:#fff}' +
       '.aim.a{align-self:flex-start;background:#fff;border:1.5px solid var(--gold,#b48a2c);color:#2c2452}' +
       '.aim.w{align-self:flex-start;font-style:italic;opacity:.7}' +
@@ -41105,21 +41105,26 @@ var PAR="";
     }
     function fmt(t) { return esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\n/g, '<br>'); }
     function sugs(key, f) {
-      return f ? ['Explique ce mot', 'Donne 2 exemples', 'Mots proches : quelle différence ?', 'Comment le retenir ?']
-               : ['Traduis « ' + key.slice(2) + ' »', 'Donne 2 exemples', 'Quels kanji s’écrivent ainsi ?'];
+      if (key.slice(0, 2) === 's:') return ['Donne 2 exemples', 'Différence avec un mot proche ?', 'Comment le retenir ?'];
+      return ['Explique ce mot', 'Donne 2 exemples', 'Mots proches : quelle différence ?', 'Comment le retenir ?'];
     }
     function panel(key, f) {
       var h = AI.hist[key] || [], s = sugs(key, f);
       var log = h.map(function (m) { return '<div class="aim ' + (m.role === 'user' ? 'u' : 'a') + '">' + fmt(m.text) + '</div>'; }).join('');
       return '<div class="ailog" id="aiLog">' + log + '</div>' +
-        (h.length ? '' : '<div class="aisug">' + s.map(function (x) { return '<button type="button" data-aisug="' + esc(x) + '">' + esc(x) + '</button>'; }).join('') + '</div>') +
+        ((h.length && !(key.slice(0, 2) === 's:' && h.length < 4)) ? '' : '<div class="aisug">' + s.map(function (x) { return '<button type="button" data-aisug="' + esc(x) + '">' + esc(x) + '</button>'; }).join('') + '</div>') +
         '<form class="aiform" data-aif="1"><input type="text" maxlength="400" autocomplete="off" placeholder="Pose ta question…" aria-label="Question pour l’IA"><button type="submit">Envoyer</button></form>' +
         '<p class="ainote">L’IA peut se tromper : vérifie dans le dico. N’écris aucune donnée personnelle.' + (AI.left != null ? ' Il te reste ' + AI.left + ' question' + (AI.left > 1 ? 's' : '') + ' aujourd’hui.' : '') + '</p>';
     }
     function render(box) {
       if (!box) return;
       var key = box.getAttribute('data-aik'), isOpen = AI.open === key;
-      var f = AI.ctx[key];
+      var f = AI.ctx[key], sm = key.slice(0, 2) === 's:';
+      if (sm) {
+        box.innerHTML = isOpen ? '<button type="button" class="aibtn" data-ai="close"><span class="aik jp" aria-hidden="true">問</span><span>Réponse de l’IA<small>« ' + esc(key.slice(2)) + ' » · touche pour replier</small></span></button>' + panel(key, f)
+          : '<button type="button" class="aibtn" data-aigo="1"><span class="aik jp" aria-hidden="true">問</span><span>Demander à l’IA : « ' + esc(key.slice(2)) + ' »<small>Réponse rédigée à partir du dico (ou touche Entrée)</small></span></button>';
+        var lg0 = box.querySelector('#aiLog'); if (lg0) lg0.scrollTop = lg0.scrollHeight; return;
+      }
       box.innerHTML = isOpen ? '<button type="button" class="aibtn" data-ai="close"><span class="aik jp" aria-hidden="true">問</span><span>Assistant IA<small>Touche pour replier</small></span></button>' + panel(key, f)
         : '<button type="button" class="aibtn" data-ai="open"><span class="aik jp" aria-hidden="true">問</span><span>Demander à l’IA<small>' + (f ? 'Pose une question sur ce mot' : 'Ce mot n’est pas dans le dico : l’IA peut t’aider') + '</small></span></button>';
       var lg = box.querySelector('#aiLog'); if (lg) lg.scrollTop = lg.scrollHeight;
@@ -41143,6 +41148,7 @@ var PAR="";
 
     function ask(box, q) {
       var key = box.getAttribute('data-aik'); q = String(q || '').trim(); if (!q || AI.busy) return;
+      if (key.slice(0, 2) === 's:') AI.ctx[key] = searchFiches();
       if (!backend || !backend.aiAsk || !user) { toast('Connecte-toi à ton compte pour utiliser l’IA.'); return; }
       var h = AI.hist[key] = AI.hist[key] || [], prior = h.slice(-6).map(function (m) { return { role: m.role, text: m.text }; });
       h.push({ role: 'user', text: q }); AI.busy = true; render(box);
@@ -41156,10 +41162,11 @@ var PAR="";
       }).catch(function () { AI.busy = false; h.pop(); toast('L’IA n’a pas pu répondre (connexion ?). Réessaie.'); render(box); });
     }
     document.addEventListener('click', function (ev) {
-      var b = ev.target.closest && ev.target.closest('[data-ai],[data-aisug]'); if (!b) return;
+      var b = ev.target.closest && ev.target.closest('[data-ai],[data-aisug],[data-aigo]'); if (!b) return;
       var box = b.closest('.aibox'); if (!box) return;
       var s = b.getAttribute('data-aisug');
       if (s != null) { ask(box, s); return; }
+      if (b.getAttribute('data-aigo')) { goSearch(); return; }
       var k = box.getAttribute('data-aik'); AI.open = b.getAttribute('data-ai') === 'open' ? k : ''; render(box);
       if (AI.open) { var i = box.querySelector('.aiform input'); if (i) try { i.focus({ preventScroll: true }); } catch (x) {} }
     });
@@ -41167,20 +41174,37 @@ var PAR="";
       var f = ev.target; if (!f || !f.getAttribute || f.getAttribute('data-aif') !== '1') return;
       ev.preventDefault(); var i = f.querySelector('input'), box = f.closest('.aibox'); if (!i || !box) return; var q = i.value; i.value = ''; ask(box, q);
     });
-    /* mot introuvable : bouton dans le message « Aucun mot ne correspond » */
-    document.addEventListener('click', function (ev) {
-      var b = ev.target.closest && ev.target.closest('[data-aiq]'); if (!b) return;
-      var q = (typeof dc === 'object' && dc.q || '').trim(); if (!q) return;
-      var key = 'q:' + q; AI.ctx[key] = null; AI.open = key;
-      openModal('Demander à l’IA', '<div class="kbody inmodal">' + boxHTML(key) + '</div>', 'kmodal');
-      render(document.querySelector('.aibox[data-aik]'));
-    });
-    var oldList = dcListHTML;
-    dcListHTML = function () {
-      var h = oldList.apply(this, arguments);
-      if (h.indexOf('class="dcempty"') >= 0 && dc.q && dc.q.trim()) h = h.replace('</small></div>', '</small><button type="button" class="btn" data-aiq="1" style="margin-top:10px">Demander à l’IA</button></div>');
-      return h;
+    /* ===== recherche du dictionnaire = réponse de l’IA (comme un moteur de recherche) ===== */
+    function searchFiches() {
+      var m = dcMatches().slice(0, 5), out = m.map(fiche); m.forEach(function (e) { e.via = ''; }); return out;
+    }
+    function hostBox() { var h = document.getElementById('dcAiHost'); return h ? h.querySelector('.aibox') : null; }
+    function syncHost() {
+      var host = document.getElementById('dcAiHost'); if (!host) return;
+      var q = (dc.q || '').trim(); if (!q) { host.innerHTML = ''; return; }
+      var key = 's:' + q, box = hostBox();
+      if (box && box.getAttribute('data-aik') === key) return;
+      host.innerHTML = boxHTML(key); box = hostBox();
+      if (AI.hist[key]) AI.open = key; else if (AI.open && AI.open.slice(0, 2) === 's:') AI.open = '';
+      render(box);
+    }
+    function goSearch() {
+      syncHost(); var box = hostBox(); if (!box) return;
+      var key = box.getAttribute('data-aik'); AI.open = key;
+      if (AI.hist[key]) { render(box); return; }
+      render(box); ask(box, 'Traduis et explique « ' + key.slice(2) + ' »');
+    }
+    var oldInner = dcInner;
+    dcInner = function () {
+      var h = oldInner.apply(this, arguments);
+      setTimeout(syncHost, 0);
+      return h.replace('<div id="dcList">', '<div id="dcAiHost"></div><div id="dcList">');
     };
+    document.addEventListener('input', function (ev) { if (ev.target && ev.target.id === 'dcQ') setTimeout(syncHost, 260); });
+    document.addEventListener('keydown', function (ev) {
+      if (ev.key !== 'Enter' || !ev.target || ev.target.id !== 'dcQ' || !(dc.q || '').trim()) return;
+      ev.preventDefault(); ev.stopImmediatePropagation(); dc.q = ev.target.value; try { ev.target.blur(); } catch (x) {} goSearch();
+    }, true);
   })();
 
   backend.init().then(function (u) {
