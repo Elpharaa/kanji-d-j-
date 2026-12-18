@@ -6,20 +6,20 @@
 <link rel="icon" href="../icon-192.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Klee+One:wght@400;600&family=Shippori+Mincho:wght@500;700&family=Yuji+Syuku&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
 <style>
-:root{--bg:#f3dde3;--ws:#e6cdd5;--cream:#fbf8f0;--gold:#c49a3a;--torii:#bf3668;--ink:#1b1a22;--mut:#6b6459}
+:root{--bg:#f3efe7;--ws:#e7e1d4;--cream:#fbf8f0;--gold:#d6ccb8;--torii:#d5402b;--ink:#1b1a22;--mut:#6b6459}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0;overscroll-behavior:none}
 body{position:fixed;left:0;top:0;width:100%;height:100vh;height:100dvh;height:var(--ah,100dvh);display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:500 15px/1.35 "Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",system-ui,sans-serif;-webkit-user-select:none;user-select:none;overflow:hidden}
 [hidden]{display:none!important}
 button{font:inherit;color:inherit;cursor:pointer}
 button:disabled{opacity:.35;cursor:default}
-#top{flex:none;display:flex;align-items:center;gap:6px;padding:calc(env(safe-area-inset-top,0px) + 6px) 10px 6px;background:linear-gradient(#fffaf0,#f3e6cd);border-bottom:2px solid var(--gold);z-index:5}
+#top{flex:none;display:flex;align-items:center;gap:6px;padding:calc(env(safe-area-inset-top,0px) + 6px) 10px 6px;background:linear-gradient(#fcfaf5,#f8f4ea);border-bottom:2px solid var(--gold);z-index:5}
 #top h1{min-width:0;overflow:hidden;text-overflow:ellipsis;margin:0 auto 0 4px;font:400 1.3rem "Yuji Syuku","Shippori Mincho",serif;letter-spacing:.05em;color:#4a2f23;white-space:nowrap}
 #top h1 small{font:500 .7rem "Zen Kaku Gothic New",sans-serif;color:var(--mut);margin-left:6px;letter-spacing:0}
-.ib{flex:none;width:40px;height:40px;border-radius:12px;border:1.5px solid var(--gold);background:linear-gradient(#fffaf0,#f1e3c3);display:grid;place-items:center;text-decoration:none;color:var(--ink)}
+.ib{flex:none;width:40px;height:40px;border-radius:12px;border:1.5px solid var(--gold);background:linear-gradient(#fcfaf5,#f8f4ea);display:grid;place-items:center;text-decoration:none;color:var(--ink)}
 .ib svg{display:block}
-.pri{flex:none;height:40px;padding:0 14px;border-radius:12px;border:1.5px solid #e2b85a;background:linear-gradient(#cf3d72,#a52a58);color:#fff;font-weight:700;letter-spacing:.03em}
-.tx{flex:none;height:40px;padding:0 12px;border-radius:12px;border:1.5px solid var(--gold);background:linear-gradient(#fffaf0,#f1e3c3);font-weight:700}
+.pri{flex:none;height:40px;padding:0 14px;border-radius:12px;border:1.5px solid #d6ccb8;background:linear-gradient(#d5402b,#b8321f);color:#fff;font-weight:700;letter-spacing:.03em}
+.tx{flex:none;height:40px;padding:0 12px;border-radius:12px;border:1.5px solid var(--gold);background:linear-gradient(#fcfaf5,#f8f4ea);font-weight:700}
 .tx.on{background:linear-gradient(#e9d9f4,#d6c0ea)}
 #stage{flex:1;position:relative;min-height:0;overflow:hidden;background:var(--ws);touch-action:none}
 #cv{position:absolute;left:0;top:0;width:100%;height:100%;touch-action:none;display:block}
@@ -32,19 +32,19 @@ button:disabled{opacity:.35;cursor:default}
 #ted{position:absolute;z-index:4;margin:0;padding:0;border:1.5px dashed var(--torii);background:rgba(190,190,190,.14);resize:none;overflow:hidden;outline:none;white-space:pre;-webkit-user-select:text;user-select:text;border-radius:3px}
 #tedBar{position:absolute;z-index:4;display:flex;gap:6px}
 #tedBar button{height:34px;padding:0 12px;border-radius:10px;border:1.5px solid var(--gold);background:var(--cream);font-weight:700}
-#tedBar .ok{background:linear-gradient(#cf3d72,#a52a58);color:#fff;border-color:#e2b85a}
-#dock{flex:none;display:flex;gap:2px;overflow-x:auto;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));background:linear-gradient(#fffaf0,#f3e6cd);border-top:2px solid var(--gold);z-index:5;scrollbar-width:none}
+#tedBar .ok{background:linear-gradient(#d5402b,#b8321f);color:#fff;border-color:#d6ccb8}
+#dock{flex:none;display:flex;gap:2px;overflow-x:auto;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));background:linear-gradient(#fcfaf5,#f8f4ea);border-top:2px solid var(--gold);z-index:5;scrollbar-width:none}
 #dock::-webkit-scrollbar{display:none}
 #dock .tb:first-child{margin-left:auto}#dock .tb:last-child{margin-right:auto}
-.tb{flex:1 1 0;min-width:0;max-width:64px;position:relative;height:54px;border-radius:14px;border:1.5px solid transparent;background:none;color:#4a3f33;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-weight:700;font-size:.6rem;line-height:1;padding:0}
-.tb.on{background:linear-gradient(#cf3d72,#a52a58);color:#fff;border-color:#e2b85a}
+.tb{flex:1 1 0;min-width:0;max-width:64px;position:relative;height:54px;border-radius:14px;border:1.5px solid transparent;background:none;color:#1d1b1f;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-weight:700;font-size:.6rem;line-height:1;padding:0}
+.tb.on{background:linear-gradient(#d5402b,#b8321f);color:#fff;border-color:#d6ccb8}
 .tb i{position:absolute;top:5px;right:8px;width:11px;height:11px;border-radius:50%;border:1.5px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.3)}
 #sheet{position:absolute;left:8px;right:8px;bottom:8px;max-height:56%;overflow:auto;background:var(--cream);border:2px solid var(--gold);border-radius:18px;padding:10px 14px 12px;box-shadow:0 6px 24px rgba(60,30,40,.32);z-index:6;-webkit-user-select:none}
 @media(min-width:700px){#sheet{left:auto;width:430px}}
 #sheet h2{margin:0 0 2px;font:400 1.05rem "Yuji Syuku","Shippori Mincho",serif;color:var(--torii);display:flex;align-items:center}
 #sheet h2 button{margin-left:auto;width:32px;height:32px;border-radius:50%;border:1.5px solid var(--gold);background:#fff}
 .row{display:flex;align-items:center;gap:10px;margin:8px 0;flex-wrap:wrap}
-.lab{flex:none;width:78px;font-weight:700;font-size:.8rem;color:#4a3f33}
+.lab{flex:none;width:78px;font-weight:700;font-size:.8rem;color:#1d1b1f}
 .sw{display:flex;flex-wrap:wrap;gap:6px;flex:1;min-width:0}
 .swb{width:28px;height:28px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.3);padding:0}
 .swb.on{box-shadow:0 0 0 2.5px var(--torii)}
@@ -54,12 +54,12 @@ button:disabled{opacity:.35;cursor:default}
 .sl input{flex:1;accent-color:var(--torii);min-width:0}
 .sl b{flex:none;width:3.4em;text-align:right;font-size:.85rem}
 .seg{display:flex;flex-wrap:wrap;gap:6px;flex:1}
-.seg button{padding:6px 11px;border-radius:999px;border:1.5px solid var(--gold);background:#fffaf0;font-weight:700;font-size:.8rem}
+.seg button{padding:6px 11px;border-radius:999px;border:1.5px solid var(--gold);background:#fcfaf5;font-weight:700;font-size:.8rem}
 .seg button.on{background:var(--torii);color:#fff;border-color:var(--torii)}
 .note{margin:4px 0 0;font-size:.78rem;color:var(--mut);line-height:1.4}
 .acts{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
-.acts button{padding:8px 12px;border-radius:10px;border:1.5px solid var(--gold);background:#fffaf0;font-weight:700;font-size:.82rem}
-.acts button.dng{color:#a52a58;border-color:#d6849e}
+.acts button{padding:8px 12px;border-radius:10px;border:1.5px solid var(--gold);background:#fcfaf5;font-weight:700;font-size:.82rem}
+.acts button.dng{color:#b8321f;border-color:#d6849e}
 #toast{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);max-width:88%;background:rgba(27,26,34,.9);color:#fff;padding:9px 14px;border-radius:12px;font-size:.85rem;z-index:8;text-align:center;pointer-events:none}
 #modal{position:fixed;inset:0;background:rgba(40,20,30,.5);z-index:20;display:flex;align-items:center;justify-content:center;padding:16px}
 #modal[hidden]{display:none}
@@ -68,10 +68,297 @@ button:disabled{opacity:.35;cursor:default}
 #mbox p{margin:6px 0}
 #mbox input[type=text]{width:100%;padding:9px 12px;border:1.5px solid var(--gold);border-radius:10px;font:inherit;background:#fff;-webkit-user-select:text;user-select:text}
 .mb{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:12px}
-.mb button{padding:10px 16px;border-radius:12px;border:1.5px solid var(--gold);background:#fffaf0;font-weight:700}
-.mb button.pri{height:auto;border-color:#e2b85a;background:linear-gradient(#cf3d72,#a52a58);color:#fff}
+.mb button{padding:10px 16px;border-radius:12px;border:1.5px solid var(--gold);background:#fcfaf5;font-weight:700}
+.mb button.pri{height:auto;border-color:#d6ccb8;background:linear-gradient(#d5402b,#b8321f);color:#fff}
 .fnt{font-size:.95rem}
 @media(max-width:420px){#zOut,#zIn{display:none}#top h1{font-size:1rem}#top{gap:4px}.ib{width:36px!important}#top h1 small{display:none}#top{gap:5px;padding-left:8px;padding-right:8px}.ib{width:38px}.tx,.pri{padding:0 10px}.tb{font-size:.56rem}}
+:root:root:root:root { --ws: #e7e1d4; --cream: #fcfaf5; --ink: #1d1b1f; --mut: #6b665e; }
+/* =====================================================================
+   v1261 · JAPAN MODERN — système de design unique (encre, papier, vermillon)
+   Dernière couche : elle remplace le décor « dojo / sakura » sans toucher aux fonctions.
+   Règles du système : 1 accent (vermillon), lignes fines, rayons 12 / 18 / 26, ombres douces,
+   titres en mincho, texte en gothique, aucun cadre doré, aucun pétale décoratif.
+   ===================================================================== */
+:root:root:root:root {
+  --bg: #f3efe7; --surface: #fcfaf5; --surface-2: #f8f4ea; --fg: #1d1b1f; --muted: #6b665e; --line: #ded7c9; --line-2: #cfc6b4;
+  --accent: #d5402b; --accent-2: #b8321f; --accent-fg: #ffffff; --accent-soft: #fbe7e1;
+  --torii: #d5402b; --gold: #d6ccb8; --gold-soft: #efe7d3; --sumi: #1d1b1f;
+  --good: #2b7a57; --good-bg: #dff0e6; --bad: #c0392b; --bad-bg: #f9e3de;
+  --wood1: #1d1b1f; --wood2: #2b292f; --wood3: #46434c; --paper: #fcfaf5;
+  --lattice: none;
+  --wa-paper:#fcfaf5; --wa-paper2:#f8f4ea; --wa-wood:#1d1b1f; --wa-wood2:#46434c; --wa-gold:#d6ccb8; --wa-sak:#d5402b; --wa-sak2:#fbe7e1;
+  --r1: 12px; --r2: 18px; --r3: 26px;
+  --sh1: 0 1px 2px rgba(29,27,31,.06), 0 2px 8px rgba(29,27,31,.05);
+  --sh2: 0 2px 4px rgba(29,27,31,.06), 0 10px 28px rgba(29,27,31,.10);
+  --ease: cubic-bezier(.2,.8,.2,1);
+  --font-brush: "Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif;
+  color-scheme: light;
+}
+:root:root:root:root[data-theme="dark"] {
+  --bg: #131315; --surface: #1c1c20; --surface-2: #232328; --fg: #f0ebe0; --muted: #a39d92; --line: #2d2d33; --line-2: #3b3b43;
+  --accent: #ee6a52; --accent-2: #d9553e; --accent-fg: #1a0d0a; --accent-soft: #3a1f1a; --torii: #ee6a52; --gold: #3b3b43; --gold-soft: #2a2519; --wa-paper:#1c1c20; --wa-paper2:#232328; --wa-wood:#f0ebe0; --wa-wood2:#a39d92; --wa-gold:#3b3b43; --wa-sak:#ee6a52; --wa-sak2:#3a1f1a;
+  --sumi: #0c0c0e; --paper: #1c1c20; --good-bg: #17302580; --bad-bg: #3a1f1a; color-scheme: dark;
+}
+html:root { background: var(--bg); }
+html body, html body:not(.x), html body.inapp {
+  background: var(--bg); background-image: none; color: var(--fg);
+  font-family: var(--font-body); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+}
+.fx.petal, .inkfx { display: none !important; }
+html body .app { background: none; box-shadow: none; max-width: 36rem; }
+@media (min-width: 900px) { html body:not(.inapp) .app { max-width: 46rem; } }
+html body h2, html body h3, html body .brand, html body .panel h3 { font-family: var(--font-display); letter-spacing: 0; }
+html body h2 { color: var(--muted); font-family: var(--font-body); font-size: .74rem; letter-spacing: .12em; }
+html body h2::before { background: var(--accent); width: 3px; border-radius: 2px; box-shadow: none; }
+
+/* — En-têtes : papier, trait fin — */
+html body .bar, html body .status {
+  background: color-mix(in srgb, var(--bg) 88%, transparent); -webkit-backdrop-filter: blur(14px) saturate(1.2); backdrop-filter: blur(14px) saturate(1.2);
+  color: var(--fg); border: 0; border-bottom: 1px solid var(--line); box-shadow: none;
+}
+html body .brand { color: var(--fg); letter-spacing: .06em; }
+html body .mark { background: var(--accent); border: 0; border-radius: 10px; transform: none; box-shadow: none; color: #fff; }
+html body .wk { color: var(--muted); border: 1px solid var(--line); background: var(--surface); }
+html body .status .track { background: var(--line); border: 0; }
+html body .status .fill { background: var(--accent); }
+html body .status .coinpill { background: var(--surface); border: 1px solid var(--line); color: var(--fg); }
+html body.inapp .status { border-bottom: 1px solid var(--line); }
+
+/* — Barre de navigation basse — */
+html body .nav {
+  background: color-mix(in srgb, var(--surface) 92%, transparent); -webkit-backdrop-filter: blur(16px) saturate(1.3); backdrop-filter: blur(16px) saturate(1.3);
+  border: 0; border-top: 1px solid var(--line); border-radius: 0; box-shadow: 0 -6px 24px rgba(29,27,31,.06); padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px));
+}
+html body .tab { color: var(--muted); background: none; border: 0; border-radius: 14px; box-shadow: none; position: relative; transition: color .2s, transform .15s var(--ease); }
+html body .tab:hover { color: var(--fg); }
+html body .tab[aria-current="page"] { background: var(--accent-soft); color: var(--accent); border: 0; box-shadow: none; }
+html body .tab[aria-current="page"]::after { display: none; }
+html body .tab:active { transform: scale(.94); }
+html body .tab .nl { font-weight: 700; font-size: .68rem; }
+
+/* — Boutons — */
+html body .btn {
+  background: var(--surface); color: var(--fg); border: 1px solid var(--line-2); border-radius: var(--r1); box-shadow: var(--sh1);
+  text-shadow: none; letter-spacing: 0; font-weight: 700; min-height: 48px;
+  transition: transform .15s var(--ease), box-shadow .2s, background .2s, border-color .2s;
+}
+html body .btn:hover:not(:disabled) { box-shadow: var(--sh2); transform: translateY(-1px); border-color: var(--fg); }
+html body .btn:active:not(:disabled) { transform: scale(.97); box-shadow: none; }
+html body .btn.primary {
+  background: var(--accent); color: var(--accent-fg); border-color: var(--accent-2); text-shadow: none;
+  box-shadow: 0 1px 0 rgba(255,255,255,.25) inset, 0 6px 16px color-mix(in srgb, var(--accent) 32%, transparent);
+}
+html body .btn.primary:hover:not(:disabled) { background: var(--accent-2); box-shadow: 0 8px 20px color-mix(in srgb, var(--accent) 40%, transparent); border-color: var(--accent-2); }
+html body .btn.primary::after { display: none; }
+html body .btn:disabled { opacity: .5; box-shadow: none; }
+
+/* — Cartes et panneaux — */
+html body .panel, html body .player, html body .hubcard, html body .mode, html body .stk, html body .qcard, html body .wcard, html body .dailycard, html body .cdcard, html body .towercard, html body .mcard {
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--r2); box-shadow: var(--sh1); background-image: none;
+}
+html body .hubcard:hover, html body .mode:hover { box-shadow: var(--sh2); border-color: var(--line-2); }
+html body .hubcard::after, html body .mode::after, html body .panel::after { display: none; }
+
+/* — Champs — */
+html body input[type="text"], html body input[type="password"], html body input[type="email"], html body input[type="search"], html body input[type="number"], html body textarea, html body select, html body #ans {
+  background: var(--surface); border: 1px solid var(--line-2); border-radius: var(--r1); color: var(--fg); min-height: 50px; box-shadow: none; transition: border-color .2s, box-shadow .2s;
+}
+html body input:focus, html body textarea:focus, html body select:focus, html body #ans:focus {
+  outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent);
+}
+html body :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+html body .seg, html body .gsegbar { background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--r1); }
+html body .seg button[aria-pressed="true"], html body .seg .on, html body .gsegbar .on { background: var(--surface); color: var(--accent); box-shadow: var(--sh1); border-radius: 10px; }
+
+/* — Fenêtres, notifications — */
+html body .mbox { background: var(--surface); background-image: none; border: 0; border-radius: var(--r3) var(--r3) 0 0; box-shadow: 0 -10px 40px rgba(29,27,31,.22); }
+@media (min-width: 700px) { html body .mbox { border-radius: var(--r3); } }
+html body .modal { background: rgba(29,27,31,.45); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
+html body .toast { background: var(--sumi); color: #f6f1e6; border: 0; border-radius: 99px; box-shadow: var(--sh2); }
+html body .badge { border-radius: 99px; }
+html body a { color: var(--accent); }
+/* — v1261 (2) : neutralise l'ancien décor — */
+html:root { background: var(--bg) !important; }
+html body, html body.inapp, html body.onhome { background: var(--bg) !important; background-image: none !important; }
+html body .app { background: transparent !important; }
+#kdSplash { background: var(--sumi) !important; }
+#kdSplash .kwpt, .kwpt, .petal { display: none !important; }
+html body #animebg, html body #animebg.hasimg { background: var(--bg) !important; }
+
+/* — Dock de navigation (menu principal, 6 entrées) — */
+html body .kdDock {
+  background: color-mix(in srgb, var(--surface) 92%, transparent); -webkit-backdrop-filter: blur(18px) saturate(1.3); backdrop-filter: blur(18px) saturate(1.3);
+  border: 0; border-top: 1px solid var(--line); box-shadow: 0 -8px 28px rgba(29,27,31,.07);
+  padding: 8px 6px calc(8px + env(safe-area-inset-bottom, 0px)); gap: 0;
+}
+html body .kdd { color: var(--muted) !important; gap: 3px; font-size: 10px; min-height: 52px; justify-content: center; }
+html body .kdm {
+  width: 44px; height: 32px; border-radius: 16px; background: transparent; border: 0; box-shadow: none; color: var(--muted);
+  font-size: 1.25rem; font-family: var(--font-display); transition: background .25s var(--ease), color .2s, transform .2s var(--ease);
+}
+html body .kdd:hover .kdm { transform: none; background: var(--surface-2); }
+html body .kdd:active .kdm { transform: scale(.9); }
+html body .kdd.on .kdm { transform: none; background: var(--accent); color: #fff; border: 0; box-shadow: 0 4px 12px color-mix(in srgb, var(--accent) 35%, transparent); }
+html body .kdd.on .kdl { color: var(--fg); transform: none; font-weight: 800; }
+html body .kdd.on { color: var(--fg) !important; }
+html body .kdm img { border-radius: 50%; }
+@media (min-width: 768px) { html body .kdDock { border: 0; border-top: 1px solid var(--line); border-radius: 26px 26px 0 0; } html body .kdm { width: 56px; height: 36px; } }
+
+/* — Bandeau haut (niveau, cœurs, pièces) — */
+html body .status { min-height: 54px; padding: 6px 12px; gap: 8px; }
+html body .status .sname, html body .status .slvl, html body .status b { color: var(--fg); }
+html body .gear { background: var(--surface); border: 1px solid var(--line); color: var(--fg); border-radius: 99px; box-shadow: none; }
+html body .sstat, html body .coinpill { color: var(--fg); }
+
+/* — Accueil : bouton Réviser, cartes — */
+html body #vHub .hubmain, html body .revbtn, html body .bigrev, html body #btnReviser { border-radius: var(--r2) !important; }
+/* — Accueil : bouton principal, raccourcis — */
+html body .hubgo {
+  animation: none !important; border: 0 !important; border-radius: var(--r2) !important; padding: 18px 20px !important; gap: 14px !important; font-size: 1.35rem !important; font-family: var(--font-body);
+  background: var(--accent) !important; color: #fff !important; text-shadow: none !important; letter-spacing: 0 !important;
+  box-shadow: 0 10px 26px color-mix(in srgb, var(--accent) 34%, transparent), inset 0 1px 0 rgba(255,255,255,.28) !important;
+  transition: transform .15s var(--ease), box-shadow .2s !important;
+}
+html body .hubgo::before, html body .hubgo::after, html body #hubGo .sp { display: none !important; }
+html body .hubgo i { background: rgba(255,255,255,.18) !important; color: #fff !important; box-shadow: none !important; width: 46px !important; height: 46px !important; font-size: 1.5rem !important; border-radius: 14px !important; display: grid; place-items: center; font-family: var(--font-display); }
+html body .hubgo em { color: #fff !important; text-shadow: none !important; font-size: 1.6rem !important; }
+html body .hubgo:hover { box-shadow: 0 14px 30px color-mix(in srgb, var(--accent) 42%, transparent), inset 0 1px 0 rgba(255,255,255,.28) !important; }
+html body .hubgo:active { transform: scale(.98) !important; box-shadow: 0 4px 12px color-mix(in srgb, var(--accent) 30%, transparent) !important; }
+html body .hubtab { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r2); box-shadow: var(--sh1); transition: transform .15s var(--ease), box-shadow .2s; }
+html body .hubtab:hover { box-shadow: var(--sh2); }
+html body .hubtab i { background: var(--accent-soft); color: var(--accent); border-radius: 12px; font-family: var(--font-display); }
+html body .hubtab em { color: var(--muted); }
+
+/* — v1261 (3) : surfaces à plat, un seul langage — */
+html body #hubDate, html body #kdStrk, html body #onlineBar.online, html body .kdfact, html body .kdfn, html body .htile, html body .hsearch, html body .hera,
+html body details.acc, html body details.setacc, html body .rvchip, html body .seenopt, html body .chform, html body .pshare, html body .backbtn, html body .coinpill {
+  background: var(--surface) !important; background-image: none !important; border: 1px solid var(--line) !important; box-shadow: var(--sh1) !important; color: var(--fg);
+}
+html body #hubDate { font-family: var(--font-display); border-radius: 99px; }
+html body #kdStrk, html body .kdfact, html body .htile, html body details.acc, html body details.setacc, html body .hera { border-radius: var(--r2) !important; }
+html body .rvchip { border-radius: var(--r1) !important; } html body .rvchip.on { background: var(--accent) !important; border-color: var(--accent-2) !important; color: #fff !important; }
+html body .coinpill, html body .pshare, html body .backbtn { border-radius: 99px !important; }
+html body .chform { border-radius: var(--r2) !important; }
+html body details.acc > summary, html body details.setacc > summary { color: var(--fg); }
+html body .htile:hover, html body details.acc:hover { border-color: var(--line-2) !important; }
+html body #btnEditProf, html body details.acc .btn.primary { background: var(--accent) !important; background-image: none !important; border-color: var(--accent-2) !important; box-shadow: 0 6px 16px color-mix(in srgb, var(--accent) 30%, transparent) !important; }
+html body .btn.primary, html body .logbtn { background-image: none !important; }
+html body #testLv, html body #testCheer { background: var(--sumi); color: #f6f1e6; border: 0; box-shadow: var(--sh2); opacity: .78; font-weight: 700; }
+html body .kdd .kdm { background-image: none !important; border: 0 !important; box-shadow: none !important; }
+html body .kdd.on .kdm { background: var(--accent) !important; color: #fff !important; box-shadow: 0 4px 12px color-mix(in srgb, var(--accent) 35%, transparent) !important; }
+html body .kdd .kdm img { border-radius: 50%; }
+html body #flash { display: none !important; }
+html body .coin { background: var(--gold-soft) !important; border: 1px solid var(--line-2); }
+
+html body .kdd[data-k] .kdm, html body .kdd.on[data-k] .kdm { background: transparent !important; background-image: none !important; border: 0 !important; box-shadow: none !important; color: var(--muted); }
+html body .kdd:hover[data-k] .kdm { background: var(--surface-2) !important; }
+html body .kdd.on[data-k] .kdm { background: var(--accent) !important; color: #fff !important; box-shadow: 0 4px 12px color-mix(in srgb, var(--accent) 35%, transparent) !important; }
+html body .kdd[data-k] .kdm::after { background: currentColor !important; }
+html body .kdd[data-k="profil"] .kdm:has(img) { background: transparent !important; box-shadow: none !important; }
+html body .kdd[data-k="profil"] .kdm img { width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--line-2); }
+html body .kdd.on[data-k="profil"] .kdm:has(img) { background: transparent !important; box-shadow: none !important; }
+html body .kdd.on[data-k="profil"] .kdm img { border-color: var(--accent); }
+/* — v1261 (4) : marque, fil d'Ariane, boutons principaux, icônes de navigation — */
+html body .brand { background: transparent !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; gap: 10px; }
+html body img.mark.kdlg, html body .brand .mark {
+  width: 34px !important; height: 34px !important; padding: 0 !important; object-fit: none; object-position: -999px 0; border: 0 !important; border-radius: 10px !important; box-shadow: none !important; transform: none !important;
+  background: var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Ctext x='17' y='25.4' font-size='21' text-anchor='middle' fill='white' font-family='Hiragino Mincho ProN,Yu Mincho,Noto Serif CJK JP,Noto Serif JP,serif' font-weight='700'%3E%E9%81%93%3C/text%3E%3C/svg%3E") center / 100% 100% no-repeat !important;
+}
+html body .crumb, html body .sechead { background: transparent !important; border: 0 !important; box-shadow: none !important; }
+html body button.primary, html body .primary, html body .logbtn { background-image: none !important; }
+html body .btn.primary, html body button.primary { background-color: var(--accent) !important; color: var(--accent-fg) !important; border-color: var(--accent-2) !important; }
+html body .nav .tab .niw .ni { color: currentColor; stroke: currentColor; }
+html body .nav .tab .niw { background: transparent; box-shadow: none; }
+html body .nav .tab[aria-current="page"] .niw { background: var(--accent) !important; box-shadow: 0 4px 12px color-mix(in srgb, var(--accent) 35%, transparent) !important; }
+html body .nav .tab[aria-current="page"] .niw .ni { color: #fff; stroke: #fff; }
+html body .nav .tab[aria-current="page"] { background: none !important; color: var(--fg); }
+html body .nav .navfall { display: none; }
+/* — v1261 (5) : bandeau haut + marque en filigrane — */
+html body .status { background-image: none !important; background-color: color-mix(in srgb, var(--bg) 88%, transparent) !important; border: 0 !important; border-bottom: 1px solid var(--line) !important; border-radius: 0 !important; box-shadow: none !important; }
+html body .status::before { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Crect width='34' height='34' rx='10' fill='%23d5402b'/%3E%3Ctext x='17' y='25.4' font-size='21' text-anchor='middle' fill='white' font-family='Hiragino Mincho ProN,Yu Mincho,Noto Serif CJK JP,Noto Serif JP,serif' font-weight='700'%3E%E9%81%93%3C/text%3E%3C/svg%3E") left center / 34px 34px no-repeat !important; font-family: var(--font-display); color: var(--fg); border: 0 !important; box-shadow: none !important; padding-left: 44px !important; letter-spacing: .04em; }
+/* — v1261 (6) : icônes du dock = kanji, partout les mêmes — */
+html body .kdd[data-k] .kdm { color: var(--muted) !important; font-size: 1.25rem !important; font-family: var(--font-display); }
+html body .kdd.on[data-k] .kdm { color: #fff !important; }
+html body .kdd[data-k] .kdm::after { display: none !important; }
+html body .kdd[data-k="profil"] .kdm:not(:has(img))::after { display: block !important; background: currentColor !important; }
+/* — v1261 (7) : écran de lancement sobre — */
+html body #kdSplash { background: var(--bg) !important; }
+html body #kdSplash canvas, html body #kdSplCv, html body #kdSplash .kwp, html body #kdSplash .kwl, html body #kdSplash .kwf { display: none !important; }
+html body #kdSplash .kwimg {
+  width: 88px !important; height: 88px !important; object-fit: none; object-position: -9999px 0; border-radius: 24px; filter: none !important; margin: 0 auto;
+  background: var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Ctext x='17' y='25.4' font-size='21' text-anchor='middle' fill='white' font-family='Hiragino Mincho ProN,Yu Mincho,Noto Serif CJK JP,Noto Serif JP,serif' font-weight='700'%3E%E9%81%93%3C/text%3E%3C/svg%3E") center / 100% 100% no-repeat;
+  box-shadow: 0 18px 44px color-mix(in srgb, var(--accent) 38%, transparent);
+}
+html body #kdSplash .kwlogo { display: grid; justify-items: center; gap: 14px; }
+html body #kdSplash .kwt { color: var(--fg) !important; font-family: var(--font-display); letter-spacing: .34em; font-size: .86rem; margin: 6px 0 0; }
+html body #kdSplash .kwbar { width: 120px; height: 2px !important; background: linear-gradient(90deg, transparent, var(--accent), transparent) !important; margin-top: 4px !important; }
+/* — v1261 (8) : segmentés, connexion, boutons principaux sans texture — */
+html body .seg, html body .gsegbar { background: var(--surface-2) !important; border: 1px solid var(--line) !important; border-radius: 14px !important; padding: 3px; gap: 3px; box-shadow: none !important; }
+html body .seg button, html body .gsegbar button { background: transparent !important; background-image: none !important; border: 0 !important; border-radius: 11px !important; box-shadow: none !important; color: var(--muted) !important; min-height: 44px; text-shadow: none !important; transition: background .2s, color .2s, box-shadow .2s; }
+html body .seg button[aria-selected="true"], html body .seg button[aria-pressed="true"], html body .seg button.on, html body .gsegbar button.on, html body .gsegbar button[aria-pressed="true"] { background: var(--surface) !important; color: var(--accent) !important; box-shadow: var(--sh1) !important; }
+html body .btn.primary::before, html body button.primary::before, html body .btn::before { background-image: none !important; }
+html body .btn.primary, html body button.primary, html body .logbtn { background-image: none !important; text-shadow: none !important; }
+html body .authlogo { margin: 4px 0 2px; }
+html body .authlogo img { width: 72px !important; height: 72px !important; object-fit: none; object-position: -9999px 0; border-radius: 20px; display: block; margin: 0 auto; filter: none !important; background: var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Ctext x='17' y='25.4' font-size='21' text-anchor='middle' fill='white' font-family='Hiragino Mincho ProN,Yu Mincho,Noto Serif CJK JP,Noto Serif JP,serif' font-weight='700'%3E%E9%81%93%3C/text%3E%3C/svg%3E") center / 100% 100% no-repeat; box-shadow: 0 14px 34px color-mix(in srgb, var(--accent) 30%, transparent); }
+html body .bar { background-image: none !important; background-color: color-mix(in srgb, var(--bg) 88%, transparent) !important; border: 0 !important; border-bottom: 1px solid var(--line) !important; box-shadow: none !important; }
+html body .bar .brand, html body .bar .brand span { color: var(--fg) !important; }
+html body .chtools button, html body .chsug, html body .chfu button, html body .chtop { background: var(--surface) !important; background-image: none !important; border: 1px solid var(--line-2) !important; color: var(--fg) !important; box-shadow: none !important; }
+html body .chtools button:active, html body .chfu button:active { transform: scale(.96); }
+/* — v1261 (9) : neutralise les halos hérités (priorité renforcée) — */
+html body .seg button:not(#_), html body .gsegbar button:not(#_) { filter: none !important; box-shadow: none !important; transform: none !important; }
+html body .seg button[aria-selected="true"]:not(#_), html body .seg button.on:not(#_), html body .seg button[aria-pressed="true"]:not(#_), html body .gsegbar button.on:not(#_) { box-shadow: var(--sh1) !important; background: var(--surface) !important; color: var(--accent) !important; }
+html body .btn:not(#_), html body button.primary:not(#_) { filter: none !important; }
+/* — v1261 (10) : tuiles de modes, raccourcis, cartes secondaires — */
+html body .qvt:not(#_), html body .djt:not(#_), html body .hubmore:not(#_), html body .pfbtn:not(#_), html body .qvtop:not(#_), html body .kdc:not(#_), html body .stile:not(#_), html body .ktile:not(#_) {
+  background: var(--surface) !important; background-image: none !important; border: 1px solid var(--line) !important; border-radius: var(--r2) !important; box-shadow: var(--sh1) !important; color: var(--fg);
+  transition: transform .15s var(--ease), box-shadow .2s, border-color .2s;
+}
+html body .qvt:hover:not(#_), html body .djt:hover:not(#_), html body .hubmore:hover:not(#_), html body .pfbtn:hover:not(#_) { box-shadow: var(--sh2) !important; border-color: var(--line-2) !important; }
+html body .qvt:active:not(#_), html body .djt:active:not(#_), html body .hubmore:active:not(#_), html body .pfbtn:active:not(#_), html body .hubcard:active, html body .mode:active { transform: scale(.975); }
+html body .qvt.hasimg:not(#_) { color: #fff; }
+html body .qvt b, html body .qvt strong { font-family: var(--font-display); }
+html body .qvt::after, html body .hubmore::after, html body .djt::after { display: none !important; }
+/* — v1261 (11) : mobile (zones de sécurité, clavier) et micro-animations utiles — */
+html body .status { padding-top: calc(6px + env(safe-area-inset-top, 0px)) !important; min-height: calc(54px + env(safe-area-inset-top, 0px)); }
+html body .bar { padding-top: calc(10px + env(safe-area-inset-top, 0px)); }
+html body .kdDock { padding-left: max(6px, env(safe-area-inset-left, 0px)); padding-right: max(6px, env(safe-area-inset-right, 0px)); }
+html.kbopen body .kdDock, html.kbopen body #nav { display: none !important; }
+html.kbopen body .chcomp { bottom: 6px !important; }
+html body .btn, html body .kdd, html body .qvt, html body .hubgo, html body .tab, html body .chib { touch-action: manipulation; -webkit-user-select: none; user-select: none; }
+html body .btn, html body .kdd, html body summary { min-height: 44px; }
+html body .kdd { min-height: 52px; }
+html body .kdm, html body .hubcard, html body .qvt { will-change: auto; }
+@media (prefers-reduced-motion: no-preference) {
+  html body section:not([hidden]) { animation: jmIn .28s var(--ease) both; }
+  @keyframes jmIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  html body .toast { animation: jmToast .32s var(--ease) both; }
+  @keyframes jmToast { from { opacity: 0; transform: translateY(14px) scale(.96); } to { opacity: 1; transform: none; } }
+  html body .mbox { animation: jmSheet .34s var(--ease) both; }
+  @keyframes jmSheet { from { transform: translateY(28px); opacity: .6; } to { transform: none; opacity: 1; } }
+  html body .kdd.on .kdm { animation: jmPop .38s var(--ease); }
+  @keyframes jmPop { 0% { transform: scale(.82); } 60% { transform: scale(1.08); } 100% { transform: scale(1); } }
+  html body details.acc[open] > .accbody { animation: jmIn .24s var(--ease) both; }
+  html body .skel, html body .chwait { animation: none; }
+}
+@media (prefers-reduced-motion: reduce) { html body *, html body *::before, html body *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }
+html body .xvpkt:not(#_) { background: var(--surface) !important; background-image: none !important; border: 1px solid var(--line) !important; border-radius: var(--r2) !important; box-shadow: var(--sh1) !important; color: var(--fg); }
+html body .kdfk { background: var(--accent) !important; background-image: none !important; box-shadow: none !important; border-radius: 12px; }
+html body .sgh.sm:not(#_) { background: transparent !important; background-image: none !important; border: 0 !important; box-shadow: none !important; }
+html body .chform textarea:not(#_), html body #chIn:not(#_) { border: 0 !important; box-shadow: none !important; background: transparent !important; min-height: 0; }
+html body .sstat:not(#_), html body .scoin:not(#_), html body .sheart:not(#_) { background: transparent !important; background-image: none !important; border: 0 !important; box-shadow: none !important; }
+html body .coinpill:not(#_) { background: var(--surface-2) !important; }
+/* — v1261 (14) : accueil = raccourcis utiles — */
+html body .hq { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 0 14px 12px; }
+html body .hqt { display: grid; justify-items: start; align-content: start; gap: 2px; text-align: left; padding: 12px 10px 10px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r2); box-shadow: var(--sh1); color: var(--fg); min-height: 104px; transition: transform .15s var(--ease), box-shadow .2s, border-color .2s; }
+html body .hqt i { font-style: normal; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 11px; background: var(--accent-soft); color: var(--accent); font: 700 1.15rem var(--font-display); margin-bottom: 6px; }
+html body .hqt b { font-size: .86rem; line-height: 1.2; }
+html body .hqt small { color: var(--muted); font-size: .72rem; line-height: 1.25; }
+html body .hqt:hover { box-shadow: var(--sh2); border-color: var(--line-2); }
+html body .hqt:active { transform: scale(.97); }
+html body .hq { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+html body #vHub { display: flex; flex-direction: column; }
+html body #vHub > #hubDate { order: 0; } html body #vHub > #hubGo { order: 1; } html body #vHub > #hubQuick { order: 2; }
+html body #vHub > #kdStrk { order: 3; } html body #vHub > #kdFact { order: 4; } html body #vHub > #hubTab { order: 5; } html body #vHub > .hubwrap { order: 6; }
 </style></head><body>
 <header id="top">
   <a class="ib" id="bBack" href="../" aria-label="Retour au site"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></a>
@@ -263,7 +550,7 @@ function inv(c){if(c)needC=true;needD=true;if(!raf)raf=requestAnimationFrame(fra
 function buildCache(){
  if(cache.width!==cv.width||cache.height!==cv.height){cache.width=cv.width;cache.height=cv.height}
  var c=cache.getContext('2d'),W=PW(),H=PH(),d=DPR;
- c.setTransform(1,0,0,1,0,0);c.fillStyle='#e6cdd5';c.fillRect(0,0,cache.width,cache.height);
+ c.setTransform(1,0,0,1,0,0);c.fillStyle='#e7e1d4';c.fillRect(0,0,cache.width,cache.height);
  DOC.pages.forEach(function(P,i){
   var top=V.ty+OY(i)*V.s;if(top+H*V.s<0||top>CH)return;
   c.setTransform(d*V.s,0,0,d*V.s,d*V.tx,d*top);
