@@ -14750,6 +14750,9 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
         });
       },
       signOut: function () { return sb.auth.signOut(); },
+      chatList: function () { return sb.from('ai_chats').select('id,title,messages,updated_at').order('updated_at', { ascending: false }).limit(30).then(function (r) { if (r.error) throw r.error; return (r.data || []).map(function (x) { return { id: x.id, title: x.title, msgs: x.messages || [], t: Date.parse(x.updated_at) || 0 }; }); }); },
+      chatSave: function (c) { return sb.from('ai_chats').upsert({ id: c.id, title: String(c.title || '').slice(0, 100), messages: (c.msgs || []).slice(-60), updated_at: new Date(c.t || Date.now()).toISOString() }).then(function (r) { if (r.error) throw r.error; return true; }); },
+      chatDelete: function (id) { return sb.from('ai_chats').delete().eq('id', id).then(function (r) { if (r.error) throw r.error; return true; }); },
       aiAsk: function (p) { return sb.functions.invoke('dict-ai', { body: p }).then(function (r) { if (r.error) { var c = r.error.context; return (c && c.json ? c.json().catch(function () { return { error: 'server' }; }) : { error: 'server' }); } return r.data; }); },
       // DISCORD-BOT : NE PAS SUPPRIMER (liaison Discord + XP des quiz du bot)
       rpc: function (name, args) { return sb.rpc(name, args || {}).then(function (r) { if (r.error) throw r.error; return r.data; }); },
@@ -26705,7 +26708,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
     if (djSub === 'kg') return djBackHTML('kg') + tipHTML('dj_kg', DJ_INFO.kg.tip) + '<div id="kgHost">' + kgInner() + '</div>';
     if (djSub === 'tb') return djBackHTML('tb') + tipHTML('dj_tb', DJ_INFO.tb.tip) + '<div id="tbHost">' + tbInner() + '</div>';
     if (djSub === 'lec') return djBackHTML('lec') + tipHTML('dj_lec', DJ_INFO.lec.tip) + '<div id="rdHost">' + rdInner() + '</div>';
-    if (djSub === 'dico') return djBackHTML('dico') + tipHTML('dj_dico', DJ_INFO.dico.tip) + '<div id="dcHost">' + dcInner() + '</div>';
+    if (djSub === 'dico') return djBackHTML('dico') + (window.__kdChat && window.__kdChat.on() ? '' : tipHTML('dj_dico', DJ_INFO.dico.tip)) + '<div id="dcHost">' + dcInner() + '</div>';
     if (djSub === 'kana') return djBackHTML('kana') + tipHTML('dj_kana', DJ_INFO.kana.tip) + '<div id="kanaHost">' + knInner() + '</div>';
     if (djSub === 'fur') return djBackHTML('fur') + tipHTML('dj_fur', DJ_INFO.fur.tip) + '<div id="furHost">' + furInner() + '</div>';
     if (djSub === 'rad' || djSub === 'cuis' || djSub === 'lire' || djSub === 'nb') return djBackHTML(djSub) + tipHTML('dj_' + djSub, DJ_INFO[djSub].tip) + '<div id="lrnHost">' + lrnInner() + '</div>';
@@ -31865,7 +31868,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
     if (ev.target.id === 'dcTh') { dc.th = ev.target.value; dc.n = 60; dcRefreshList(); }
     else if (ev.target.id === 'dcSort') { dc.sort = ev.target.value; dc.n = 60; dcRefreshList(); }
   });
-  DJ_INFO.dico = { k: '辞', t: 'Dictionnaire', art: '', d: '', tip: 'Tous les mots de l\'appli au même endroit : cherche en japonais, en kana, en romaji ou en français. Filtre par type, niveau JLPT ou thème. Touche un mot pour voir sa fiche, et la conjugaison complète des verbes et des adjectifs.' };
+  DJ_INFO.dico = { k: '辞', t: 'Dictionnaire', art: '', d: '', tip: 'Tous les mots de l\'appli au même endroit (l\'IA, elle, est dans l\'écran de discussion) : cherche en japonais, en kana, en romaji ou en français. Filtre par type, niveau JLPT ou thème. Touche un mot pour voir sa fiche, et la conjugaison complète des verbes et des adjectifs.' };
   function dcHubTile() { return '<button type="button" class="hubcard gramlink dicolink" data-hubdico="1"><span class="gsl" aria-hidden="true">辞</span><span class="gtx"><b>Dictionnaire</b><small>' + dcCount().toLocaleString('fr-FR') + ' mots · verbes conjugués · expressions</small></span><span class="gpet" aria-hidden="true">📖</span></button>'; }
   document.addEventListener('click', function (ev) {
     var b = ev.target.closest ? ev.target.closest('[data-hubdico]') : null; if (!b || !user) return;
@@ -35966,7 +35969,7 @@ AIによる自動翻訳の精度は、この数年で飛躍的に高まった。
   });
 
   /* ===== v353 : installer l'application + mises à jour automatiques ===== */
-  var APP_V = 'v1258', pwaEv = null, pwaChecked = 0;
+  var APP_V = 'v1259', pwaEv = null, pwaChecked = 0;
   function pwaStandalone() { try { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (e) { return false; } }
   function pwaIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
   function pwaSync() { var b = document.querySelector('.pwalink'); if (b) b.hidden = pwaStandalone(); }
@@ -38174,7 +38177,7 @@ var PAR="";
       var chs = T(lvChapters, []), done = T(function () { return chs.filter(function (c) { return chState(c).boss; }).length; }, 0);
       var pct = words ? Math.max(mastered ? 2 : 0, Math.min(100, Math.round(mastered / words * 100))) : 0;
       var arr = [
-        { k: 'dico', kj: '辞', t: 'Dictionnaire', s: T(function () { return dcCount().toLocaleString('fr-FR'); }, '25 000') + ' mots · verbes conjugués', a: 'data-hubdico="1"' },
+        { k: 'dico', kj: '辞', t: 'Dictionnaire', s: 'Pose tes questions à l’IA · ' + T(function () { return dcCount().toLocaleString('fr-FR'); }, '25 000') + ' mots', a: 'data-hubdico="1"' },
         { k: 'mast', kj: '済', t: 'Mots maîtrisés', s: T(function () { return mastList().length; }, 0) + ' mots · 🇯🇵→🇫🇷, 🇫🇷→🇯🇵 et tracé séparés', a: 'data-mast="1"' },
         { k: 'kana', kj: 'あ', t: 'Tableau des kana', s: 'Hiragana et katakana, tous les sons', a: 'data-hubkana="1"' },
         { k: 'cards', kj: '札', t: 'Cartes', s: 'Ton classeur de cartes', a: 'data-cdalbum="1"' },
@@ -41076,6 +41079,7 @@ var PAR="";
   /* ===== v1256 : assistant IA du dictionnaire (Edge Function « dict-ai » ; la clé reste côté Supabase) ===== */
   (function () {
     var AI = { hist: {}, open: '', busy: false, left: null, max: 30, ctx: {}, err: {} };
+    window.__kdAi = { fiche: function (e) { return fiche(e); }, kanjiFiche: function (c) { return kanjiFiche(c); } };
     var st = document.createElement('style');
     st.textContent = '#dcAiHost{display:block;width:100%;min-width:0}.aibox{box-sizing:border-box;width:100%;max-width:100%;min-width:0;margin:14px 0 6px;border:2px solid var(--gold,#b48a2c);border-radius:16px;background:var(--card,#fffaf7);padding:10px 12px;text-align:left}' +
       '.aibtn{display:flex;align-items:center;gap:10px;width:100%;font:inherit;font-weight:700;cursor:pointer;border:0;background:none;color:var(--torii,#bf3668);padding:4px 0;text-align:left}' +
@@ -41131,7 +41135,7 @@ var PAR="";
         ((h.length && !(key.slice(0, 2) === 's:' && h.length < 4)) ? '' : '<div class="aisug">' + s.map(function (x) { return '<button type="button" data-aisug="' + esc(x) + '">' + esc(x) + '</button>'; }).join('') + '</div>') +
         (AI.err[key] ? '<p class="aierr">' + esc(AI.err[key]) + '</p>' : '') +
         '<form class="aiform" data-aif="1"><input type="text" maxlength="400" autocomplete="off" placeholder="Pose ta question…" aria-label="Question pour l’IA"><button type="submit">Envoyer</button></form>' +
-        '<p class="ainote">L’IA peut se tromper : vérifie dans le dico. N’écris aucune donnée personnelle.' + (AI.left != null ? ' Il te reste ' + AI.left + ' question' + (AI.left > 1 ? 's' : '') + ' aujourd’hui.' : '') + '</p>';
+        '<p class="ainote">L’IA peut se tromper : vérifie dans le dico. N’écris aucune donnée personnelle.' + '' + '</p>';
     }
     function render(box) {
       if (!box) return;
@@ -41176,8 +41180,8 @@ var PAR="";
       var btn = box.querySelector('.aiform button'); if (btn) btn.disabled = true;
       backend.aiAsk({ q: q, hist: prior, fiche: AI.ctx[key] || null }).then(function (r) {
         AI.busy = false;
-        if (r && r.answer) { h.push({ role: 'assistant', text: r.answer }); if (r.left != null) { AI.left = r.left; AI.max = r.max || AI.max; } }
-        else { h.pop(); var m = r && r.error === 'limit' ? 'Tu as posé tes ' + AI.max + ' questions du jour. Reviens demain !' : r && r.error === 'auth' ? 'Reconnecte-toi pour utiliser l’IA.' : 'L’IA est très sollicitée en ce moment. Réessaie dans quelques minutes.'; AI.err[key] = m + ' (ta question est remise dans la case)'; AI.redo = q; if (r && r.error === 'limit') AI.left = 0; }
+        if (r && r.answer) { h.push({ role: 'assistant', text: r.answer });  }
+        else { h.pop(); var m = r && r.error === 'slow' ? 'Tu envoies beaucoup de messages d’un coup : attends quelques minutes.' : r && r.error === 'auth' ? 'Reconnecte-toi pour utiliser l’IA.' : 'L’IA est très sollicitée en ce moment. Réessaie dans quelques minutes.'; AI.err[key] = m + ' (ta question est remise dans la case)'; AI.redo = q; }
         render(document.querySelector('.aibox[data-aik="' + key.replace(/"/g, '\\"') + '"]') || box);
       }).catch(function () { AI.busy = false; h.pop(); AI.err[key] = 'L’IA n’a pas pu répondre (connexion ?). Ta question est remise dans la case : réessaie.'; AI.redo = q; render(box); });
     }
@@ -41246,6 +41250,230 @@ var PAR="";
       if (ev.key !== 'Enter' || !ev.target || ev.target.id !== 'dcQ' || !(dc.q || '').trim()) return;
       ev.preventDefault(); ev.stopImmediatePropagation(); dc.q = ev.target.value; try { ev.target.blur(); } catch (x) {} goSearch();
     }, true);
+  })();
+
+  /* ===== v1259 : le dictionnaire devient un chat avec un professeur de japonais IA (l'ancien dico reste derrière « Parcourir le dico ») ===== */
+  (function () {
+    var CH = { view: 'chat', convs: [], cur: null, busy: false, menu: false, loaded: false, draft: '', err: '', uid: null };
+    var st = document.createElement('style');
+    st.textContent =
+      '.chat{display:flex;flex-direction:column;min-height:calc(100vh - 190px);position:relative;max-width:42rem;margin:0 auto}' +
+      '.chh{display:flex;align-items:center;gap:10px;margin:2px 0 10px}' +
+      '.chh .chseal{flex:none;display:grid;place-items:center;width:2.6rem;height:2.6rem;border-radius:12px;background:var(--torii,#bf3668);color:#fff;font-size:1.5rem;box-shadow:0 2px 0 rgba(0,0,0,.18)}' +
+      '.chh b{display:block;font-size:1.08rem;line-height:1.2}.chh small{display:block;color:var(--muted,#6b6290);font-size:.78rem}' +
+      '.chtools{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}' +
+      '.chtools button,.chsw{font:inherit;font-size:.8rem;font-weight:700;cursor:pointer;border:1.5px solid var(--gold,#b48a2c);background:var(--gold-soft,#f2e5bb);color:inherit;border-radius:999px;padding:5px 9px;min-height:34px}.chtools{flex-wrap:nowrap}' +
+      '.chsw{margin:0 0 8px}' +
+      '.chlog{display:flex;flex-direction:column;gap:10px;padding-bottom:12px}' +
+      '.chm{box-sizing:border-box;max-width:92%;padding:10px 13px;border-radius:16px;font-size:.97rem;line-height:1.5;overflow-wrap:anywhere;scroll-margin-top:132px}' +
+      '.chm.u{align-self:flex-end;background:var(--torii,#bf3668);color:#fff;border-bottom-right-radius:5px;white-space:pre-wrap}' +
+      '.chm.a{align-self:flex-start;background:var(--card,#fffaf7);border:1.5px solid var(--gold,#b48a2c);color:#2c2452;border-bottom-left-radius:5px;box-shadow:0 1px 0 rgba(0,0,0,.06)}' +
+      '.chm.a p{margin:0 0 .55em}.chm.a p:last-child{margin-bottom:0}.chm.a ul{margin:.2em 0 .55em;padding-left:1.15em}.chm.a li{margin:.18em 0}' +
+      '.chm ruby{ruby-position:over}.chm rt{font-size:.58em;opacity:.85}' +
+      '.chm.e{align-self:flex-start;background:#fff3f3;border:1.5px solid var(--torii,#bf3668);color:#7a1d3c}' +
+      '.chm.e button{display:block;margin-top:8px;font:inherit;font-weight:700;cursor:pointer;border:0;border-radius:10px;background:var(--torii,#bf3668);color:#fff;padding:7px 14px}' +
+      '.chdots{display:inline-flex;gap:5px;align-items:center;height:1.2em}.chdots i{width:7px;height:7px;border-radius:50%;background:var(--torii,#bf3668);opacity:.35;animation:chd 1.1s infinite}.chdots i:nth-child(2){animation-delay:.18s}.chdots i:nth-child(3){animation-delay:.36s}' +
+      '@keyframes chd{0%,80%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}' +
+      '@media (prefers-reduced-motion:reduce){.chdots i{animation:none;opacity:.7}}' +
+      '.chhello{text-align:center;margin:2px 0 0}.chhello .chk{display:none}' +
+      '.chhello h3{margin:0;font-size:1.15rem;line-height:1.25}.chhello p{margin:3px 0 0;color:var(--muted,#6b6290);font-size:.85rem}' +
+      '.chsug{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 4px}' +
+      '.chsug button{font:inherit;text-align:left;cursor:pointer;border:1.5px solid var(--gold,#b48a2c);background:var(--card,#fffaf7);color:#2c2452;border-radius:14px;padding:10px 11px;min-height:54px;display:flex;flex-direction:column;gap:1px}' +
+      '.chsug b{font-size:.92rem}.chsug small{color:#6b6290;font-size:.76rem;line-height:1.25}' +
+      '.chex{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0;justify-content:center}.chex span{width:100%;text-align:center;font-size:.78rem;color:var(--muted,#6b6290)}' +
+      '.chex button{font:inherit;font-size:.82rem;cursor:pointer;border:1.5px dashed var(--gold,#b48a2c);background:none;color:inherit;border-radius:999px;padding:5px 11px}' +
+      '.chcomp{position:sticky;bottom:calc(var(--chnav,74px) + 6px);margin-top:auto;z-index:5;padding:8px 0 2px}.chlog>*{scroll-margin-bottom:205px}' +
+      '.chform{display:flex;gap:8px;align-items:flex-end;border:2px solid var(--gold,#b48a2c);background:#fff;border-radius:20px;padding:6px 6px 6px 14px;box-shadow:0 2px 10px rgba(80,40,90,.12)}' +
+      '.chform textarea{flex:1;min-width:0;border:0;outline:0;resize:none;background:transparent;font:inherit;font-size:1rem;color:#2c2452;max-height:120px;min-height:2.2em;padding:6px 0;line-height:1.4}' +
+      '.chform button{flex:none;width:2.7rem;height:2.7rem;border-radius:50%;border:0;background:var(--torii,#bf3668);color:#fff;font-size:1.2rem;cursor:pointer;display:grid;place-items:center}' +
+      '.chform button:disabled{opacity:.4;cursor:default}' +
+      '.chnote{margin:5px auto 0;font-size:.72rem;color:#5b5280;text-align:center;background:rgba(255,250,247,.82);border-radius:999px;padding:1px 10px;width:fit-content;max-width:100%}' +
+      '.chhist{display:flex;flex-direction:column;gap:8px;margin:4px 0}' +
+      '.chrow{display:flex;gap:6px;align-items:stretch}' +
+      '.chrow .chopen{flex:1;min-width:0;font:inherit;text-align:left;cursor:pointer;border:1.5px solid var(--gold,#b48a2c);background:var(--card,#fffaf7);color:#2c2452;border-radius:14px;padding:10px 12px}' +
+      '.chrow .chopen b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.chrow .chopen small{color:#6b6290}' +
+      '.chrow .chdel{flex:none;width:2.6rem;font:inherit;cursor:pointer;border:1.5px solid var(--gold,#b48a2c);background:var(--card,#fffaf7);color:var(--torii,#bf3668);border-radius:14px}' +
+      '.chempty{text-align:center;color:var(--muted,#6b6290);padding:18px 8px}';
+    document.head.appendChild(st);
+
+    function esc2(s) { return typeof esc === 'function' ? esc(s) : String(s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
+    function uuid() { try { if (crypto.randomUUID) return crypto.randomUUID(); } catch (x) {} return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (c) { var r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 3 | 8)).toString(16); }); }
+
+    /* ---- stockage : Supabase (privé par compte, règle RLS) ou, sans connexion au serveur, ce navigateur ---- */
+    function lsKey() { return 'kdChats:' + (user && user.id || 'x'); }
+    function lsGet() { try { return JSON.parse(localStorage.getItem(lsKey()) || '[]'); } catch (x) { return []; } }
+    function lsSet(a) { try { localStorage.setItem(lsKey(), JSON.stringify(a.slice(0, 30))); } catch (x) {} }
+    var store = {
+      list: function () { return backend && backend.chatList ? backend.chatList() : Promise.resolve(lsGet()); },
+      save: function (c) { if (backend && backend.chatSave) return backend.chatSave(c); var a = lsGet().filter(function (x) { return x.id !== c.id; }); a.unshift(c); lsSet(a); return Promise.resolve(true); },
+      del: function (id) { if (backend && backend.chatDelete) return backend.chatDelete(id); lsSet(lsGet().filter(function (x) { return x.id !== id; })); return Promise.resolve(true); }
+    };
+
+    /* ---- mise en forme des réponses : gras, listes, japonais, furigana 漢字(かんじ) en vrais ruby ---- */
+    function inl(x) {
+      var h = esc2(x).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+      h = h.replace(/([一-鿿々]+)[(（]([ぁ-ゖー]+)[)）]/g, '<ruby>$1<rt>$2</rt></ruby>');
+      return h.replace(/(<ruby>.*?<\/ruby>)|([぀-ヿ㐀-鿿ー々]+)/g, function (m, a, b) { return a ? a : '<span class="jp">' + b + '</span>'; });
+    }
+    function fmt(t) {
+      var out = [], inList = false;
+      String(t).split('\n').forEach(function (ln) {
+        var m = /^\s*(?:[-*•]|\d+[.)])\s+(.*)$/.exec(ln);
+        if (m) { if (!inList) { out.push('<ul>'); inList = true; } out.push('<li>' + inl(m[1]) + '</li>'); return; }
+        if (inList) { out.push('</ul>'); inList = false; }
+        if (ln.trim()) out.push('<p>' + inl(ln.replace(/^#+\s*/, '')) + '</p>');
+      });
+      if (inList) out.push('</ul>');
+      return out.join('');
+    }
+
+    /* ---- fiches du dico jointes au message (l'IA s'appuie dessus : plus fiable) ---- */
+    var JM = null;
+    function jm() { if (!JM) { JM = new Map(); dcBuild().all.forEach(function (e) { if (e.jp && !JM.has(e.jp)) JM.set(e.jp, e); }); } return JM; }
+    function fichesFor(q) {
+      var A = window.__kdAi, out = [], used = {}; if (!A || q.length > 400) return out;
+      (q.match(/[぀-ヿ㐀-鿿ー々]+/g) || []).forEach(function (run) {
+        run = run.slice(0, 30);
+        for (var i = 0; i < run.length && out.length < 4;) {
+          var hit = 0;
+          for (var L = Math.min(6, run.length - i); L >= 1; L--) {
+            var sub = run.substr(i, L), e = jm().get(sub);
+            if (e && (/[一-鿿]/.test(sub) || sub.length >= 3) && !used[sub]) { if (sub.length === 1) { var kf = A.kanjiFiche(sub); if (kf) out.push(kf); } out.push(A.fiche(e)); used[sub] = 1; Array.from(sub).forEach(function (c) { used[c] = 1; }); hit = L; break; }
+          }
+          i += hit || 1;
+        }
+      });
+      if (q.length <= 40) Array.from(q).forEach(function (c) { if (out.length < 6 && /[一-鿿]/.test(c) && !used[c]) { used[c] = 1; var f = A.kanjiFiche(c); if (f) out.push(f); } });
+      return out;
+    }
+    function levelLabel() {
+      var c = ''; try { c = curLv(); } catch (x) {}
+      var m = { L0: 'débutant complet (environ JLPT N5, 1re année de japonais)', L0S2: 'débutant (environ N5)', L1: 'débutant (environ N5)', L1S2: 'élémentaire (environ N5-N4)', L2: 'élémentaire à intermédiaire (environ N4)', L2S4: 'intermédiaire (environ N4-N3)' };
+      return m[c] || '';
+    }
+
+    /* ---- écran ---- */
+    function logHTML() {
+      var c = CH.cur, h = '';
+      if (!c || !c.msgs.length) {
+        h += '<div class="chhello"><span class="chk jp" aria-hidden="true">問</span><h3>Que veux-tu apprendre aujourd’hui ?</h3><p>Écris comme tu veux, en français ou en japonais.</p></div>' +
+          '<div class="chsug">' +
+          '<button type="button" data-ch="sug:0"><b>Traduire une phrase</b><small>français ⇄ japonais</small></button>' +
+          '<button type="button" data-ch="sug:1"><b>Comprendre un kanji</b><small>sens, lectures, composition</small></button>' +
+          '<button type="button" data-ch="sug:2"><b>Apprendre une expression</b><small>oral, familier, poli</small></button>' +
+          '<button type="button" data-ch="sug:3"><b>Une règle de grammaire</b><small>avec des exemples</small></button></div>' +
+          '<div class="chex"><span>Ou essaie directement :</span>' +
+          '<button type="button" data-ch="ex:0">降りる ou 下る ?</button><button type="button" data-ch="ex:1">Comment dire « je suis gêné » ?</button><button type="button" data-ch="ex:2">Pourquoi と dans cette phrase ?</button></div>';
+        return h;
+      }
+      c.msgs.forEach(function (m, i) { h += m.r === 'u' ? '<div class="chm u">' + esc2(m.t) + '</div>' : '<div class="chm a" data-i="' + i + '">' + fmt(m.t) + '</div>'; });
+      if (CH.busy) h += '<div class="chm a" id="chWait" role="status" aria-label="L’IA rédige sa réponse"><span class="chdots"><i></i><i></i><i></i></span></div>';
+      else if (CH.err) h += '<div class="chm e" role="alert">' + esc2(CH.err) + '<button type="button" data-ch="retry">Réessayer</button></div>';
+      return h;
+    }
+    function histHTML() {
+      var h = '<div class="chhist">';
+      if (!CH.loaded) h += '<p class="chempty">Chargement…</p>';
+      else if (!CH.convs.length) h += '<p class="chempty">Aucune conversation enregistrée pour l’instant.</p>';
+      else CH.convs.forEach(function (c) {
+        var d = new Date(c.t || 0), when = d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }) + ' · ' + Math.ceil((c.msgs || []).length / 2) + ' échange' + ((c.msgs || []).length > 2 ? 's' : '');
+        h += '<div class="chrow"><button type="button" class="chopen" data-ch="open:' + esc2(c.id) + '"><b>' + esc2(c.title || 'Conversation') + '</b><small>' + esc2(when) + '</small></button><button type="button" class="chdel" data-ch="del:' + esc2(c.id) + '" aria-label="Supprimer cette conversation">✕</button></div>';
+      });
+      return h + '</div><p class="chnote">Tes conversations sont rattachées à ton compte : les autres élèves ne les voient pas.</p>';
+    }
+    function chatHTML() {
+      if (CH.uid !== (user && user.id)) { CH.uid = user && user.id; CH.convs = []; CH.cur = null; CH.loaded = false; CH.err = ''; CH.menu = false; CH.draft = ''; }
+      var h = '<div class="chat" id="chRoot"><div class="chh"><span class="chseal jp" aria-hidden="true">問</span><div><b>Ton professeur de japonais</b><small>Pose n’importe quelle question</small></div></div>' +
+        '<div class="chtools"><button type="button" data-ch="new">＋ Nouvelle</button><button type="button" data-ch="hist">' + (CH.menu ? '‹ Retour au chat' : 'Historique') + '</button><button type="button" data-ch="classic">Parcourir le dico</button></div>';
+      if (CH.menu) h += histHTML();
+      else h += '<div class="chlog" id="chLog" aria-live="polite">' + logHTML() + '</div>' +
+        '<div class="chcomp"><form class="chform" data-chform="1"><textarea id="chIn" rows="1" maxlength="1500" enterkeyhint="send" placeholder="Écris ta question en français ou en japonais…" aria-label="Ton message">' + esc2(CH.draft) + '</textarea><button type="submit" id="chSend" aria-label="Envoyer">➤</button></form>' +
+        '<p class="chnote">L’IA peut se tromper : vérifie les points importants.</p></div>';
+      h += '</div>';
+      setTimeout(after, 0);
+      return h;
+    }
+    function after() {
+      var root = document.getElementById('chRoot'); if (!root) return;
+      var nav = document.getElementById('nav'); if (nav && nav.offsetHeight) root.style.setProperty('--chnav', nav.offsetHeight + 'px');
+      if (!CH.loaded) store.list().then(function (l) { CH.convs = l || []; CH.loaded = true; if (CH.menu) render(); }).catch(function () { CH.loaded = true; CH.convs = []; if (CH.menu) render(); });
+      grow(); syncBtn();
+    }
+    function grow() { var t = document.getElementById('chIn'); if (!t) return; t.style.height = 'auto'; t.style.height = Math.min(t.scrollHeight, 120) + 'px'; }
+    function syncBtn() { var b = document.getElementById('chSend'), t = document.getElementById('chIn'); if (b) b.disabled = CH.busy || !t || !t.value.trim(); }
+    function render() { var host = document.getElementById('dcHost'); if (host && CH.view === 'chat') host.innerHTML = chatHTML(); }
+    function renderLog(scrollTo) {
+      var lg = document.getElementById('chLog'); if (!lg) return;
+      lg.innerHTML = logHTML(); syncBtn();
+      if (scrollTo === 'end') { var w = document.getElementById('chWait') || lg.lastElementChild; if (w) w.scrollIntoView({ block: 'end', behavior: 'smooth' }); }
+      else if (scrollTo === 'answer') { var a = lg.querySelector('.chm.a:last-child, .chm.e:last-child'); if (a) a.scrollIntoView({ block: 'start', behavior: 'smooth' }); }
+    }
+
+    /* ---- envoi ---- */
+    function errText(e) {
+      return e === 'auth' ? 'Ta session a expiré : reconnecte-toi pour continuer.'
+        : e === 'slow' ? 'Tu envoies beaucoup de messages d’un coup. Attends quelques minutes, puis réessaie.'
+        : 'Ton professeur est très sollicité en ce moment. Réessaie dans un instant.';
+    }
+    function persist(c) {
+      store.save(c).catch(function () {});
+      CH.convs = [c].concat(CH.convs.filter(function (x) { return x.id !== c.id; }));
+      while (CH.convs.length > 30) { var old = CH.convs.pop(); store.del(old.id).catch(function () {}); }
+    }
+    function request() {
+      var c = CH.cur; if (!c || !c.msgs.length || CH.busy) return;
+      var last = c.msgs[c.msgs.length - 1]; if (last.r !== 'u') return;
+      if (!backend || !backend.aiAsk) { CH.err = 'L’IA a besoin de la connexion à ton compte Kanji Dōjō.'; renderLog(); return; }
+      var hist = c.msgs.slice(0, -1).slice(-12).map(function (m) { return { role: m.r === 'u' ? 'user' : 'assistant', text: m.t }; });
+      CH.busy = true; CH.err = ''; renderLog('end');
+      var asked = c;
+      backend.aiAsk({ q: last.t, hist: hist, fiche: fichesFor(last.t), level: levelLabel() }).then(function (r) {
+        CH.busy = false;
+        if (r && r.answer) { asked.msgs.push({ r: 'a', t: String(r.answer).slice(0, 6000) }); asked.t = Date.now(); persist(asked); CH.err = ''; }
+        else CH.err = errText(r && r.error);
+        if (CH.cur === asked) renderLog(r && r.answer ? 'answer' : 'end');
+      }).catch(function () { CH.busy = false; CH.err = 'Pas de connexion avec le serveur. Vérifie ton réseau, puis réessaie.'; if (CH.cur === asked) renderLog('end'); });
+    }
+    function send(text) {
+      text = String(text || '').trim(); if (!text || CH.busy) return;
+      if (!CH.cur) CH.cur = { id: uuid(), title: text.replace(/\s+/g, ' ').slice(0, 48), msgs: [], t: Date.now() };
+      var ms = CH.cur.msgs; if (ms.length && ms[ms.length - 1].r === 'u') ms.pop();   /* question restée sans réponse : remplacée */
+      ms.push({ r: 'u', t: text.slice(0, 1500) }); CH.draft = ''; CH.err = '';
+      var t = document.getElementById('chIn'); if (t) { t.value = ''; grow(); }
+      request();
+    }
+    function newChat() { CH.cur = null; CH.err = ''; CH.menu = false; CH.draft = ''; render(); window.scrollTo(0, 0); var t = document.getElementById('chIn'); if (t) try { t.focus({ preventScroll: true }); } catch (x) {} }
+
+    var SUG = ['Traduis en japonais : ', 'Explique-moi le kanji ', 'Apprends-moi une expression japonaise très utilisée à l’oral', 'Explique-moi la règle de grammaire : '];
+    var EX = ['Quelle est la différence entre 降りる et 下る ?', 'Comment dire que je suis gêné en japonais ?', 'Pourquoi utilise-t-on と dans « 友達と行く » ?'];
+    document.addEventListener('click', function (ev) {
+      var b = ev.target.closest && ev.target.closest('[data-ch]'); if (!b) return;
+      var p = b.getAttribute('data-ch'), k = p.split(':')[0], v = p.slice(k.length + 1);
+      if (k === 'sug') { CH.draft = SUG[+v] || ''; var t = document.getElementById('chIn'); if (t) { t.value = CH.draft; grow(); syncBtn(); t.focus(); try { t.setSelectionRange(t.value.length, t.value.length); } catch (x) {} } }
+      else if (k === 'ex') send(EX[+v]);
+      else if (k === 'retry') request();
+      else if (k === 'new') newChat();
+      else if (k === 'hist') { CH.menu = !CH.menu; render(); }
+      else if (k === 'classic') { CH.view = 'dico'; dcRefreshAll(); window.scrollTo(0, 0); }
+      else if (k === 'chat') { CH.view = 'chat'; dcRefreshAll(); window.scrollTo(0, 0); }
+      else if (k === 'open') { var c = CH.convs.filter(function (x) { return x.id === v; })[0]; if (c) { CH.cur = c; CH.menu = false; CH.err = ''; render(); setTimeout(function () { window.scrollTo(0, document.body.scrollHeight); }, 60); } }
+      else if (k === 'del') { if (!confirm('Supprimer cette conversation ?')) return; store.del(v).catch(function () {}); CH.convs = CH.convs.filter(function (x) { return x.id !== v; }); if (CH.cur && CH.cur.id === v) CH.cur = null; render(); }
+    });
+    document.addEventListener('submit', function (ev) { var f = ev.target; if (!f || !f.getAttribute || f.getAttribute('data-chform') !== '1') return; ev.preventDefault(); var t = document.getElementById('chIn'); if (t) send(t.value); });
+    document.addEventListener('keydown', function (ev) {
+      if (ev.key !== 'Enter' || !ev.target || ev.target.id !== 'chIn' || ev.shiftKey || ev.isComposing || ev.keyCode === 229) return;
+      ev.preventDefault(); send(ev.target.value);
+    });
+    document.addEventListener('input', function (ev) { if (ev.target && ev.target.id === 'chIn') { CH.draft = ev.target.value; grow(); syncBtn(); } });
+
+    /* l'ancien dico : derrière « Parcourir le dico » */
+    var classicInner = dcInner;
+    dcInner = function () {
+      if (CH.view === 'dico') return '<div class="chtop"><button type="button" class="chsw" data-ch="chat">‹ Discuter avec ton professeur IA</button></div>' + classicInner.apply(this, arguments);
+      return chatHTML();
+    };
+    document.addEventListener('click', function (ev) { if (ev.target.closest && ev.target.closest('[data-kn2dico]')) CH.view = 'dico'; }, true);
+    window.__kdChat = { on: function () { return CH.view === 'chat'; } };
   })();
 
   backend.init().then(function (u) {
