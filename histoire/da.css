@@ -1809,3 +1809,6 @@ html body #vSession .xvpkt small:not(#_):not(#__), html body .htile small:not(#_
 html body #chRoot .chsk .chskl:not(#_):not(#__) { background:none !important; border:0 !important; box-shadow:none !important; padding:0 !important; transform:none !important; }
 html body #vSession .xvpkt small:not(#_):not(#__), html body .htile small:not(#_):not(#__), html body .hqt small:not(#_):not(#__) { background:none !important; border:0 !important; box-shadow:none !important; padding:0 !important; transform:none !important; display:block !important; font:500 .82rem/1.3 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif !important; color:var(--ink-2) !important; }
 html body #chRoot .chsk .chskl:not(#_):not(#__) { background:none !important; border:0 !important; box-shadow:none !important; padding:0 !important; transform:none !important; }
+
+html body #chRoot .chsug:not(#_):not(#__) { display:none !important; }
+html body #chRoot .chsug:not(#_):not(#__) { display:none !important; }
