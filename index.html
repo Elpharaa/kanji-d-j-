@@ -28838,7 +28838,13 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
     return null;
   }
   /* La voix du téléphone lit mal les petits kana isolés (りょ → びょ, しょう → ちょう) : on lui donne le mot écrit, qu'elle sait lire en contexte */
-  function aidSayWord(w) { if (!w) return ''; return (w.mot && /[\u4e00-\u9fff]/.test(w.mot)) ? w.mot : (w.lecture || w.disp || w.mot || ''); }
+  /* v1300 : on fait prononcer la lecture en kana quand on l'a — un kanji seul (紙) serait sinon lu à la chinoise (« shi ») au lieu de かみ */
+  function aidSayWord(w) {
+    if (!w) return '';
+    var rd = String(w.lecture || '').split(/[・、,;\/／\s]/)[0].replace(/[()（）.\-]/g, '').trim();
+    if (rd && /^[ぁ-んァ-ヶー]+$/.test(rd)) return rd;
+    return (w.mot && /[\u4e00-\u9fff]/.test(w.mot)) ? w.mot : (w.lecture || w.disp || w.mot || '');
+  }
   var aidVoice = null;
   /* la meilleure voix japonaise disponible : les voix « Natural / Online / Google » sonnent bien plus humaines que les voix de base */
   function aidBestVoice(vs) {
@@ -37804,7 +37810,7 @@ AIによる自動翻訳の精度は、この数年で飛躍的に高まった。
   });
 
   /* ===== v353 : installer l'application + mises à jour automatiques ===== */
-  var APP_V = 'v1299', pwaEv = null, pwaChecked = 0;
+  var APP_V = 'v1300', pwaEv = null, pwaChecked = 0;
   function pwaStandalone() { try { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (e) { return false; } }
   function pwaIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
   function pwaSync() { var b = document.querySelector('.pwalink'); if (b) b.hidden = pwaStandalone(); }
