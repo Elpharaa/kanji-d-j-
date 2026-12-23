@@ -37816,7 +37816,7 @@ AIによる自動翻訳の精度は、この数年で飛躍的に高まった。
   });
 
   /* ===== v353 : installer l'application + mises à jour automatiques ===== */
-  var APP_V = 'v1301', pwaEv = null, pwaChecked = 0;
+  var APP_V = 'v1302', pwaEv = null, pwaChecked = 0;
   function pwaStandalone() { try { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (e) { return false; } }
   function pwaIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
   function pwaSync() { var b = document.querySelector('.pwalink'); if (b) b.hidden = pwaStandalone(); }
@@ -40011,6 +40011,119 @@ var PAR="";
   });
   try { bgApply(); } catch (e) { /* ignore */ }
 
+  /* ===== Emploi du temps L2 S4 (v1302) : cours de la promo, groupes choisis et créneaux perso, enregistrés dans le profil ===== */
+  (function () {
+    var DAYS = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'];
+    var DK = ['月', '火', '水', '木', '金', '土', '日'];
+    // [jour, début, fin, cours, groupe-clé, groupe, salle, enseignant, type]
+    var EDT = [
+      [0, '08:00', '10:00', 'Anglais B1.2', 'en', '1', 'A2.637', 'Lawniczak', 'TD'],
+      [0, '10:00', '12:00', 'Anglais B1.2', 'en', '2', 'A2.637', 'Lawniczak', 'TD'],
+      [0, '13:00', '15:00', 'Grammaire', 'jp', '1', 'B4.320', 'Allard', 'TD'],
+      [0, '15:00', '16:30', 'Linguistique du japonais', '', '', 'G.04', 'Clément Rie', 'CM'],
+      [1, '10:00', '12:00', 'Grammaire', 'jp', '2', 'B4.340', 'Allard', 'TD'],
+      [1, '13:30', '15:30', 'Compréhension orale', 'jp', '2', 'B4.340', 'Iwashita', 'TD'],
+      [1, '16:00', '17:00', 'Littérature japonaise II', '', '', 'G.04', 'Takemoto', 'CM'],
+      [2, '10:30', '12:00', 'Histoire du Japon II', '', '', 'G.04', 'Berlinguez-Kono', 'CM'],
+      [2, '13:00', '14:30', 'Compréhension écrite', 'jp', '1', 'B4.320', 'Bailleux', 'TD'],
+      [2, '14:30', '16:00', 'Compréhension écrite', 'jp', '2', 'B4.320', 'Bailleux', 'TD'],
+      [3, '10:00', '11:00', 'Analyse et traduction', 'jp', '1', 'B4.330', 'Vilcot', 'TD'],
+      [3, '11:00', '12:00', 'Analyse et traduction', 'jp', '2', 'B4.330', 'Vilcot', 'TD'],
+      [3, '13:00', '15:00', 'Compréhension orale', 'jp', '1', 'B4.330', 'Matsumoto', 'TD'],
+      [3, '17:00', '19:00', 'Anglais B1.2', 'en', '3', 'B1.616', 'Sodha', 'TD'],
+      [4, '08:00', '09:00', 'Français de spécialité', 'fs', '3', 'B5.208', 'Martinez', 'BE'],
+      [4, '09:00', '10:00', 'Français de spécialité', 'fs', '1', 'B5.208', 'Martinez', 'BE'],
+      [4, '10:00', '12:00', 'Humanités réalités', 'hu', '3', 'B4.340', 'Bobas', 'BE'],
+      [4, '12:30', '14:30', 'Humanités réalités', 'hu', '1', 'B4.340', 'Bobas', 'BE'],
+      [4, '16:30', '18:30', 'Anglais B1.2', 'en', '4', 'A1.703', 'Sodha', 'TD']
+    ];
+    var day = null;
+    function st() { if (!S.edt || typeof S.edt !== 'object') S.edt = {}; var e = S.edt; e.g = e.g || { jp: '1', en: '1', fs: '', hu: '' }; e.mine = Array.isArray(e.mine) ? e.mine : []; return e; }
+    function todayIdx() { return (new Date().getDay() + 6) % 7; }
+    function mins(t) { var p = String(t).split(':'); return (+p[0] || 0) * 60 + (+p[1] || 0); }
+    function hh(t) { var p = String(t).split(':'); return (+p[0]) + 'h' + (p[1] && p[1] !== '00' ? p[1] : ''); }
+    function css() {
+      if (document.getElementById('edtCss')) return;
+      var s = document.createElement('style'); s.id = 'edtCss';
+      s.textContent = '.edtmodal .edtdays{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:0 0 12px}' +
+        '.edtmodal .edtdays button{min-height:48px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface,#fffaf0);color:var(--fg);font-weight:700;display:grid;place-items:center;line-height:1.1;padding:4px 0}' +
+        '.edtmodal .edtdays button i{font-style:normal;font-size:1.15rem}.edtmodal .edtdays button small{font-size:.68rem;font-weight:500}' +
+        '.edtmodal .edtdays button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--accent-fg,#fff)}' +
+        '.edtmodal .edtdays button.tdy:not([aria-pressed=true]){border-color:var(--accent)}' +
+        '.edtmodal .edtl{display:grid;gap:8px;margin:0 0 14px}' +
+        '.edtmodal .edtc{display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 12px;border-radius:14px;border:1.5px solid var(--line);background:var(--surface,#fffaf0)}' +
+        '.edtmodal .edtc .tm{font-weight:700;font-size:.85rem;line-height:1.2;color:var(--accent)}.edtmodal .edtc .tm small{display:block;color:var(--muted,#6b6157);font-weight:500}' +
+        '.edtmodal .edtc b{display:block;line-height:1.25}.edtmodal .edtc .sub{font-size:.8rem;color:var(--muted,#6b6157)}' +
+        '.edtmodal .edtc .ty{font-size:.7rem;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--accent-soft,#f6d9d3);color:var(--accent)}' +
+        '.edtmodal .edtc.me{border-style:dashed}.edtmodal .edtc.me .ty{background:var(--line);color:var(--fg)}' +
+        '.edtmodal .edtc.now{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset}.edtmodal .edtc.past{opacity:.55}' +
+        '.edtmodal .edtnow{font-size:.72rem;font-weight:700;color:var(--accent)}' +
+        '.edtmodal .edtc .x{min-height:36px;min-width:36px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--muted,#6b6157)}' +
+        '.edtmodal .edtempty{padding:14px;border-radius:14px;border:1.5px dashed var(--line);text-align:center;color:var(--muted,#6b6157)}' +
+        '.edtmodal details{border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;margin:0 0 10px;background:var(--surface,#fffaf0)}' +
+        '.edtmodal summary{font-weight:700;cursor:pointer;min-height:28px}' +
+        '.edtmodal .edtg{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:10px}' +
+        '.edtmodal label{display:grid;gap:4px;font-size:.82rem;font-weight:600}' +
+        '.edtmodal select,.edtmodal input{min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:#fff;color:#2a2420;padding:6px 10px;font-size:16px;width:100%!important;max-width:none!important}' +
+        '.edtmodal .edtadd{margin-top:10px;width:100%}';
+      document.head.appendChild(s);
+    }
+    function items(d) {
+      var e = st(), g = e.g, out = [];
+      EDT.forEach(function (c) { if (c[0] !== d) return; if (c[4] && g[c[4]] !== c[5]) return; out.push({ s: c[1], e: c[2], t: c[3], sub: 'Salle ' + c[6] + ' · ' + c[7] + (c[5] ? ' · Gr. ' + c[5] : ''), ty: c[8] }); });
+      e.mine.forEach(function (m) { if (+m.d === d) out.push({ s: m.s, e: m.e, t: m.t, sub: 'Mon créneau', ty: 'Perso', me: m.id }); });
+      return out.sort(function (a, b) { return mins(a.s) - mins(b.s); });
+    }
+    function sel(id, lab, opts, v) {
+      return '<label>' + lab + '<select id="' + id + '">' + opts.map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === v ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select></label>';
+    }
+    function html() {
+      var e = st(), g = e.g, td = todayIdx(); if (day === null) day = td;
+      var now = new Date(), nm = now.getHours() * 60 + now.getMinutes();
+      var h = '<div class="edtdays" role="group" aria-label="Jour">' + DAYS.map(function (n, i) { return '<button type="button" data-edtday="' + i + '" aria-pressed="' + (i === day) + '"' + (i === td ? ' class="tdy"' : '') + ' aria-label="' + n + '"><i class="jp">' + DK[i] + '</i><small>' + n.slice(0, 3) + '</small></button>'; }).join('') + '</div>';
+      var L = items(day);
+      h += '<div class="edtl">' + (L.length ? L.map(function (c) {
+        var cls = 'edtc' + (c.me ? ' me' : ''), tag = '';
+        if (day === td) { if (nm >= mins(c.s) && nm < mins(c.e)) { cls += ' now'; tag = '<span class="edtnow">En cours</span>'; } else if (nm >= mins(c.e)) cls += ' past'; }
+        return '<div class="' + cls + '"><span class="tm">' + hh(c.s) + '<small>' + hh(c.e) + '</small></span><span>' + tag + '<b>' + esc(c.t) + '</b><span class="sub">' + esc(c.sub) + '</span></span>' +
+          (c.me ? '<button type="button" class="x" data-edtdel="' + esc(c.me) + '" aria-label="Supprimer ce créneau">✕</button>' : '<span class="ty">' + esc(c.ty) + '</span>') + '</div>';
+      }).join('') : '<div class="edtempty">Pas de cours ce jour-là.</div>') + '</div>';
+      h += '<details' + (e.mine.length || e.set ? '' : ' open') + '><summary>Mes groupes</summary><div class="edtg">' +
+        sel('edtJp', 'TD de japonais', [['1', 'Groupe 1'], ['2', 'Groupe 2']], g.jp) +
+        sel('edtEn', 'Anglais B1.2', [['1', 'Gr. 1 · lundi 8h'], ['2', 'Gr. 2 · lundi 10h'], ['3', 'Gr. 3 · jeudi 17h'], ['4', 'Gr. 4 · vendredi 16h30'], ['', 'Pas d’anglais']], g.en) +
+        sel('edtFs', 'Français de spécialité', [['', 'Non'], ['3', 'Gr. 3 · vendredi 8h'], ['1', 'Gr. 1 · vendredi 9h']], g.fs) +
+        sel('edtHu', 'Humanités réalités', [['', 'Non'], ['3', 'Gr. 3 · vendredi 10h'], ['1', 'Gr. 1 · vendredi 12h30']], g.hu) +
+        '</div></details>';
+      h += '<details><summary>Ajouter un créneau perso</summary><div class="edtg">' +
+        '<label>Intitulé<input id="edtT" maxlength="40" placeholder="ex. MEA, sport, révisions"></label>' +
+        sel('edtD', 'Jour', DAYS.map(function (n, i) { return [String(i), n]; }), String(day)) +
+        '<label>Début<input id="edtS" type="time" value="09:00"></label><label>Fin<input id="edtE" type="time" value="10:00"></label>' +
+        '</div><button type="button" class="btn edtadd" data-edtadd="1">Ajouter</button></details>' +
+        '<p class="small muted" style="margin:4px 0 0">Cours de L2 S4 (semestre 2). Tes groupes et tes créneaux sont enregistrés dans ton profil.</p>';
+      return h;
+    }
+    function paint() { var b = $('appModalBody'); if (b && !$('appModal').hidden) b.innerHTML = html(); }
+    function open() { if (!user || !S) return; css(); day = null; openModal('Emploi du temps', html(), 'edtmodal'); }
+    document.addEventListener('click', function (ev) {
+      var t = ev.target.closest ? ev.target.closest('[data-edt],[data-edtday],[data-edtdel],[data-edtadd]') : null; if (!t || !user || !S) return;
+      if (t.hasAttribute('data-edt')) { open(); return; }
+      if (t.hasAttribute('data-edtday')) { day = +t.getAttribute('data-edtday'); paint(); return; }
+      var e = st();
+      if (t.hasAttribute('data-edtdel')) { var id = t.getAttribute('data-edtdel'); e.mine = e.mine.filter(function (m) { return m.id !== id; }); persist(); paint(); return; }
+      if (t.hasAttribute('data-edtadd')) {
+        var tt = ($('edtT').value || '').trim(), s = $('edtS').value, en = $('edtE').value, d = +$('edtD').value;
+        if (!tt) { toast('Donne un nom à ton créneau'); return; }
+        if (!s || !en || mins(en) <= mins(s)) { toast('L’heure de fin doit être après le début'); return; }
+        e.mine.push({ id: 'm' + Date.now().toString(36), d: d, s: s, e: en, t: tt.slice(0, 40) }); day = d; persist(); paint(); toast('Créneau ajouté');
+      }
+    });
+    document.addEventListener('change', function (ev) {
+      var t = ev.target; if (!t || !t.id || !/^edt(Jp|En|Fs|Hu)$/.test(t.id) || !S) return;
+      var e = st(), k = { edtJp: 'jp', edtEn: 'en', edtFs: 'fs', edtHu: 'hu' }[t.id]; e.g[k] = t.value; e.set = 1; persist(); paint();
+      var dt = document.querySelector('.edtmodal details'); if (dt) dt.open = true;
+    });
+  })();
+
   /* ===== v432 : menu carrousel + dock d'icônes rondes ===== */
   (function () {
     try { Object.defineProperty(window, '__kdNoVT', { get: function () { return true; }, set: function () {}, configurable: true }); } catch (e) {}
@@ -40027,6 +40140,7 @@ var PAR="";
         { k: 'dico', kj: '辞', t: 'Dictionnaire', s: 'Pose tes questions à l’IA · ' + T(function () { return dcCount().toLocaleString('fr-FR'); }, '25 000') + ' mots', a: 'data-hubdico="1"' },
         { k: 'mast', kj: '済', t: 'Mots maîtrisés', s: T(function () { return mastList().length; }, 0) + ' mots · 🇯🇵→🇫🇷, 🇫🇷→🇯🇵 et tracé séparés', a: 'data-mast="1"' },
         { k: 'kana', kj: 'あ', t: 'Tableau des kana', s: 'Hiragana et katakana, tous les sons', a: 'data-hubkana="1"' },
+        { k: 'edt', kj: '時', t: 'Emploi du temps', s: 'Cours L2 S4 · tes groupes et tes créneaux', a: 'data-edt="1"' },
         { k: 'cards', kj: '札', t: 'Cartes', s: 'Ton classeur de cartes', a: 'data-cdalbum="1"' },
         { k: 'bazar', kj: '店', t: 'Boutique', s: 'Objets et effets avec tes pièces', a: 'data-bazar="1"' }
       ];
@@ -44321,6 +44435,7 @@ function build(hub){
   '<button type="button" class="h2t h2fav" data-h2act="fav"><span class="h2ti">'+icon('star')+'</span><b>Favoris</b><em data-h2="fav" hidden></em></button>'+
   '<button type="button" class="h2t h2note" data-h2act="note"><span class="h2ti"><span class="h2tk">板</span></span><b>Prise de note</b></button>'+
   '<button type="button" class="h2t h2pg" data-h2act="lv"><span class="h2ti">'+icon('chart')+'</span><b>Progrès</b></button>'+
+  '<button type="button" class="h2t h2note h2edt" data-edt="1" style="grid-column:1/-1"><span class="h2ti"><span class="h2tk">時</span></span><b>Emploi du temps</b></button>'+
  '</div><button type="button" class="h2har" data-h2act="haruto"><span class="h2hav" aria-hidden="true"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="31" fill="#e9eef5"/><path d="M10 62c2-12 11-18 22-18s20 6 22 18z" fill="#3f6189"/><path d="M26 44l6 7 6-7" fill="#fff"/><ellipse cx="32" cy="30" rx="13" ry="14.5" fill="#f6dcc4"/><path d="M18.5 28c-1-11 6-17 14-17 9 0 15 6 13.5 17-2-5-5-8-9-9-3 3-9 4-14 3-2 2-3.5 4-4.5 6z" fill="#1f1c1a"/><ellipse cx="26.5" cy="31.5" rx="1.7" ry="2.1" fill="#1f1c1a"/><ellipse cx="37.5" cy="31.5" rx="1.7" ry="2.1" fill="#1f1c1a"/><path d="M28 38c2.4 2 5.6 2 8 0" stroke="#a8382b" stroke-width="1.8" fill="none" stroke-linecap="round"/><circle cx="23" cy="36" r="2.2" fill="#f0a99a" opacity=".6"/><circle cx="41" cy="36" r="2.2" fill="#f0a99a" opacity=".6"/></svg></span><span class="h2htx"><small>Nouveau · 100 % japonais</small><b>Discute avec Haruto</b><em>Étudiant à Tokyo, il ne parle que japonais, à ton niveau.</em></span><span class="h2hgo" aria-hidden="true">はなそう ›</span></button><div class="h2fact" data-h2="fact"></div>';
  hub.insertBefore(w,hub.firstChild);
  return w;
