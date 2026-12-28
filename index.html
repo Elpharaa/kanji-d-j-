@@ -26568,7 +26568,11 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
   }
   function dueWords(bySel, prod, tr) {                 // bySel : se limite à la semaine choisie (sinon tout le niveau)
     var now = Date.now(); S.srs = S.srs || {};
-    var base = (bySel ? playPool() : weekWords('all')), have = {}; base.forEach(function (w) { have[w.key] = 1; });
+    /* v1305 : « À revoir » = tous les mots déjà travaillés, quel que soit le semestre choisi.
+       Avant, seuls les mots du semestre en cours comptaient : changer de semestre (Réviser, Histoire, mise à jour…) faisait « disparaître » les autres. */
+    var base = bySel ? playPool() : WORDS.filter(function (w) { var k = w.key; return S.srs[k] || S.srs[k + '|p'] || S.srs[k + '|t'] || (S.err && S.err[k]) || (S.stats && S.stats[k] && S.stats[k].ko > 0); }), have = {};
+    if (!bySel && typeof trashOut === 'function') base = trashOut(base);
+    base.forEach(function (w) { have[w.key] = 1; });
     base = base.concat(jlTouched().filter(function (w) { return !have[w.key]; }));
     return base.filter(function (w) {
       var st = S.stats[w.key] || (S.qv && S.qv[w.key]), e = S.srs[tr ? w.key + '|t' : prod ? w.key + '|p' : w.key];
@@ -37830,7 +37834,7 @@ AIによる自動翻訳の精度は、この数年で飛躍的に高まった。
   document.addEventListener('click', function (e) { var g = e.target.closest ? e.target.closest('[data-go="settings"]') : null; if (g) setTimeout(semaineLink, 50); });
 
   /* ===== v353 : installer l'application + mises à jour automatiques ===== */
-  var APP_V = 'v1304', pwaEv = null, pwaChecked = 0;
+  var APP_V = 'v1305', pwaEv = null, pwaChecked = 0;
   function pwaStandalone() { try { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (e) { return false; } }
   function pwaIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
   function pwaSync() { var b = document.querySelector('.pwalink'); if (b) b.hidden = pwaStandalone(); }
