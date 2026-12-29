@@ -19137,9 +19137,12 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
   function lstCount(l) { return Object.keys(l.w || {}).length; }
   function lstNew(name) { var l = { id: 'l' + Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36), n: String(name || '').replace(/\s+/g, ' ').trim().slice(0, 40) || 'Ma liste', w: {}, t: Date.now() }; lstAll().push(l); persist(); return l; }
   function lstToggle(l, key) {
-    var i = errInfo(key); if (!l || !i || !i.w) return false; l.w = l.w || {};
+    var i = errInfo(key), pd = window.__kdPend && window.__kdPend[key]; if (!l) return false; l.w = l.w || {};
     if (l.w[key]) { delete l.w[key]; persist(); return false; }
-    l.w[key] = { m: i.w.mot, l: i.w.lecture || '', s: String(i.w.sens || '').slice(0, 60) }; persist(); return true;
+    if (i && i.w) l.w[key] = { m: i.w.mot, l: i.w.lecture || '', s: String(i.w.sens || '').slice(0, 60) };
+    else if (pd) l.w[key] = { m: pd.m, l: pd.l || '', s: String(pd.s || '').slice(0, 60), c: 1 };   // v1306 : mot du dictionnaire hors cours/JLPT
+    else return false;
+    persist(); return true;
   }
   function lstWords(l) { return Object.keys((l && l.w) || {}).map(function (k) { var i = errInfo(k); return i && i.w ? i.w : null; }).filter(Boolean); }
   function lstPool(id) { var l = lstGet(id); return l ? lstWords(l) : []; }
@@ -37834,7 +37837,7 @@ AIによる自動翻訳の精度は、この数年で飛躍的に高まった。
   document.addEventListener('click', function (e) { var g = e.target.closest ? e.target.closest('[data-go="settings"]') : null; if (g) setTimeout(semaineLink, 50); });
 
   /* ===== v353 : installer l'application + mises à jour automatiques ===== */
-  var APP_V = 'v1305', pwaEv = null, pwaChecked = 0;
+  var APP_V = 'v1306', pwaEv = null, pwaChecked = 0;
   function pwaStandalone() { try { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (e) { return false; } }
   function pwaIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
   function pwaSync() { var b = document.querySelector('.pwalink'); if (b) b.hidden = pwaStandalone(); }
@@ -41912,6 +41915,30 @@ var PAR="";
     window.__kdBX = { BX: BX, ST: ST, last: function () { return cardRev ? cardRev.res.map(function (x) { var c = CARD_BY[x.id]; return [x.id, c[3], c[1], x.nw ? 1 : 0, x.coins]; }) : null; } };
   })();
 
+  /* ===== v1306 : depuis le dictionnaire, ranger n'importe quel mot dans ses listes perso ===== */
+  (function () {
+    function keyOf(e) {
+      for (var i = 0; i < WORDS.length; i++) if (WORDS[i].mot === e.jp) return WORDS[i].key;
+      var ps = ['n5', 'n4', 'n3', 'n2', 'n1', 'q']; for (var j = 0; j < ps.length; j++) if (QVW[ps[j] + ':' + e.jp]) return ps[j] + ':' + e.jp;
+      return 'q:' + e.jp;
+    }
+    function entry(i) { try { return dcBuild().all[i]; } catch (x) { return null; } }
+    function addBtn(i) {
+      var e = entry(i); if (!e) return; var hs = document.querySelectorAll('.dcd .knact'), host = hs[hs.length - 1];
+      if (!host || host.querySelector('[data-dclst]')) return;
+      host.insertAdjacentHTML('beforeend', '<button type="button" class="btn" data-dclst="' + i + '">' + (lstInAny(keyOf(e)) ? '✓ Dans une liste' : '＋ Ajouter à une liste') + '</button>');
+    }
+    var _o = dcOpen;
+    dcOpen = function (i) { var r = _o.apply(this, arguments); setTimeout(function () { addBtn(i); }, 0); setTimeout(function () { addBtn(i); }, 250); return r; };
+    document.addEventListener('click', function (ev) {
+      var b = ev.target && ev.target.closest ? ev.target.closest('[data-dclst]') : null; if (!b || !S) return;
+      ev.preventDefault(); ev.stopPropagation();
+      var e = entry(+b.getAttribute('data-dclst')); if (!e) return; var k = keyOf(e);
+      window.__kdPend = window.__kdPend || {}; window.__kdPend[k] = { m: e.jp, l: e.kana || '', s: e.fr || '' };
+      lstSheetOpen(k, e.jp);
+    }, true);
+  })();
+
   /* ===== v1297 : sons façon « jeu mobile » — ronds, joyeux, peu nombreux, un seul moteur ===== */
   (function () {
     window.__kdNewSnd = true;
@@ -43822,6 +43849,7 @@ var PAR="";
       return '<div class="chwc' + (fresh ? ' new' : '') + '"><span class="chwj jp">' + esc2(e.jp) + '</span>' + rd + '<div class="chwf">' + esc2(e.fr || '') + '</div><div class="chwb">' + dcBadges(e) + '</div><div class="chwa">' +
         '<button type="button" class="chib" data-chsay="' + esc2(e.kana || e.jp) + '" aria-label="Écouter">' + ICON.spk + '</button>' +
         '<button type="button" class="chib' + (favHas(e.jp) ? ' on' : '') + '" data-chfav="' + e.i + '" aria-label="Ajouter aux favoris">' + ICON.star(favHas(e.jp)) + '</button>' +
+        '<button type="button" class="chib" data-dclst="' + e.i + '">＋ Liste</button>' +
         '<button type="button" class="chib" data-w="' + e.i + '">Fiche complète</button></div></div>';
     }
     function kanjiCard(c, fresh) {
