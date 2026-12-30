@@ -18101,12 +18101,15 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
   // 2) sinon, au hasard : 40 % parmi les mots à revoir (échéance passée), 60 % parmi tout le niveau ;
   // 3) un mot déjà posé dans la série ne revient pas avant que tous les autres soient passés.
   function srsPick(items, prevKey, sfx) {
-    var now = Date.now(), srs = (S && S.srs) || {}, learn = [], due = [], other = []; sess.asked = sess.asked || {};
+    var now = Date.now(), srs = (S && S.srs) || {}, learn = [], due = [], other = []; sess.asked = sess.asked || {}; sess.lrnSeen = sess.lrnSeen || {};
     var SEEN = (typeof XV !== 'undefined' && XV) ? (XV.seenK = XV.seenK || {}) : (sess.seen = sess.seen || {});
     items.forEach(function (w) {
       if (items.length > 1 && w.key === prevKey) return;
       var e = srs[w.key + sfx];
       if (e && e.due <= now && sess.asked[w.key + sfx] !== e.due) { if ((+e.s || 0) <= 0.042) learn.push(w); else due.push(w); }
+      /* v1308 : un mot raté récemment (en apprentissage, prévu dans moins de 15 min) revient tout de suite dans une nouvelle séance
+         (après une mise à jour ou « Comme la dernière fois »), au lieu d'attendre son heure perdu au milieu des autres */
+      else if (e && (+e.s || 0) <= 0.042 && e.due - now < 15 * 60e3 && !sess.lrnSeen[w.key + sfx]) learn.push(w);
       else other.push(w);
     });
     var rnd = function (a) { return a[Math.floor(Math.random() * a.length)]; };
@@ -18117,6 +18120,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
     else if (other.length) w = rnd(fresh(other));
     else w = rnd(fresh(items.length > 1 ? items.filter(function (x) { return x.key !== prevKey; }) : items));
     if (srs[w.key + sfx]) sess.asked[w.key + sfx] = srs[w.key + sfx].due;
+    sess.lrnSeen[w.key + sfx] = 1;
     SEEN[w.key] = 1;
     return w;
   }
@@ -37840,7 +37844,7 @@ AIによる自動翻訳の精度は、この数年で飛躍的に高まった。
   document.addEventListener('click', function (e) { var g = e.target.closest ? e.target.closest('[data-go="settings"]') : null; if (g) setTimeout(semaineLink, 50); });
 
   /* ===== v353 : installer l'application + mises à jour automatiques ===== */
-  var APP_V = 'v1307', pwaEv = null, pwaChecked = 0;
+  var APP_V = 'v1308', pwaEv = null, pwaChecked = 0;
   function pwaStandalone() { try { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (e) { return false; } }
   function pwaIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
   function pwaSync() { var b = document.querySelector('.pwalink'); if (b) b.hidden = pwaStandalone(); }
