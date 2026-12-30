@@ -33612,6 +33612,9 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
     var q = dcNorm(dc.q.trim());
     if (!q) return dc.t === 'fx' ? FX : [];
     var hits = FX.filter(function (x) { return x.s.indexOf(q) >= 0; });
+    /* v1307 : en français, une recherche en japonais / romaji (« kaimono suru ») ne doit pas sortir le lexique d'expressions françaises
+       (fait pour les Japonais qui apprennent le français) avant les vrais mots japonais */
+    if (DCL !== 'ja' && dc.t !== 'fx') hits = hits.filter(function (x) { return dcNorm(x.f).indexOf(q) >= 0; });
     hits.sort(function (a, b) { var fa = dcNorm(a.f), fb = dcNorm(b.f); var x = fa === q ? 0 : fa.indexOf(q) === 0 ? 1 : 2, y = fb === q ? 0 : fb.indexOf(q) === 0 ? 1 : 2; return x - y; });
     return dc.t === 'fx' ? hits : hits.slice(0, 8);
   }
@@ -33676,7 +33679,7 @@ try{localStorage.setItem('kd.assets.at',String(Date.now()))}catch(x){}kdEarlyBg(
     else if (k === 'more') { dc.n += 60; dcRefreshList(); }
     else if (k === 't' || k === 'lv') { dc[k] = v; dc.n = 60; if (k === 'lv') dc.th = ''; dcRefreshAll(); }
   });
-  document.addEventListener('input', function (ev) { if (ev.target && ev.target.id === 'dcQ') { dc.q = ev.target.value; dc.n = 60; clearTimeout(dc._t); dc._t = setTimeout(function () { dcRefreshList(); }, 160); } });
+  document.addEventListener('input', function (ev) { if (ev.target && ev.target.id === 'dcQ') { dc.q = ev.target.value; var sq = dc.q.replace(/(?:[\s\-]+(?:w?o[\s\-]+)?suru|\s*を?する)\s*$/i, ''); if (sq !== dc.q && sq.trim().length >= 2) dc.q = sq; dc.n = 60;   /* v1307 : « kaimono suru » → 買い物 (nom + する) */ clearTimeout(dc._t); dc._t = setTimeout(function () { dcRefreshList(); }, 160); } });
   document.addEventListener('change', function (ev) {
     if (!ev.target) return;
     if (ev.target.id === 'dcTh') { dc.th = ev.target.value; dc.n = 60; dcRefreshList(); }
@@ -37837,7 +37840,7 @@ AIによる自動翻訳の精度は、この数年で飛躍的に高まった。
   document.addEventListener('click', function (e) { var g = e.target.closest ? e.target.closest('[data-go="settings"]') : null; if (g) setTimeout(semaineLink, 50); });
 
   /* ===== v353 : installer l'application + mises à jour automatiques ===== */
-  var APP_V = 'v1306', pwaEv = null, pwaChecked = 0;
+  var APP_V = 'v1307', pwaEv = null, pwaChecked = 0;
   function pwaStandalone() { try { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (e) { return false; } }
   function pwaIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
   function pwaSync() { var b = document.querySelector('.pwalink'); if (b) b.hidden = pwaStandalone(); }
@@ -41931,6 +41934,9 @@ var PAR="";
     var _o = dcOpen;
     dcOpen = function (i) { var r = _o.apply(this, arguments); setTimeout(function () { addBtn(i); }, 0); setTimeout(function () { addBtn(i); }, 250); return r; };
     document.addEventListener('click', function (ev) {
+      var f = ev.target && ev.target.closest ? ev.target.closest('[data-fxlst]') : null;
+      if (f && S) { ev.preventDefault(); ev.stopPropagation(); var x = typeof FX !== 'undefined' && FX && FX[+f.getAttribute('data-fxlst')]; if (!x) return;
+        var e2 = { jp: x.j, kana: x.k, fr: x.f }, k2 = keyOf(e2); window.__kdPend = window.__kdPend || {}; window.__kdPend[k2] = { m: x.j, l: x.k || '', s: x.f || '' }; lstSheetOpen(k2, x.j); return; }
       var b = ev.target && ev.target.closest ? ev.target.closest('[data-dclst]') : null; if (!b || !S) return;
       ev.preventDefault(); ev.stopPropagation();
       var e = entry(+b.getAttribute('data-dclst')); if (!e) return; var k = keyOf(e);
@@ -42797,7 +42803,7 @@ var PAR="";
     h += '<div class="dcbs"><span class="dcb dct">' + (ja ? 'フランス語の表現' : 'Expression française') + '</span><span class="dcb">' + esc((ja ? FXREGJ[x.r] : FXREG[x.r]) || x.r) + '</span></div>';
     h += '<div class="dcex"><p class="small muted jp">' + (ja ? '例文' : 'Exemple · 例文') + '</p><p class="dcexj">' + esc(x.e) + '</p><p class="small jp">' + (!ja && typeof furiHTML === 'function' ? furiHTML(x.ej) : esc(x.ej)) + '</p></div>';
     if (kj.length) h += '<p class="small muted" style="margin-top:10px">' + (ja ? 'この語の漢字' : 'Kanji de ce mot') + '</p><div class="dckj">' + kj.map(function (c) { return '<button type="button" class="dckb jp" data-dc="kanji:' + esc(c) + '">' + esc(c) + '</button>'; }).join('') + '</div>';
-    h += '<div class="knact"><button type="button" class="btn" data-dc="fxfr:' + x.i + '">🔊 ' + (ja ? 'フランス語' : 'Français') + '</button> <button type="button" class="btn" data-dc="' + (ja ? 'fxfx' : 'fxsay') + ':' + x.i + '">🔊 ' + (ja ? '例文' : '日本語') + '</button> <button type="button" class="btn" data-dc="fxfav:' + x.i + '">' + fxFavLabel(fxLS('fxFav').indexOf(x.f) >= 0) + '</button></div>';
+    h += '<div class="knact"><button type="button" class="btn" data-fxlst="' + x.i + '">＋ ' + (ja ? 'リストに追加' : 'Ajouter à une liste') + '</button><button type="button" class="btn" data-dc="fxfr:' + x.i + '">🔊 ' + (ja ? 'フランス語' : 'Français') + '</button> <button type="button" class="btn" data-dc="' + (ja ? 'fxfx' : 'fxsay') + ':' + x.i + '">🔊 ' + (ja ? '例文' : '日本語') + '</button> <button type="button" class="btn" data-dc="fxfav:' + x.i + '">' + fxFavLabel(fxLS('fxFav').indexOf(x.f) >= 0) + '</button></div>';
     h += '<details class="fxdet"><summary>' + (ja ? '使い方のメモ' : 'Note d’usage') + '</summary><p class="small jp">' + esc(ja ? (x.nj || x.n) : x.n) + '</p></details></div>';
     openModal(x.f, h, 'kmodal');
   };
